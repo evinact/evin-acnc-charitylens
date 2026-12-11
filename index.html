@@ -111,6 +111,12 @@
   .chart-wrap { position:relative; height:280px; }
   .chart-wrap.tall { height: 420px; }
   .chart-wrap.xtall { height: 520px; }
+  .chart-wrap.xxtall { height: 640px; }
+  .cooc-legend { display:flex; flex-wrap:wrap; gap:8px 14px;
+    align-items:center; margin-top: 10px; font-size: 11px; color: var(--muted); }
+  .cooc-legend .swatch { display:inline-block; width:12px; height:12px;
+    border-radius: 2px; margin-right: 4px; vertical-align: middle;
+    border: 1px solid #333; }
   #map { height: 560px; border-radius:6px; }
   table { width:100%; border-collapse:collapse; font-size:12px; }
   th, td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--grid); }
@@ -236,11 +242,11 @@
     <div class="sub">States shaded by total charities. Postcode bubbles sized by count.
       Toggle size-band layers (Small / Medium / Large / Unknown) via the map's layer control.
       Click a bubble to add a postcode filter.</div>
-    <div id="mapOverview" style="height: 560px; border-radius:6px"></div>
+    <div id="mapOverview" style="height: 640px; border-radius:6px"></div>
   </div>
   <div class="card span-4"><h3>Charity size</h3>
     <div class="sub">ACNC size band by annual revenue
-      (Small &lt; $500k · Medium $500k–$3M · Large ≥ $3M · XL ≥ $100M; thresholds updated by ACNC in 2022).
+      (Small &lt; $500k · Medium $500k–$3M · Large ≥ $3M; thresholds updated by ACNC in 2022).
       Click a segment to drill down.</div>
     <div class="chart-wrap"><canvas id="sizeChart"></canvas></div>
   </div>
@@ -255,7 +261,7 @@
   </div>
   <div class="card span-6" style="grid-row: span 2"><h3>Operating-state co-occurrence</h3>
     <div class="sub">How often a charity operates in both states. Diagonal = total.</div>
-    <div class="chart-wrap xtall"><canvas id="opCoocChart"></canvas></div>
+    <div class="chart-wrap xxtall"><canvas id="opCoocChart"></canvas></div>
   </div>
   <div class="card span-6"><h3>Multi-state reach</h3>
     <div class="sub">Number of states a charity operates in</div>
@@ -278,35 +284,35 @@
     <div class="sub">Count of charities declaring each purpose — click a bar to drill down</div>
     <div class="chart-wrap tall"><canvas id="purposeChart"></canvas></div>
   </div>
-  <div class="card span-6"><h3>Beneficiaries served</h3>
-    <div class="sub">Count of charities declaring each beneficiary group — click a bar to drill down</div>
-    <div class="chart-wrap tall"><canvas id="beneficiaryChart"></canvas></div>
-  </div>
-  <div class="card span-12"><h3>Purpose co-occurrence</h3>
+  <div class="card span-6"><h3>Purpose co-occurrence</h3>
     <div class="sub">How often two purposes appear together. Diagonal = total.</div>
     <div class="chart-wrap tall"><canvas id="coocChart"></canvas></div>
   </div>
+  <div class="card span-12"><h3>Beneficiaries served</h3>
+    <div class="sub">Count of charities declaring each beneficiary group — click a bar to drill down</div>
+    <div class="chart-wrap tall"><canvas id="beneficiaryChart"></canvas></div>
+  </div>
   <div class="card span-12"><h3>Beneficiary co-occurrence</h3>
-    <div class="sub">How often two beneficiary groups appear together on the same charity. Diagonal = total. 29 × 29 matrix.</div>
-    <div class="chart-wrap xtall"><canvas id="benCoocChart"></canvas></div>
+    <div class="sub">How often two beneficiary groups appear together on the same charity. Diagonal = total. 29 × 29 matrix; colour bucketed by count band.</div>
+    <div class="chart-wrap xxtall"><canvas id="benCoocChart"></canvas></div>
   </div>
 </section>
 
 <h2 class="section" id="founding">Founding &amp; registration</h2>
 <section class="grid">
-  <div class="card span-6"><h3>ACNC registrations per year</h3>
+  <div class="card span-4"><h3>ACNC registrations per year</h3>
     <div class="sub">From 2012 (ACNC commenced Dec 2012; 2012 bar = bulk transition) — click a point to drill down to that year</div>
-    <div class="chart-wrap"><canvas id="regYearChart"></canvas></div>
+    <div class="chart-wrap tall"><canvas id="regYearChart"></canvas></div>
   </div>
-  <div class="card span-6"><h3>Registrations per year — stacked by state</h3>
+  <div class="card span-8"><h3>Registrations per year — stacked by state</h3>
     <div class="sub">Annual registrations composition (2013+) — click to drill down to that year</div>
     <div class="chart-wrap tall"><canvas id="regStackChart"></canvas></div>
   </div>
-  <div class="card span-6"><h3>Organisations established per year</h3>
+  <div class="card span-4"><h3>Organisations established per year</h3>
     <div class="sub">Self-reported date of establishment — pre-dates ACNC, goes back to 1900. Click a point to drill down to that year.</div>
-    <div class="chart-wrap"><canvas id="estYearChart"></canvas></div>
+    <div class="chart-wrap tall"><canvas id="estYearChart"></canvas></div>
   </div>
-  <div class="card span-6"><h3>Established per year — stacked by state</h3>
+  <div class="card span-8"><h3>Established per year — stacked by state</h3>
     <div class="sub">Historical establishment composition (1950+) — click to drill down to that year</div>
     <div class="chart-wrap tall"><canvas id="estStackChart"></canvas></div>
   </div>
@@ -465,6 +471,12 @@ const PINK = '#D21089', LIME = '#CBDB2A', SKY = '#33BBED',
       NAVY = '#14244A', PINK_LIGHT = '#FBD9E8', GREY = '#D9D9D9';
 const ACCENT = PINK, ACCENT2 = LIME, ACCENT3 = SKY;
 const SIZE_PALETTE = [PINK, LIME, SKY, NAVY, PINK_LIGHT, GREY];
+const SIZE_BAND = {
+  'Small': 'Small (< $500k)',
+  'Medium': 'Medium ($500k–$3M)',
+  'Large': 'Large (≥ $3M)',
+  'Unknown': 'Unknown',
+};
 
 const charts = {};
 const State = {
@@ -536,7 +548,7 @@ async function main() {
   renderCooc('coocChart', d.purpose_matrix.labels, d.purpose_matrix.matrix, ACCENT2, ACCENT);
   renderCooc('opCoocChart', d.operates_matrix.labels, d.operates_matrix.matrix, ACCENT2, ACCENT);
   if (d.beneficiary_matrix) {
-    renderCooc('benCoocChart', d.beneficiary_matrix.labels, d.beneficiary_matrix.matrix, ACCENT2, ACCENT);
+    renderCoocBuckets('benCoocChart', d.beneficiary_matrix.labels, d.beneficiary_matrix.matrix);
   }
   renderMap(d);
 
@@ -623,14 +635,7 @@ function renderOverview(d) {
 
   const order = d.size_order;
   const sLabels = order.filter(s => o.size[s]);
-  const sizeBand = {
-    'Small': 'Small (< $500k)',
-    'Medium': 'Medium ($500k–$3M)',
-    'Large': 'Large (≥ $3M)',
-    'Extra Large': 'Extra Large (≥ $100M)',
-    'Unknown': 'Unknown',
-  };
-  const sDisplay = sLabels.map(s => sizeBand[s] || s);
+  const sDisplay = sLabels.map(s => SIZE_BAND[s] || s);
   doughnut('sizeChart', sDisplay, sLabels.map(s => o.size[s]),
       (_lbl, _dsI, idx) => setSingleFilter('size', sLabels[idx]));
 
@@ -890,6 +895,74 @@ async function renderOverseasMap(d) {
 
 // ----- Drill-down map: state polygons + filter-driven postcode bubbles -----
 let geoMap = null, geoBubbleLayer = null;
+// Discrete-bucket cooc (used for high-dimensional matrices where log-alpha
+// washes out). Fixed count bands, pink intensity ramp.
+function renderCoocBuckets(canvasId, labels, mat) {
+  // Bands tuned for beneficiary matrix counts (few k to ~30k range).
+  // Each entry: [upper exclusive, rgba]
+  const BANDS = [
+    [1,       'rgba(255,255,255,0.04)', '0'],
+    [100,     'rgba(210,16,137,0.10)',  '1–99'],
+    [500,     'rgba(210,16,137,0.22)',  '100–499'],
+    [2000,    'rgba(210,16,137,0.38)',  '500–1,999'],
+    [5000,    'rgba(210,16,137,0.55)',  '2,000–4,999'],
+    [10000,   'rgba(210,16,137,0.72)',  '5,000–9,999'],
+    [20000,   'rgba(210,16,137,0.88)',  '10,000–19,999'],
+    [Infinity,'rgba(255,183,77,0.92)',  '20,000+'],
+  ];
+  function bucket(v) {
+    for (const [cap, col] of BANDS) if (v < cap) return col;
+    return BANDS[BANDS.length - 1][1];
+  }
+  const diagMax = Math.max(...mat.map((r,i) => r[i]));
+  const points = [];
+  for (let i=0;i<labels.length;i++)
+    for (let j=0;j<labels.length;j++)
+      points.push({ x: labels[j], y: labels[i], v: mat[i][j], isDiag: i===j });
+  destroyIfExists(canvasId);
+  charts[canvasId] = new Chart(document.getElementById(canvasId), {
+    type: 'matrix',
+    data: { datasets: [{
+      data: points,
+      backgroundColor: ctx => {
+        const v = ctx.raw.v;
+        if (ctx.raw.isDiag) {
+          // Diagonal uses lime so it stands out from the count buckets
+          const t = diagMax ? v/diagMax : 0;
+          return `rgba(203,219,42,${0.3 + 0.6*t})`;
+        }
+        return bucket(v);
+      },
+      borderWidth: 0,
+      width: ({chart}) => (chart.chartArea||{}).width/labels.length - 2,
+      height: ({chart}) => (chart.chartArea||{}).height/labels.length - 2,
+    }]},
+    options: {
+      maintainAspectRatio: false,
+      scales: {
+        x: { type:'category', labels, ticks:{ autoSkip:false, maxRotation:70, minRotation:50, font:{size:10}} },
+        y: { type:'category', labels: labels.slice().reverse(), ticks:{ autoSkip:false, font:{size:10}} },
+      },
+      plugins: {
+        legend: { display:false },
+        tooltip: { callbacks: {
+          title: () => '',
+          label: ctx => `${ctx.raw.y} × ${ctx.raw.x}: ${ctx.raw.v.toLocaleString()}` } },
+        // Discrete legend overlay inside the card sub-text via DOM
+      },
+    },
+  });
+  // Build a swatch legend under the canvas once
+  const canvas = document.getElementById(canvasId);
+  const prev = canvas.parentElement.querySelector('.cooc-legend');
+  if (prev) prev.remove();
+  const legend = document.createElement('div');
+  legend.className = 'cooc-legend';
+  legend.innerHTML = BANDS.map(([_, col, lbl]) =>
+    `<span class="swatch" style="background:${col}"></span>${lbl}`).join('  ');
+  canvas.parentElement.appendChild(legend);
+}
+
 async function renderMap(d) {
   geoMap = L.map('map', { zoomControl: true, attributionControl: true }).setView([-27, 134], 4);
   addBasemap(geoMap);
@@ -1157,7 +1230,8 @@ function renderDrill() {
 
   const sizeOrder = State.data.size_order;
   const sLabels = sizeOrder.filter(s => agg.size.get(s));
-  doughnut('dSize', sLabels, sLabels.map(s => agg.size.get(s)));
+  doughnut('dSize', sLabels.map(s => SIZE_BAND[s] || s), sLabels.map(s => agg.size.get(s)),
+      (_lbl, _dsI, idx) => setSingleFilter('size', sLabels[idx]));
 
   const stateOrder = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT','Other/Unknown'];
   const stL = stateOrder.filter(s => agg.state.get(s));
@@ -1445,7 +1519,8 @@ function hbar(id, labels, data, color, onPick) {
     data: { labels, datasets: [{ data, backgroundColor: color, borderRadius: 3 }]},
     options: { indexAxis:'y', maintainAspectRatio:false, plugins:{legend:{display:false}},
       scales:{ x:{ grid:{color:'#262630'}, ticks:{font:{size:11}} },
-        y:{ grid:{display:false}, ticks:{font:{size:11}} }}},
+        y:{ grid:{display:false},
+            ticks:{ font:{size:11}, autoSkip:false, maxTicksLimit: 60 } }}},
   });
   attachPicker(charts[id], onPick);
 }
