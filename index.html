@@ -4,34 +4,68 @@
 <meta charset="utf-8">
 <title>ACNC Charity Register — Analytics</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23D21089'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-matrix@2.0.1/dist/chartjs-chart-matrix.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   :root {
-    --bg:#0f1115; --panel:#161a22; --panel2:#1c212c; --fg:#e7ecf3; --muted:#8a94a7;
-    --accent:#4fc3f7; --accent2:#ffb74d; --accent3:#81c784; --grid:#262c38;
-    --danger:#f06292;
+    /* Evinact brand palette */
+    --pink: #D21089;
+    --pink-light: #FBD9E8;
+    --lime: #CBDB2A;
+    --sky: #33BBED;
+    --navy: #14244A;
+    --black: #000000;
+    --white: #FFFFFF;
+    --grey-light: #D9D9D9;
+
+    /* Dashboard tokens, derived from brand */
+    --bg: #000000;
+    --panel: #0d0d10;
+    --panel2: #16161a;
+    --fg: #f4f4f6;
+    --muted: #8f8f99;
+    --grid: #262630;
+    --accent: var(--pink);
+    --accent2: var(--lime);
+    --accent3: var(--sky);
+    --danger: #f06292;
   }
   * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  body { margin:0;
+         font-family: "Aptos", "Aptos Display", -apple-system, "Segoe UI Variable",
+                      "Segoe UI", system-ui, Roboto, Arial, sans-serif;
          background:var(--bg); color:var(--fg); }
-  header { padding: 24px 32px; border-bottom:1px solid var(--grid); }
-  h1 { margin:0 0 4px; font-size:22px; font-weight:600; }
+  header { padding: 24px 32px; border-bottom:1px solid var(--grid);
+           display:flex; align-items:flex-end; gap: 24px; flex-wrap: wrap;
+           background: linear-gradient(180deg, rgba(210,16,137,0.08) 0%, transparent 100%); }
+  .brand { display: flex; align-items: baseline; gap: 14px; }
+  .wordmark { font-weight: 800; font-size: 28px; letter-spacing: .04em;
+              color: var(--white); line-height: 1; }
+  .wordmark .i { color: var(--pink); }
+  .tagline { color: var(--pink); font-weight: 500; font-size: 14px;
+             letter-spacing: .01em; }
+  .tagline::after { content: "."; }
+  h1 { margin:0 0 4px; font-size:22px; font-weight:700; color: var(--white); }
+  header .titles { flex: 1 1 auto; min-width: 280px; }
   header p { margin:0; color:var(--muted); font-size:13px; }
-  h2.section { margin: 28px 32px 8px; font-size:14px; font-weight:600;
-               text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+  h2.section { margin: 28px 32px 8px; font-size:13px; font-weight:700;
+               text-transform:uppercase; letter-spacing:.12em; color:var(--pink);
+               border-left: 3px solid var(--pink); padding-left: 10px; }
   .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
           gap:12px; padding:0 32px; }
   .kpi { background:var(--panel); border:1px solid var(--grid); border-radius:10px;
          padding:14px 16px; }
-  .kpi .v { font-size:22px; font-weight:600; }
-  .kpi .l { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .kpi .v { font-size:24px; font-weight:800; color: var(--white); line-height:1.1;}
+  .kpi .l { font-size:11px; color:var(--muted); text-transform:uppercase;
+            letter-spacing:.08em; margin-top: 4px; }
   .grid { display:grid; grid-template-columns:repeat(12,1fr); gap:16px; padding:16px 32px; }
   .card { background:var(--panel); border:1px solid var(--grid); border-radius:10px;
           padding:16px; min-height: 320px; }
-  .card h3 { margin:0 0 4px; font-size:14px; font-weight:600; }
+  .card h3 { margin:0 0 4px; font-size:14px; font-weight:700;
+             color: var(--white); }
   .card .sub { color:var(--muted); font-size:12px; margin-bottom:10px; }
   .span-3 { grid-column: span 3; }
   .span-4 { grid-column: span 4; }
@@ -46,8 +80,15 @@
   th, td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--grid); }
   th { color: var(--muted); font-weight:500; cursor: default; }
   td.num { text-align:right; font-variant-numeric: tabular-nums; }
-  footer { padding: 16px 32px 40px; color:var(--muted); font-size:12px; }
+  footer { padding: 24px 32px 48px; color:var(--muted); font-size:12px;
+           border-top: 1px solid var(--grid); margin-top: 16px;
+           display: flex; justify-content: space-between; align-items: center;
+           flex-wrap: wrap; gap: 12px; }
+  footer .foot-brand { color: var(--white); font-weight: 700; letter-spacing: .04em; }
+  footer .foot-brand .i { color: var(--pink); }
+  footer .foot-brand .tag { color: var(--pink); font-weight: 500; margin-left: 10px; }
   a { color: var(--accent); }
+  a:hover { color: var(--white); }
 
   /* Filter bar */
   .filter-bar { padding: 0 32px 8px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;}
@@ -63,9 +104,11 @@
               cursor:pointer; padding:0 4px; }
   .chip .rm:hover { color: var(--danger); }
   .btn { background:var(--panel2); color:var(--fg); border:1px solid var(--grid);
-         border-radius:6px; padding:6px 12px; font-size:12px; cursor:pointer; }
-  .btn:hover { background:var(--panel); border-color: var(--accent); }
+         border-radius:6px; padding:6px 12px; font-size:12px; cursor:pointer;
+         font-weight: 500; letter-spacing: .02em; }
+  .btn:hover { background: var(--pink); border-color: var(--pink); color: var(--white); }
   .btn:disabled { opacity: .4; cursor: default; }
+  .btn:disabled:hover { background: var(--panel2); border-color: var(--grid); color: var(--fg); }
   .crumb { color:var(--muted); font-size:12px; margin-left: 4px; }
 
   /* Charity table */
@@ -110,9 +153,15 @@
 </head>
 <body>
 <header>
-  <h1>ACNC Charity Register — Analytics</h1>
-  <p>Source: <a href="https://data.gov.au/data/dataset/acnc-register" target="_blank">data.gov.au — ACNC Register of Australian charities</a>
-     · <span id="refreshInfo">data refresh: pending</span></p>
+  <div class="brand">
+    <span class="wordmark">EV<span class="i">i</span>NACT</span>
+    <span class="tagline">evidence into action</span>
+  </div>
+  <div class="titles">
+    <h1>ACNC Charity Register — Analytics</h1>
+    <p>Source: <a href="https://data.gov.au/data/dataset/acnc-register" target="_blank">data.gov.au — ACNC Register of Australian charities</a>
+       · <span id="refreshInfo">data refresh: pending</span></p>
+  </div>
 </header>
 
 <h2 class="section">Overview</h2>
@@ -254,15 +303,19 @@
 <div class="modal-bg" id="modal"><div class="modal" id="modalInner"></div></div>
 
 <footer>
-  Precomputed from the ACNC Register CSV. Built <span id="built"></span>.
+  <span>Precomputed from the ACNC Register CSV. Built <span id="built"></span>.</span>
+  <span class="foot-brand">EV<span class="i">i</span>NACT<span class="tag">evidence into action.</span></span>
 </footer>
 
 <script>
-Chart.defaults.color = '#8a94a7';
-Chart.defaults.borderColor = '#262c38';
-Chart.defaults.font.family = 'system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
-const ACCENT = '#4fc3f7', ACCENT2 = '#ffb74d', ACCENT3 = '#81c784';
-const SIZE_PALETTE = ['#4fc3f7','#ffb74d','#81c784','#ba68c8','#607d8b','#f06292'];
+Chart.defaults.color = '#8f8f99';
+Chart.defaults.borderColor = '#262630';
+Chart.defaults.font.family = '"Aptos","Aptos Display",-apple-system,"Segoe UI",system-ui,Roboto,Arial,sans-serif';
+// Evinact brand palette
+const PINK = '#D21089', LIME = '#CBDB2A', SKY = '#33BBED',
+      NAVY = '#14244A', PINK_LIGHT = '#FBD9E8', GREY = '#D9D9D9';
+const ACCENT = PINK, ACCENT2 = LIME, ACCENT3 = SKY;
+const SIZE_PALETTE = [PINK, LIME, SKY, NAVY, PINK_LIGHT, GREY];
 
 const charts = {};
 const State = {
@@ -414,7 +467,7 @@ async function renderHistory() {
           label: 'Total charities',
           data: totals,
           borderColor: ACCENT,
-          backgroundColor: 'rgba(79,195,247,.18)',
+          backgroundColor: 'rgba(210,16,137,0.22)',
           fill: true,
           tension: 0.2,
           pointRadius: entries.length < 30 ? 4 : 2,
@@ -434,7 +487,7 @@ async function renderHistory() {
       },
       scales: {
         x: { grid:{display:false}, ticks:{font:{size:11}, maxTicksLimit: 12} },
-        y: { grid:{color:'#262c38'}, ticks:{font:{size:11}} },
+        y: { grid:{color:'#262630'}, ticks:{font:{size:11}} },
       },
     },
   });
@@ -511,9 +564,9 @@ async function renderMap(d) {
   };
   const counts = d.overall.state;
   const maxV = Math.max(...Object.values(counts));
-  const shade = v => `rgba(79,195,247,${0.15 + 0.7*(v/maxV)})`;
+  const shade = v => `rgba(210,16,137,${0.15 + 0.75*(v/maxV)})`;
   L.geoJSON(geo, {
-    style: f => ({ color:'#4fc3f7', weight:1,
+    style: f => ({ color: PINK, weight:1,
       fillColor: shade(counts[NAME_TO_ABBR[f.properties.STATE_NAME]] || 0), fillOpacity: 0.85 }),
     onEachFeature: (f, layer) => {
       const abbr = NAME_TO_ABBR[f.properties.STATE_NAME] || '?';
@@ -1024,7 +1077,7 @@ function bar(id, labels, data, color) {
     data: { labels, datasets: [{ data, backgroundColor: color, borderRadius: 3 }]},
     options: { maintainAspectRatio:false, plugins:{legend:{display:false}},
       scales:{ x:{ grid:{display:false}, ticks:{font:{size:11}} },
-        y:{ grid:{color:'#262c38'}, ticks:{font:{size:11}} }}},
+        y:{ grid:{color:'#262630'}, ticks:{font:{size:11}} }}},
   });
 }
 function hbar(id, labels, data, color) {
@@ -1033,7 +1086,7 @@ function hbar(id, labels, data, color) {
     type:'bar',
     data: { labels, datasets: [{ data, backgroundColor: color, borderRadius: 3 }]},
     options: { indexAxis:'y', maintainAspectRatio:false, plugins:{legend:{display:false}},
-      scales:{ x:{ grid:{color:'#262c38'}, ticks:{font:{size:11}} },
+      scales:{ x:{ grid:{color:'#262630'}, ticks:{font:{size:11}} },
         y:{ grid:{display:false}, ticks:{font:{size:11}} }}},
   });
 }
@@ -1046,10 +1099,18 @@ function doughnut(id, labels, data) {
       maintainAspectRatio: false },
   });
 }
+// State colors rotate through the Evinact palette, largest states get
+// the hero brand colors.
 const STATE_COLORS = {
-  NSW: '#4fc3f7', VIC: '#ffb74d', QLD: '#81c784', WA: '#ba68c8',
-  SA: '#f06292', TAS: '#ffd54f', ACT: '#64b5f6', NT: '#a1887f',
-  'Other/Unknown': '#607d8b',
+  NSW: PINK,           // largest — hero pink
+  VIC: LIME,
+  QLD: SKY,
+  WA:  NAVY,
+  SA:  PINK_LIGHT,
+  TAS: '#8FA014',      // lime-dark
+  ACT: '#1A6E95',      // sky-dark
+  NT:  '#8F0A60',      // pink-dark
+  'Other/Unknown': GREY,
 };
 
 function stackedArea(id, byYearState, fromYear) {
@@ -1081,7 +1142,7 @@ function stackedArea(id, byYearState, fromYear) {
       },
       scales: {
         x: { grid:{display:false}, ticks:{font:{size:11}, maxTicksLimit: 15} },
-        y: { stacked: true, grid:{color:'#262c38'}, ticks:{font:{size:11}} },
+        y: { stacked: true, grid:{color:'#262630'}, ticks:{font:{size:11}} },
       },
     },
   });
@@ -1091,11 +1152,11 @@ function line(id, labels, data) {
   destroyIfExists(id);
   charts[id] = new Chart(document.getElementById(id), {
     type:'line',
-    data:{ labels, datasets:[{ data, borderColor: ACCENT, backgroundColor:'rgba(79,195,247,.15)',
+    data:{ labels, datasets:[{ data, borderColor: ACCENT, backgroundColor:'rgba(210,16,137,0.18)',
       fill:true, tension:.25, pointRadius:2 }]},
     options:{ maintainAspectRatio:false, plugins:{legend:{display:false}},
       scales:{ x:{grid:{display:false}, ticks:{font:{size:11}, maxTicksLimit:12}},
-        y:{grid:{color:'#262c38'}, ticks:{font:{size:11}}}}},
+        y:{grid:{color:'#262630'}, ticks:{font:{size:11}}}}},
   });
 }
 function tbl(id, rows) {
