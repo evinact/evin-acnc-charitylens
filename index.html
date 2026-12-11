@@ -200,41 +200,41 @@
 
 <section class="grid">
   <div class="card span-6"><h3>Charities by state</h3>
-    <div class="sub">Registered office location</div>
+    <div class="sub">Registered office location — click a bar to drill down</div>
     <div class="chart-wrap"><canvas id="stateChart"></canvas></div>
   </div>
   <div class="card span-6"><h3>Where charities operate</h3>
-    <div class="sub">States of operation (multi-select; sums &gt; total)</div>
+    <div class="sub">States of operation — click a bar to drill down</div>
     <div class="chart-wrap"><canvas id="opsChart"></canvas></div>
   </div>
 
   <div class="card span-4"><h3>Charity size</h3>
-    <div class="sub">Reported size band</div>
+    <div class="sub">Reported size band — click a segment to drill down</div>
     <div class="chart-wrap"><canvas id="sizeChart"></canvas></div>
   </div>
   <div class="card span-8"><h3>ACNC registrations per year</h3>
-    <div class="sub">From 2012 (ACNC commenced Dec 2012; 2012 bar = bulk transition)</div>
+    <div class="sub">From 2012 (ACNC commenced Dec 2012; 2012 bar = bulk transition) — click a point to drill down to that year</div>
     <div class="chart-wrap"><canvas id="regYearChart"></canvas></div>
   </div>
   <div class="card span-12"><h3>Organisations established per year</h3>
-    <div class="sub">Self-reported date of establishment — pre-dates ACNC, goes back to 1900</div>
+    <div class="sub">Self-reported date of establishment — pre-dates ACNC, goes back to 1900. Click a point to drill down to that year.</div>
     <div class="chart-wrap"><canvas id="estYearChart"></canvas></div>
   </div>
   <div class="card span-12"><h3>ACNC registrations per year — stacked by state</h3>
-    <div class="sub">Composition of annual registrations by registered-office state (2013+ to skip bulk-transition year)</div>
+    <div class="sub">Composition of annual registrations by registered-office state (2013+ to skip bulk-transition year) — click to drill down to that year</div>
     <div class="chart-wrap tall"><canvas id="regStackChart"></canvas></div>
   </div>
   <div class="card span-12"><h3>Organisations established per year — stacked by state</h3>
-    <div class="sub">Historical establishment composition by current registered-office state (1950+)</div>
+    <div class="sub">Historical establishment composition by current registered-office state (1950+) — click to drill down to that year</div>
     <div class="chart-wrap tall"><canvas id="estStackChart"></canvas></div>
   </div>
 
   <div class="card span-6"><h3>Charitable purposes</h3>
-    <div class="sub">Count of charities declaring each purpose</div>
+    <div class="sub">Count of charities declaring each purpose — click a bar to drill down</div>
     <div class="chart-wrap tall"><canvas id="purposeChart"></canvas></div>
   </div>
   <div class="card span-6"><h3>Beneficiaries served</h3>
-    <div class="sub">Count of charities declaring each beneficiary group</div>
+    <div class="sub">Count of charities declaring each beneficiary group — click a bar to drill down</div>
     <div class="chart-wrap tall"><canvas id="beneficiaryChart"></canvas></div>
   </div>
 
@@ -261,7 +261,7 @@
     <div class="chart-wrap"><canvas id="multiChart"></canvas></div>
   </div>
   <div class="card span-3"><h3>Avg responsible persons</h3>
-    <div class="sub">Mean by state</div>
+    <div class="sub">Mean by state — click to drill down</div>
     <div class="chart-wrap"><canvas id="rpChart"></canvas></div>
   </div>
 </section>
@@ -442,34 +442,44 @@ function renderOverview(d) {
 
   const stateOrder = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT','Other/Unknown'];
   const stLabels = stateOrder.filter(s => o.state[s]);
-  bar('stateChart', stLabels, stLabels.map(s => o.state[s]), ACCENT);
+  bar('stateChart', stLabels, stLabels.map(s => o.state[s]), ACCENT,
+      label => setSingleFilter('state', label));
 
   const ops = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT'];
-  bar('opsChart', ops, ops.map(s => o.operates[s] || 0), ACCENT2);
+  bar('opsChart', ops, ops.map(s => o.operates[s] || 0), ACCENT2,
+      label => setSingleFilter('operatesIn', label));
 
   const order = d.size_order;
   const sLabels = order.filter(s => o.size[s]);
-  doughnut('sizeChart', sLabels, sLabels.map(s => o.size[s]));
+  doughnut('sizeChart', sLabels, sLabels.map(s => o.size[s]),
+      label => setSingleFilter('size', label));
 
   const regYrs = Object.keys(d.registration_by_year).filter(y => +y >= 2012);
-  line('regYearChart', regYrs, regYrs.map(y => d.registration_by_year[y]));
+  line('regYearChart', regYrs, regYrs.map(y => d.registration_by_year[y]),
+      label => { const y = +label; setYearRange(y, y); });
 
   const estYrs = Object.keys(d.established_by_year).filter(y => +y >= 1900);
-  line('estYearChart', estYrs, estYrs.map(y => d.established_by_year[y]));
+  line('estYearChart', estYrs, estYrs.map(y => d.established_by_year[y]),
+      label => { const y = +label; setEstRange(y, y); });
 
-  stackedArea('regStackChart', d.registration_by_year_state, 2013);
-  stackedArea('estStackChart', d.established_by_year_state, 1950);
+  stackedArea('regStackChart', d.registration_by_year_state, 2013,
+      label => { const y = +label; setYearRange(y, y); });
+  stackedArea('estStackChart', d.established_by_year_state, 1950,
+      label => { const y = +label; setEstRange(y, y); });
 
   const pE = Object.entries(o.purpose).sort((a,b) => b[1]-a[1]);
-  hbar('purposeChart', pE.map(x=>x[0]), pE.map(x=>x[1]), ACCENT);
+  hbar('purposeChart', pE.map(x=>x[0]), pE.map(x=>x[1]), ACCENT,
+      label => setSingleFilter('purpose', label));
   const bE = Object.entries(o.beneficiary).sort((a,b) => b[1]-a[1]);
-  hbar('beneficiaryChart', bE.map(x=>x[0]), bE.map(x=>x[1]), ACCENT2);
+  hbar('beneficiaryChart', bE.map(x=>x[0]), bE.map(x=>x[1]), ACCENT2,
+      label => setSingleFilter('beneficiary', label));
 
   const ms = Object.keys(d.multistate_hist).sort((a,b)=>+a-+b);
   bar('multiChart', ms.map(k => k==='0'?'0 (none)':k), ms.map(k => d.multistate_hist[k]), ACCENT);
 
   const rpStates = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT'];
-  bar('rpChart', rpStates, rpStates.map(s => d.facets.state[s]?.rp_mean || 0), ACCENT2);
+  bar('rpChart', rpStates, rpStates.map(s => d.facets.state[s]?.rp_mean || 0), ACCENT2,
+      label => setSingleFilter('state', label));
 
   renderHistory();
 }
@@ -1102,7 +1112,56 @@ function escapeHtml(s) {
 function hexToRgb(h) { const n = parseInt(h.replace('#',''), 16);
   return `${(n>>16)&255},${(n>>8)&255},${n&255}`; }
 function destroyIfExists(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
-function bar(id, labels, data, color) {
+
+/* Click-through from overview charts to the drilldown filter */
+function scrollToDrilldown() {
+  const el = document.getElementById('drilldown');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function setSingleFilter(dim, value) {
+  const i = State.filters.findIndex(f => f.dim === dim);
+  if (i >= 0) {
+    State.filters[i].value = value;
+  } else if (State.filters.length < 3) {
+    State.filters.push({ dim, value });
+  } else {
+    State.filters[State.filters.length - 1] = { dim, value };
+  }
+  renderFilterBar();
+  applyFilters();
+  scrollToDrilldown();
+}
+function setYearRange(a, b) {
+  const [lo, hi] = State.yearBounds;
+  State.yearMin = Math.max(lo, Math.min(hi, a));
+  State.yearMax = Math.max(lo, Math.min(hi, b));
+  renderFilterBar();
+  applyFilters();
+  scrollToDrilldown();
+}
+function setEstRange(a, b) {
+  const [lo, hi] = State.estBounds;
+  State.estMin = Math.max(lo, Math.min(hi, a));
+  State.estMax = Math.max(lo, Math.min(hi, b));
+  renderFilterBar();
+  applyFilters();
+  scrollToDrilldown();
+}
+function attachPicker(chart, onPick) {
+  if (!onPick) return;
+  chart.options.onClick = (_evt, els) => {
+    if (!els.length) return;
+    const el = els[0];
+    const label = chart.data.labels[el.index];
+    onPick(label, el.datasetIndex, el.index);
+  };
+  chart.options.onHover = (evt, els) => {
+    const t = evt && evt.native && evt.native.target;
+    if (t) t.style.cursor = els.length ? 'pointer' : 'default';
+  };
+  chart.update('none');
+}
+function bar(id, labels, data, color, onPick) {
   destroyIfExists(id);
   charts[id] = new Chart(document.getElementById(id), {
     type:'bar',
@@ -1111,8 +1170,9 @@ function bar(id, labels, data, color) {
       scales:{ x:{ grid:{display:false}, ticks:{font:{size:11}} },
         y:{ grid:{color:'#262630'}, ticks:{font:{size:11}} }}},
   });
+  attachPicker(charts[id], onPick);
 }
-function hbar(id, labels, data, color) {
+function hbar(id, labels, data, color, onPick) {
   destroyIfExists(id);
   charts[id] = new Chart(document.getElementById(id), {
     type:'bar',
@@ -1121,8 +1181,9 @@ function hbar(id, labels, data, color) {
       scales:{ x:{ grid:{color:'#262630'}, ticks:{font:{size:11}} },
         y:{ grid:{display:false}, ticks:{font:{size:11}} }}},
   });
+  attachPicker(charts[id], onPick);
 }
-function doughnut(id, labels, data) {
+function doughnut(id, labels, data, onPick) {
   destroyIfExists(id);
   charts[id] = new Chart(document.getElementById(id), {
     type: 'doughnut',
@@ -1130,6 +1191,7 @@ function doughnut(id, labels, data) {
     options: { plugins: { legend: { position: 'bottom', labels:{boxWidth:10} } },
       maintainAspectRatio: false },
   });
+  attachPicker(charts[id], onPick);
 }
 // State colors rotate through the Evinact palette, largest states get
 // the hero brand colors.
@@ -1145,7 +1207,7 @@ const STATE_COLORS = {
   'Other/Unknown': GREY,
 };
 
-function stackedArea(id, byYearState, fromYear) {
+function stackedArea(id, byYearState, fromYear, onPick) {
   const years = Object.keys(byYearState).filter(y => +y >= fromYear)
     .sort((a,b) => +a - +b);
   const stateOrder = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT','Other/Unknown'];
@@ -1178,9 +1240,10 @@ function stackedArea(id, byYearState, fromYear) {
       },
     },
   });
+  attachPicker(charts[id], onPick);
 }
 
-function line(id, labels, data) {
+function line(id, labels, data, onPick) {
   destroyIfExists(id);
   charts[id] = new Chart(document.getElementById(id), {
     type:'line',
@@ -1190,6 +1253,7 @@ function line(id, labels, data) {
       scales:{ x:{grid:{display:false}, ticks:{font:{size:11}, maxTicksLimit:12}},
         y:{grid:{color:'#262630'}, ticks:{font:{size:11}}}}},
   });
+  attachPicker(charts[id], onPick);
 }
 function tbl(id, rows) {
   const tb = document.querySelector(`#${id} tbody`);
