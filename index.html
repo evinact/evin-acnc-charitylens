@@ -210,24 +210,18 @@
 <section class="kpis" id="kpis"></section>
 
 <section class="grid">
-  <!-- Row: state (33%) + geographic map (66%) -->
+  <!-- Row 1: state (col 1-4) + map (col 5-12, rowspan 2); Row 2: size (col 1-4) under state -->
   <div class="card span-4"><h3>Charities by state</h3>
     <div class="sub">Registered office location — click a bar to drill down</div>
-    <div class="chart-wrap tall"><canvas id="stateChart"></canvas></div>
+    <div class="chart-wrap"><canvas id="stateChart"></canvas></div>
   </div>
-  <div class="card span-8"><h3>Geographic dispersal by postcode</h3>
+  <div class="card span-8" style="grid-row: span 2"><h3>Geographic dispersal by postcode</h3>
     <div class="sub">States shaded by total charities. Postcode bubbles sized by count.
       Toggle size-band layers (Small / Medium / Large / Unknown) via the map's layer control.
       Click a bubble to add a postcode filter.</div>
     <div id="mapOverview" style="height: 560px; border-radius:6px"></div>
   </div>
-
-  <!-- Row: operating + size -->
-  <div class="card span-6"><h3>Where charities operate</h3>
-    <div class="sub">States of operation — click a bar to drill down</div>
-    <div class="chart-wrap"><canvas id="opsChart"></canvas></div>
-  </div>
-  <div class="card span-6"><h3>Charity size</h3>
+  <div class="card span-4"><h3>Charity size</h3>
     <div class="sub">Reported size band — click a segment to drill down</div>
     <div class="chart-wrap"><canvas id="sizeChart"></canvas></div>
   </div>
@@ -262,7 +256,17 @@
     <div class="chart-wrap tall"><canvas id="beneficiaryChart"></canvas></div>
   </div>
 
-  <!-- Row: purpose cooc + operating cooc (cross-product) -->
+  <!-- Row: operating-state bar + multi-state reach (both operating-related) -->
+  <div class="card span-6"><h3>Where charities operate</h3>
+    <div class="sub">States of operation — click a bar to drill down</div>
+    <div class="chart-wrap"><canvas id="opsChart"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>Multi-state reach</h3>
+    <div class="sub">Number of states a charity operates in</div>
+    <div class="chart-wrap"><canvas id="multiChart"></canvas></div>
+  </div>
+
+  <!-- Row: purpose cooc + operating-state cooc -->
   <div class="card span-6"><h3>Purpose co-occurrence</h3>
     <div class="sub">How often two purposes appear together. Diagonal = total.</div>
     <div class="chart-wrap tall"><canvas id="coocChart"></canvas></div>
@@ -272,12 +276,8 @@
     <div class="chart-wrap tall"><canvas id="opCoocChart"></canvas></div>
   </div>
 
-  <!-- Row: multi-state reach + responsible persons by state -->
-  <div class="card span-6"><h3>Multi-state reach</h3>
-    <div class="sub">Number of states a charity operates in</div>
-    <div class="chart-wrap"><canvas id="multiChart"></canvas></div>
-  </div>
-  <div class="card span-6"><h3>Avg responsible persons</h3>
+  <!-- Row: avg responsible persons -->
+  <div class="card span-12"><h3>Avg responsible persons</h3>
     <div class="sub">Mean by state — click to drill down</div>
     <div class="chart-wrap"><canvas id="rpChart"></canvas></div>
   </div>
