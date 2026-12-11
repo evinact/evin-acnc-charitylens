@@ -752,8 +752,8 @@ function renderCooc(canvasId, labels, mat, diagColor, offColor) {
       backgroundColor: ctx => {
         const v = ctx.raw.v;
         if (ctx.raw.isDiag) {
-          const t = diagMax ? v/diagMax : 0;
-          return `rgba(${rgbDiag},${0.25 + 0.7*t})`;
+          // Solid lime for self-count — consistent across all cooc matrices
+          return 'rgba(203,219,42,1)';
         }
         if (v <= 0) return `rgba(${rgbOff},0.05)`;
         const t = (Math.log(v) - logMin) / logRange;
@@ -930,10 +930,8 @@ function renderCoocBuckets(canvasId, labels, mat) {
       backgroundColor: ctx => {
         const v = ctx.raw.v;
         if (ctx.raw.isDiag) {
-          // Diagonal is the self-count — use lime so it reads as "same
-          // category" and doesn't collide with the pink intensity buckets.
-          const t = diagMax ? v/diagMax : 0;
-          return `rgba(203,219,42,${0.3 + 0.6*t})`;
+          // Solid lime for self-count — consistent across all cooc matrices
+          return 'rgba(203,219,42,1)';
         }
         return bucket(v);
       },
