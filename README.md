@@ -24,7 +24,7 @@ curl -sL -o charities.csv \
 python3 build.py
 # → data.json       (~230 KB — aggregates, facets, cooc matrices, time series)
 # → rows.json       (~6.8 MB — row-level, dict-encoded, bitmask-packed)
-# → rows.json.gz    (~2.8 MB — served preferentially via DecompressionStream)
+# → rows.json.gzdata (~2.8 MB — gzipped bytes served preferentially; decompressed client-side via DecompressionStream. Non-.gz extension to avoid hosts auto-setting Content-Encoding and double-decoding.)
 ```
 
 ## Serve

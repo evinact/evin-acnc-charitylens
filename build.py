@@ -398,7 +398,9 @@ def main():
     rj = json.dumps(rows_out, separators=(",", ":"))
     with open("rows.json", "w") as f:
         f.write(rj)
-    with gzip.open("rows.json.gz", "wb", compresslevel=9) as f:
+    # Use .json.gzdata (non-.gz) so GitHub Pages / CDNs don't auto-set
+    # Content-Encoding: gzip, which would cause double-decompression in the browser.
+    with gzip.open("rows.json.gzdata", "wb", compresslevel=9) as f:
         f.write(rj.encode("utf-8"))
     print(f"wrote data.json ({total} rows summarised)")
     print(f"wrote rows.json ({len(rows)} rows, {len(towns_list)} towns, {len(pc_list)} postcodes)")

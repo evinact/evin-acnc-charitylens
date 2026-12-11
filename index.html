@@ -321,7 +321,7 @@ function computeYearBounds() {
 
 async function loadRows() {
   try {
-    const res = await fetch('rows.json.gz');
+    const res = await fetch('rows.json.gzdata');
     if (res.ok && 'DecompressionStream' in window) {
       const stream = res.body.pipeThrough(new DecompressionStream('gzip'));
       const text = await new Response(stream).text();
