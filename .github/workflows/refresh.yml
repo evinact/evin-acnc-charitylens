@@ -1,0 +1,60 @@
+name: Refresh ACNC data
+
+on:
+  schedule:
+    - cron: '30 18 * * *'  # 18:30 UTC daily (~05:30 AEDT)
+  workflow_dispatch:
+
+concurrency:
+  group: refresh-acnc
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch ACNC CSV
+        run: |
+          curl -sL --retry 3 --fail -o charities.csv \
+            "https://data.gov.au/data/dataset/b050b242-4487-4306-abf5-07ca073e5594/resource/8fb32972-24e9-4c95-885e-7140be51be8a/download/datadotgov_main.csv"
+          ls -l charities.csv
+
+      - name: Compute hash + detect change
+        id: hash
+        run: |
+          NEW=$(sha256sum charities.csv | cut -d' ' -f1)
+          OLD=$(cat .data_hash 2>/dev/null || echo "")
+          echo "new=$NEW" >> "$GITHUB_OUTPUT"
+          echo "old=$OLD" >> "$GITHUB_OUTPUT"
+          if [ "$NEW" = "$OLD" ]; then
+            echo "changed=no" >> "$GITHUB_OUTPUT"
+            echo "No change in source CSV ($NEW)"
+          else
+            echo "changed=yes" >> "$GITHUB_OUTPUT"
+            echo "Source CSV changed: $OLD -> $NEW"
+          fi
+
+      - name: Rebuild artifacts
+        if: steps.hash.outputs.changed == 'yes'
+        run: |
+          python3 build.py
+          echo "${{ steps.hash.outputs.new }}" > .data_hash
+
+      - name: Commit + push
+        if: steps.hash.outputs.changed == 'yes'
+        run: |
+          git config user.email "580499+badenh@users.noreply.github.com"
+          git config user.name "badenh"
+          git add data.json rows.json.gzdata history.json .data_hash
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+          else
+            STAMP=$(date -u +%Y-%m-%d)
+            git commit -m "Refresh ACNC data ${STAMP}"
+            git push
+          fi

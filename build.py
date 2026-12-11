@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Precompute ACNC charity register analytics:
-  - data.json   : aggregate stats + single-dim facets (for overview charts)
-  - rows.json   : compact row-level data for client-side N-dim filtering
+  - data.json         : aggregate stats + single-dim facets (for overview charts)
+  - rows.json         : compact row-level data for client-side N-dim filtering
+  - rows.json.gzdata  : gzipped copy for faster static hosting
+  - history.json      : append-only time series of register snapshots
 """
 import csv
+import hashlib
 import json
+import os
 import re
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 
 CSV_PATH = "charities.csv"
 
@@ -343,7 +347,21 @@ def main():
         s = sorted(xs); n = len(s)
         return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
 
+    source_sha256 = ""
+    if os.path.exists(CSV_PATH):
+        h = hashlib.sha256()
+        with open(CSV_PATH, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b""):
+                h.update(chunk)
+        source_sha256 = h.hexdigest()
+    built_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
     data = {
+        "meta": {
+            "built_at": built_at,
+            "source_sha256": source_sha256,
+            "source_url": "https://data.gov.au/data/dataset/acnc-register",
+        },
         "total": total,
         "overall": finalize(totals_facet),
         "registration_by_year": dict(sorted(reg_year.items())),
@@ -391,6 +409,34 @@ def main():
         "operatingStates": STATES_ALL,
         "rows": rows,
     }
+
+    # History: append-only snapshot. Only add entry if source_sha256 differs from
+    # the most recent recorded hash (prevents cron duplicates when CSV unchanged).
+    history_path = "history.json"
+    history = {"entries": []}
+    if os.path.exists(history_path):
+        try:
+            with open(history_path) as f:
+                history = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            history = {"entries": []}
+    last = history["entries"][-1] if history["entries"] else None
+    if not last or last.get("source_sha256") != source_sha256:
+        o = data["overall"]
+        history["entries"].append({
+            "built_at": built_at,
+            "source_sha256": source_sha256,
+            "total": total,
+            "state": o["state"],
+            "size": o["size"],
+            "pbi": o["pbi"],
+            "hpc": o["hpc"],
+            "has_website": o["has_website"],
+            "overseas": o["overseas"],
+            "purpose": o["purpose"],
+        })
+    with open(history_path, "w") as f:
+        json.dump(history, f, indent=2, sort_keys=True)
 
     import gzip
     with open("data.json", "w") as f:

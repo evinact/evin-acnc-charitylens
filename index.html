@@ -111,7 +111,8 @@
 <body>
 <header>
   <h1>ACNC Charity Register — Analytics</h1>
-  <p>Source: <a href="https://data.gov.au/data/dataset/acnc-register" target="_blank">data.gov.au — ACNC Register of Australian charities</a></p>
+  <p>Source: <a href="https://data.gov.au/data/dataset/acnc-register" target="_blank">data.gov.au — ACNC Register of Australian charities</a>
+     · <span id="refreshInfo">data refresh: pending</span></p>
 </header>
 
 <h2 class="section">Overview</h2>
@@ -293,6 +294,13 @@ async function main() {
   const d = await fetch('data.json').then(r => r.json());
   State.data = d;
   document.getElementById('built').textContent = new Date().toISOString().slice(0,10);
+  const meta = d.meta || {};
+  if (meta.built_at) {
+    const dt = new Date(meta.built_at);
+    const ago = daysAgo(dt);
+    document.getElementById('refreshInfo').innerHTML =
+      `data refreshed <b>${dt.toISOString().slice(0,10)}</b> (${ago}) · ${d.total.toLocaleString()} charities`;
+  }
   renderOverview(d);
   renderCooc('coocChart', d.purpose_matrix.labels, d.purpose_matrix.matrix, ACCENT2, ACCENT);
   renderCooc('opCoocChart', d.operates_matrix.labels, d.operates_matrix.matrix, ACCENT2, ACCENT);
@@ -924,6 +932,12 @@ function exportCSV() {
 
 /* ---------- utilities ---------- */
 function pct(n, d) { return d ? (100*n/d).toFixed(1)+'%' : '—'; }
+function daysAgo(dt) {
+  const diff = (Date.now() - dt.getTime()) / 86400000;
+  if (diff < 1) return 'today';
+  if (diff < 2) return 'yesterday';
+  return `${Math.floor(diff)} days ago`;
+}
 function renderKpis(arr) {
   return arr.map(([l,v]) =>
     `<div class="kpi"><div class="v">${v}</div><div class="l">${escapeHtml(l)}</div></div>`).join('');
