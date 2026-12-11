@@ -80,7 +80,15 @@
   .card { background:var(--panel); border:1px solid var(--grid); border-radius:10px;
           padding:16px; min-height: 320px; }
   .card h3 { margin:0 0 4px; font-size:14px; font-weight:700;
-             color: var(--white); }
+             color: var(--white); display:flex; align-items:center; gap: 10px; }
+  .tabs { margin-left: auto; display: inline-flex; border: 1px solid var(--grid);
+          border-radius: 6px; overflow: hidden; }
+  .tabs button { background: transparent; color: var(--muted); border: 0;
+                 padding: 3px 10px; font-size: 11px; font-weight: 600;
+                 letter-spacing: .05em; cursor: pointer;
+                 font-family: inherit; }
+  .tabs button:hover { color: var(--white); }
+  .tabs button.on { background: var(--pink); color: var(--white); }
   .card .sub { color:var(--muted); font-size:12px; margin-bottom:10px; }
   .span-3 { grid-column: span 3; }
   .span-4 { grid-column: span 4; }
@@ -301,10 +309,14 @@
     <div class="sub">By self-reported org establishment date</div>
     <div class="chart-wrap"><canvas id="dEstYear"></canvas></div>
   </div>
-  <div class="card span-6"><h3>Top towns/cities</h3>
+  <div class="card span-6"><h3>Towns/cities <span class="tabs" data-for="dTowns">
+      <button data-k="top" class="on">Top 20</button><button data-k="bot">Bottom 20</button></span></h3>
+    <div class="sub" id="dTownsSub"></div>
     <table id="dTowns"><thead><tr><th>Town/City</th><th class="num">Charities</th></tr></thead><tbody></tbody></table>
   </div>
-  <div class="card span-6"><h3>Top postcodes</h3>
+  <div class="card span-6"><h3>Postcodes <span class="tabs" data-for="dPostcodes">
+      <button data-k="top" class="on">Top 20</button><button data-k="bot">Bottom 20</button></span></h3>
+    <div class="sub" id="dPostcodesSub"></div>
     <table id="dPostcodes"><thead><tr><th>Postcode</th><th class="num">Charities</th></tr></thead><tbody></tbody></table>
   </div>
 </section>
@@ -363,6 +375,8 @@ const State = {
   search: '',
   page: 0,
   pageSize: 50,
+  townsView: 'top',     // 'top' | 'bot'
+  pcView: 'top',
   yearMin: null,    // reg year, inclusive
   yearMax: null,
   yearBounds: null,
@@ -961,8 +975,9 @@ function renderDrill() {
     .filter(x => x[1]).sort((a,b) => b[1]-a[1]);
   hbar('dBeneficiary', bEntries.map(x=>x[0]), bEntries.map(x=>x[1]), ACCENT2);
 
-  tbl('dTowns', [...agg.town.entries()].sort((a,b) => b[1]-a[1]).slice(0, 20));
-  tbl('dPostcodes', [...agg.pc.entries()].sort((a,b) => b[1]-a[1]).slice(0, 20));
+  State.lastAgg = agg;
+  renderRankedTable('dTowns', agg.town, State.townsView, 'Town/City');
+  renderRankedTable('dPostcodes', agg.pc, State.pcView, 'Postcode');
   renderBubbleMap(agg.pc);
 
   // Reg year line within filtered set, across full year bounds
@@ -1313,6 +1328,39 @@ function tbl(id, rows) {
   tb.innerHTML = rows.map(([k,v]) =>
     `<tr><td>${escapeHtml(k)}</td><td class="num">${v.toLocaleString()}</td></tr>`).join('');
 }
+
+// Rank a Map of {key: count}: top-20 by count, or bottom-20 (smallest counts,
+// ties broken alphabetically for stable display). Subtitle summarises scope.
+function renderRankedTable(id, m, view, label) {
+  const all = [...m.entries()];
+  const total = all.length;
+  let rows;
+  if (view === 'bot') {
+    rows = all.sort((a,b) => (a[1]-b[1]) || a[0].localeCompare(b[0])).slice(0, 20);
+  } else {
+    rows = all.sort((a,b) => (b[1]-a[1]) || a[0].localeCompare(b[0])).slice(0, 20);
+  }
+  tbl(id, rows);
+  const sub = document.getElementById(id + 'Sub');
+  if (sub) sub.textContent = total
+    ? `${view === 'bot' ? 'Bottom' : 'Top'} 20 of ${total.toLocaleString()} ${label.toLowerCase()}s in the current filter`
+    : `No ${label.toLowerCase()} rows in the current filter`;
+}
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.tabs button');
+  if (!btn) return;
+  const group = btn.parentElement;
+  const target = group.dataset.for;
+  const k = btn.dataset.k;
+  group.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+  if (target === 'dTowns') State.townsView = k;
+  else if (target === 'dPostcodes') State.pcView = k;
+  if (State.lastAgg) {
+    if (target === 'dTowns') renderRankedTable('dTowns', State.lastAgg.town, State.townsView, 'Town/City');
+    if (target === 'dPostcodes') renderRankedTable('dPostcodes', State.lastAgg.pc, State.pcView, 'Postcode');
+  }
+});
 
 main().catch(e => { document.body.insertAdjacentHTML('beforeend',
   `<pre style="color:#f06292;padding:20px">${e.stack || e}</pre>`); });
