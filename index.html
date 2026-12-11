@@ -276,6 +276,12 @@
     <div class="chart-wrap tall"><canvas id="opCoocChart"></canvas></div>
   </div>
 
+  <!-- Row: beneficiary co-occurrence (29x29, needs full width) -->
+  <div class="card span-12"><h3>Beneficiary co-occurrence</h3>
+    <div class="sub">How often two beneficiary groups appear together on the same charity. Diagonal = total. 29 × 29 matrix.</div>
+    <div class="chart-wrap xtall"><canvas id="benCoocChart"></canvas></div>
+  </div>
+
   <!-- Row: avg responsible persons -->
   <div class="card span-12"><h3>Avg responsible persons</h3>
     <div class="sub">Mean by state — click to drill down</div>
@@ -422,6 +428,9 @@ async function main() {
   renderOverview(d);
   renderCooc('coocChart', d.purpose_matrix.labels, d.purpose_matrix.matrix, ACCENT2, ACCENT);
   renderCooc('opCoocChart', d.operates_matrix.labels, d.operates_matrix.matrix, ACCENT2, ACCENT);
+  if (d.beneficiary_matrix) {
+    renderCooc('benCoocChart', d.beneficiary_matrix.labels, d.beneficiary_matrix.matrix, ACCENT2, ACCENT);
+  }
   renderMap(d);
 
   State.R = await loadRows();

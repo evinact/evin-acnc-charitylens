@@ -192,6 +192,7 @@ def main():
     pc_by_size = defaultdict(lambda: Counter())  # size label -> postcode -> count
     purpose_cooc = defaultdict(lambda: Counter())
     operates_cooc = defaultdict(lambda: Counter())
+    beneficiary_cooc = defaultdict(lambda: Counter())
     multistate_hist = Counter()
     responsible_persons_total = []
     total = 0
@@ -278,6 +279,10 @@ def main():
                 for t in operates[i + 1:]:
                     a, b = sorted([s, t])
                     operates_cooc[a][b] += 1
+            for i, b1 in enumerate(beneficiaries):
+                for b2 in beneficiaries[i + 1:]:
+                    a, b = sorted([BENEFICIARY_LABELS[b1], BENEFICIARY_LABELS[b2]])
+                    beneficiary_cooc[a][b] += 1
             multistate_hist[len(operates)] += 1
             if rp is not None:
                 responsible_persons_total.append(rp)
@@ -330,6 +335,23 @@ def main():
                 rowm.append(purpose_cooc[x][y])
         purpose_matrix.append(rowm)
 
+    # Beneficiary co-occurrence matrix (sorted by total)
+    ben_keys_sorted = sorted(
+        BENEFICIARY_COLS,
+        key=lambda b: -facets["beneficiary"][BENEFICIARY_LABELS[b]]["count"]
+    )
+    ben_labels_sorted = [BENEFICIARY_LABELS[b] for b in ben_keys_sorted]
+    beneficiary_matrix = []
+    for a in ben_labels_sorted:
+        rowm = []
+        for b in ben_labels_sorted:
+            if a == b:
+                rowm.append(facets["beneficiary"][a]["count"])
+            else:
+                x, y = sorted([a, b])
+                rowm.append(beneficiary_cooc[x][y])
+        beneficiary_matrix.append(rowm)
+
     operates_counts = {s: totals_facet["operates"][s] for s in STATES_ALL}
     op_states_sorted = sorted(STATES_ALL, key=lambda s: -operates_counts[s])
     operates_matrix = []
@@ -376,6 +398,7 @@ def main():
         },
         "purpose_matrix": {"labels": purpose_labels_sorted, "matrix": purpose_matrix},
         "operates_matrix": {"labels": op_states_sorted, "matrix": operates_matrix},
+        "beneficiary_matrix": {"labels": ben_labels_sorted, "matrix": beneficiary_matrix},
         "multistate_hist": dict(sorted(multistate_hist.items())),
         "postcode_by_size": {s: dict(pc_by_size[s]) for s in SIZE_ORDER if pc_by_size[s]},
         "responsible_persons": {
