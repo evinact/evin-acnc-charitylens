@@ -911,7 +911,7 @@ function renderCoocBuckets(canvasId, labels, mat) {
     [5000,    'rgba(210,16,137,0.55)',  '2,000–4,999'],
     [10000,   'rgba(210,16,137,0.72)',  '5,000–9,999'],
     [20000,   'rgba(210,16,137,0.88)',  '10,000–19,999'],
-    [Infinity,'rgba(255,183,77,0.92)',  '20,000+'],
+    [Infinity,'rgba(143,10,96,0.95)',   '20,000+'],  // deep pink
   ];
   function bucket(v) {
     for (const [cap, col] of BANDS) if (v < cap) return col;
@@ -930,9 +930,8 @@ function renderCoocBuckets(canvasId, labels, mat) {
       backgroundColor: ctx => {
         const v = ctx.raw.v;
         if (ctx.raw.isDiag) {
-          // Diagonal uses lime so it stands out from the count buckets
-          const t = diagMax ? v/diagMax : 0;
-          return `rgba(203,219,42,${0.3 + 0.6*t})`;
+          // Diagonal is the solid self-count — use the darkest pink
+          return 'rgba(143,10,96,1)';
         }
         return bucket(v);
       },
