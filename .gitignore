@@ -1,5 +1,6 @@
 charities.csv
 rows.json
+postcodes_raw.csv
 __pycache__/
 *.pyc
 .DS_Store

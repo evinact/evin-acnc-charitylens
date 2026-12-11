@@ -299,6 +299,10 @@
     <div class="sub">By self-reported org establishment date</div>
     <div class="chart-wrap"><canvas id="dEstYear"></canvas></div>
   </div>
+  <div class="card span-12"><h3>Postcode bubble map (filtered)</h3>
+    <div class="sub">Circle radius ∝ √(charities). Hover for postcode + count. Click to add a postcode filter.</div>
+    <div id="bubbleMap" style="height: 520px; border-radius: 6px"></div>
+  </div>
   <div class="card span-6"><h3>Top towns/cities</h3>
     <table id="dTowns"><thead><tr><th>Town/City</th><th class="num">Charities</th></tr></thead><tbody></tbody></table>
   </div>
@@ -403,7 +407,44 @@ async function main() {
   computeYearBounds();
   initFilterBar();
   wireTableControls();
+  initBubbleMap();
   applyFilters();
+}
+
+let bubbleMap = null, bubbleLayer = null, postcodeCentroids = null;
+async function initBubbleMap() {
+  try {
+    postcodeCentroids = await fetch('postcode_centroids.json').then(r => r.json());
+  } catch (_) { postcodeCentroids = {}; }
+  bubbleMap = L.map('bubbleMap', { zoomControl: true, worldCopyJump: false })
+    .setView([-27, 134], 4);
+  addBasemap(bubbleMap);
+  bubbleLayer = L.layerGroup().addTo(bubbleMap);
+}
+
+function renderBubbleMap(postcodeCounts) {
+  if (!bubbleMap || !postcodeCentroids) return;
+  bubbleLayer.clearLayers();
+  const entries = [...postcodeCounts.entries()].filter(([pc]) => postcodeCentroids[pc]);
+  if (!entries.length) return;
+  const maxCount = Math.max(...entries.map(e => e[1]));
+  const maxR = 28, minR = 3;
+  entries.sort((a,b) => b[1] - a[1]);  // draw large first so small are on top for click
+  for (const [pc, n] of entries) {
+    const [lat, lon] = postcodeCentroids[pc];
+    const r = minR + (maxR - minR) * Math.sqrt(n / maxCount);
+    const m = L.circleMarker([lat, lon], {
+      radius: r,
+      color: '#D21089',
+      weight: 1,
+      fillColor: '#D21089',
+      fillOpacity: 0.5,
+    });
+    m.bindTooltip(`<b>Postcode ${pc}</b><br>${n.toLocaleString()} charit${n === 1 ? 'y' : 'ies'}`,
+      { sticky: true });
+    m.on('click', () => setSingleFilter('postcode', pc));
+    bubbleLayer.addLayer(m);
+  }
 }
 
 function computeYearBounds() {
@@ -596,15 +637,21 @@ function renderCooc(canvasId, labels, mat, diagColor, offColor) {
   });
 }
 
-// Carto Basemaps API key (restricted by referrer on Carto side)
-const CARTO_KEY = 'cb1_5ok7_1_b785c85969cdc2868159307e';
+// Basemap: OpenFreeMap (free, no key, no watermark) via MapLibre GL vector tiles.
+// Previously used Carto; their raster endpoint is watermarked, and their vector
+// tier appears to watermark as well on this key tier.
+function addBasemap(map) {
+  return L.maplibreGL({
+    style: 'https://tiles.openfreemap.org/styles/dark',
+    attribution:
+      '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · ' +
+      '<a href="https://openfreemap.org">OpenFreeMap</a>',
+  }).addTo(map);
+}
 
 async function renderMap(d) {
   const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([-27, 134], 3);
-  L.maplibreGL({
-    style: `https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json?api_key=${CARTO_KEY}`,
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, © <a href="https://carto.com/attributions">CARTO</a>',
-  }).addTo(map);
+  addBasemap(map);
   const geo = await fetch('https://raw.githubusercontent.com/rowanhogan/australian-states/master/states.geojson').then(r=>r.json());
   const NAME_TO_ABBR = {
     'New South Wales':'NSW','Victoria':'VIC','Queensland':'QLD','South Australia':'SA',
@@ -918,6 +965,7 @@ function renderDrill() {
 
   tbl('dTowns', [...agg.town.entries()].sort((a,b) => b[1]-a[1]).slice(0, 20));
   tbl('dPostcodes', [...agg.pc.entries()].sort((a,b) => b[1]-a[1]).slice(0, 20));
+  renderBubbleMap(agg.pc);
 
   // Reg year line within filtered set, across full year bounds
   const [ymin, ymax] = State.yearBounds;
