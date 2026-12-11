@@ -54,7 +54,18 @@
   header p { margin:0; color:var(--muted); font-size:13px; }
   h2.section { margin: 28px 32px 8px; font-size:13px; font-weight:700;
                text-transform:uppercase; letter-spacing:.12em; color:var(--pink);
-               border-left: 3px solid var(--pink); padding-left: 10px; }
+               border-left: 3px solid var(--pink); padding-left: 10px;
+               scroll-margin-top: 16px; }
+  .intro { padding: 20px 32px 0; max-width: 1200px; }
+  .intro p { color: var(--fg); font-size: 14px; line-height: 1.55; margin: 0 0 14px; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+         padding: 10px 14px; background: var(--panel); border: 1px solid var(--grid);
+         border-radius: 10px; font-size: 13px; }
+  .toc-label { color: var(--muted); font-size: 11px; text-transform: uppercase;
+               letter-spacing: .08em; margin-right: 4px; }
+  .toc a { color: var(--fg); text-decoration: none; padding: 4px 10px;
+           border-radius: 6px; border: 1px solid var(--grid); background: var(--panel2); }
+  .toc a:hover { background: var(--pink); border-color: var(--pink); color: var(--white); }
   .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
           gap:12px; padding:0 32px; }
   .kpi { background:var(--panel); border:1px solid var(--grid); border-radius:10px;
@@ -165,7 +176,26 @@
   </div>
 </header>
 
-<h2 class="section">Overview</h2>
+<section class="intro">
+  <p>
+    <b>CharityLens</b> is an interactive view over the
+    <a href="https://data.gov.au/data/dataset/acnc-register" target="_blank">ACNC Register
+    of Australian Charities</a> (~66,000 registered charities). It surfaces distributions,
+    clusters, geographic dispersal and cross-state comparisons, and lets you drill down
+    on any combination of state, size, purpose, beneficiary group, location, endorsements
+    and time period — then click through to the underlying charity records.
+    The source dataset is re-checked daily and the dashboard rebuilds automatically
+    when ACNC publishes an update.
+  </p>
+  <nav class="toc" aria-label="Contents">
+    <span class="toc-label">Jump to</span>
+    <a href="#overview">Overview</a>
+    <a href="#drilldown">Drill-down</a>
+    <a href="#matches">Matching charities</a>
+  </nav>
+</section>
+
+<h2 class="section" id="overview">Overview</h2>
 <section class="kpis" id="kpis"></section>
 
 <section class="grid">
@@ -236,7 +266,7 @@
   </div>
 </section>
 
-<h2 class="section">Drill-down (filter up to 3 dimensions)</h2>
+<h2 class="section" id="drilldown">Drill-down (filter up to 3 dimensions)</h2>
 <div class="filter-bar" id="filterBar">
   <span id="loading" class="crumb">Loading row data…</span>
 </div>
@@ -274,7 +304,7 @@
   </div>
 </section>
 
-<h2 class="section">Matching charities</h2>
+<h2 class="section" id="matches">Matching charities</h2>
 <div class="ct-controls">
   <input type="search" id="ctSearch" placeholder="Search name / town, or digits for ABN / postcode…">
   <button class="btn" id="ctExport">Download CSV</button>
