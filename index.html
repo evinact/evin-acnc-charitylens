@@ -90,7 +90,7 @@
   .chart-wrap { position:relative; height:280px; }
   .chart-wrap.tall { height: 420px; }
   .chart-wrap.xtall { height: 520px; }
-  #map { height: 420px; border-radius:6px; }
+  #map { height: 560px; border-radius:6px; }
   table { width:100%; border-collapse:collapse; font-size:12px; }
   th, td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--grid); }
   th { color: var(--muted); font-weight:500; cursor: default; }
@@ -255,9 +255,11 @@
     <div class="chart-wrap"><canvas id="historyChart"></canvas></div>
   </div>
 
-  <div class="card span-6"><h3>Geographic dispersal</h3>
-    <div class="sub">Charities by registered-office state (shaded)</div>
-    <div id="map"></div>
+  <div class="card span-12"><h3>Geographic dispersal</h3>
+    <div class="sub">States shaded by total registered charities (hover for state count).
+      Pink bubbles overlay postcodes within the current drill-down filter — radius ∝ √(charities).
+      Click a bubble to add a postcode filter.</div>
+    <div id="map" style="height: 560px"></div>
   </div>
   <div class="card span-3"><h3>Multi-state reach</h3>
     <div class="sub">Number of states a charity operates in</div>
@@ -298,10 +300,6 @@
   <div class="card span-6"><h3>Established per year (filtered)</h3>
     <div class="sub">By self-reported org establishment date</div>
     <div class="chart-wrap"><canvas id="dEstYear"></canvas></div>
-  </div>
-  <div class="card span-12"><h3>Postcode bubble map (filtered)</h3>
-    <div class="sub">Circle radius ∝ √(charities). Hover for postcode + count. Click to add a postcode filter.</div>
-    <div id="bubbleMap" style="height: 520px; border-radius: 6px"></div>
   </div>
   <div class="card span-6"><h3>Top towns/cities</h3>
     <table id="dTowns"><thead><tr><th>Town/City</th><th class="num">Charities</th></tr></thead><tbody></tbody></table>
@@ -407,43 +405,39 @@ async function main() {
   computeYearBounds();
   initFilterBar();
   wireTableControls();
-  initBubbleMap();
+  loadCentroids();
   applyFilters();
 }
 
-let bubbleMap = null, bubbleLayer = null, postcodeCentroids = null;
-async function initBubbleMap() {
+let postcodeCentroids = null;
+async function loadCentroids() {
   try {
     postcodeCentroids = await fetch('postcode_centroids.json').then(r => r.json());
   } catch (_) { postcodeCentroids = {}; }
-  bubbleMap = L.map('bubbleMap', { zoomControl: true, worldCopyJump: false })
-    .setView([-27, 134], 4);
-  addBasemap(bubbleMap);
-  bubbleLayer = L.layerGroup().addTo(bubbleMap);
 }
 
 function renderBubbleMap(postcodeCounts) {
-  if (!bubbleMap || !postcodeCentroids) return;
-  bubbleLayer.clearLayers();
+  if (!geoBubbleLayer || !postcodeCentroids) return;
+  geoBubbleLayer.clearLayers();
   const entries = [...postcodeCounts.entries()].filter(([pc]) => postcodeCentroids[pc]);
   if (!entries.length) return;
   const maxCount = Math.max(...entries.map(e => e[1]));
-  const maxR = 28, minR = 3;
-  entries.sort((a,b) => b[1] - a[1]);  // draw large first so small are on top for click
+  const maxR = 26, minR = 3;
+  entries.sort((a,b) => b[1] - a[1]);  // draw large first so small land on top for click
   for (const [pc, n] of entries) {
     const [lat, lon] = postcodeCentroids[pc];
     const r = minR + (maxR - minR) * Math.sqrt(n / maxCount);
     const m = L.circleMarker([lat, lon], {
       radius: r,
-      color: '#D21089',
+      color: '#ffffff',
       weight: 1,
       fillColor: '#D21089',
-      fillOpacity: 0.5,
+      fillOpacity: 0.65,
     });
     m.bindTooltip(`<b>Postcode ${pc}</b><br>${n.toLocaleString()} charit${n === 1 ? 'y' : 'ies'}`,
       { sticky: true });
     m.on('click', () => setSingleFilter('postcode', pc));
-    bubbleLayer.addLayer(m);
+    geoBubbleLayer.addLayer(m);
   }
 }
 
@@ -649,9 +643,10 @@ function addBasemap(map) {
   }).addTo(map);
 }
 
+let geoMap = null, geoBubbleLayer = null;
 async function renderMap(d) {
-  const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([-27, 134], 3);
-  addBasemap(map);
+  geoMap = L.map('map', { zoomControl: true, attributionControl: true }).setView([-27, 134], 4);
+  addBasemap(geoMap);
   const geo = await fetch('https://raw.githubusercontent.com/rowanhogan/australian-states/master/states.geojson').then(r=>r.json());
   const NAME_TO_ABBR = {
     'New South Wales':'NSW','Victoria':'VIC','Queensland':'QLD','South Australia':'SA',
@@ -660,17 +655,20 @@ async function renderMap(d) {
   };
   const counts = d.overall.state;
   const maxV = Math.max(...Object.values(counts));
-  const shade = v => `rgba(210,16,137,${0.15 + 0.75*(v/maxV)})`;
+  // Choropleth uses a muted pink so the bubble overlay reads clearly on top.
+  const shade = v => `rgba(210,16,137,${0.08 + 0.35*(v/maxV)})`;
   L.geoJSON(geo, {
-    style: f => ({ color: PINK, weight:1,
-      fillColor: shade(counts[NAME_TO_ABBR[f.properties.STATE_NAME]] || 0), fillOpacity: 0.85 }),
+    style: f => ({ color: PINK, weight:1, opacity: 0.6,
+      fillColor: shade(counts[NAME_TO_ABBR[f.properties.STATE_NAME]] || 0), fillOpacity: 0.7 }),
     onEachFeature: (f, layer) => {
       const abbr = NAME_TO_ABBR[f.properties.STATE_NAME] || '?';
       const v = counts[abbr] || 0;
       layer.bindTooltip(`<b>${f.properties.STATE_NAME}</b><br>${v.toLocaleString()} charities`,
         { sticky: true });
+      layer.on('click', () => { if (abbr !== '?' && abbr !== 'OTH') setSingleFilter('state', abbr); });
     },
-  }).addTo(map);
+  }).addTo(geoMap);
+  geoBubbleLayer = L.layerGroup().addTo(geoMap);
 }
 
 /* ---------- Filter UI ---------- */
