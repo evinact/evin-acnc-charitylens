@@ -87,6 +87,7 @@
     <a href="#hpc">HPC endorsement</a>
     <a href="#overseas">Overseas operations</a>
     <a href="#rp">Responsible persons</a>
+    <a href="#history">Register history</a>
   </nav>
 </section>
 
@@ -145,6 +146,16 @@
   <div class="card span-12"><h3>Distribution — number of responsible persons</h3>
     <div class="sub">Charity count by self-reported board/responsible-person size. Tail capped at 50+ for readability.</div>
     <div class="chart-wrap tall"><canvas id="rpDist"></canvas></div>
+  </div>
+</section>
+
+<h2 class="section" id="history">Register history</h2>
+<section class="grid">
+  <div class="card span-12"><h3>Register total over time</h3>
+    <div class="sub">One entry per distinct source snapshot (<code>history.json</code>).
+      The daily refresh workflow appends a snapshot whenever the ACNC CSV hash changes.
+      Per-state series hidden by default — toggle via the legend.</div>
+    <div class="chart-wrap tall"><canvas id="historyChart"></canvas></div>
   </div>
 </section>
 
@@ -223,6 +234,60 @@ async function main() {
   for (const k in rpSource) if (+k > 50) tail += rpSource[k];
   if (tail) { rpLabels.push('50+'); rpVals.push(tail); }
   bar('rpDist', rpLabels, rpVals, PINK);
+
+  renderHistory();
+}
+
+async function renderHistory() {
+  let hist;
+  try {
+    hist = await fetch('history.json').then(r => r.ok ? r.json() : null);
+  } catch { hist = null; }
+  const el = document.getElementById('historyChart');
+  if (!hist || !hist.entries || !hist.entries.length) {
+    el.replaceWith(Object.assign(document.createElement('div'),
+      { style: 'color: var(--muted); font-size: 13px; padding: 8px',
+        textContent: 'No history yet — accumulates as the daily refresh workflow finds source updates.' }));
+    return;
+  }
+  const entries = hist.entries;
+  const labels = entries.map(e => e.built_at.slice(0, 10));
+  const totals = entries.map(e => e.total);
+  const stateDatasets = STATE_ORDER.map(s => ({
+    label: s,
+    data: entries.map(e => (e.state && e.state[s]) || 0),
+    borderColor: STATE_COLORS[s],
+    backgroundColor: STATE_COLORS[s] + '20',
+    borderWidth: 1.5,
+    tension: 0.2,
+    pointRadius: entries.length < 30 ? 3 : 0,
+    hidden: true,
+  }));
+  new Chart(el, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Total charities', data: totals,
+          borderColor: PINK, backgroundColor: 'rgba(210,16,137,0.18)',
+          fill: true, tension: 0.2,
+          pointRadius: entries.length < 30 ? 4 : 2, borderWidth: 2 },
+        ...stateDatasets,
+      ],
+    },
+    options: {
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+        tooltip: { callbacks: { title: items => `Snapshot: ${items[0].label}` } },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 11 }, maxTicksLimit: 12 } },
+        y: { grid: { color: '#262630' }, ticks: { font: { size: 11 } } },
+      },
+    },
+  });
 }
 
 function renderCountryCooc(id, labels, mat) {
