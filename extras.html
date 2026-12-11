@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ACNC CharityLens — Extras</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23D21089'/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --pink: #D21089; --pink-light: #FBD9E8; --lime: #CBDB2A; --sky: #33BBED;
+    --navy: #14244A; --black: #000; --white: #FFF; --grey-light: #D9D9D9;
+    --bg: #000; --panel: #0d0d10; --panel2: #16161a;
+    --fg: #f4f4f6; --muted: #8f8f99; --grid: #262630;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Aptos","Aptos Display",-apple-system,"Segoe UI",system-ui,Roboto,Arial,sans-serif;
+         background: var(--bg); color: var(--fg); }
+  header { padding: 24px 32px; border-bottom: 1px solid var(--grid);
+           display:flex; align-items:flex-end; gap: 24px; flex-wrap: wrap;
+           background: linear-gradient(180deg, rgba(210,16,137,0.08) 0%, transparent 100%); }
+  .titles { flex: 1 1 auto; min-width: 280px; }
+  h1 { margin: 0 0 4px; font-size: 22px; font-weight: 700; color: var(--white); }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  a { color: var(--pink); }
+  a:hover { color: var(--white); }
+  .brand { display: flex; flex-direction: column; align-items: flex-end;
+           gap: 2px; margin-left: auto; }
+  .wordmark { font-weight: 800; font-size: 28px; letter-spacing: .04em; color: var(--white); line-height: 1; }
+  .wordmark .i { color: var(--pink); }
+  .tagline { color: var(--pink); font-weight: 500; font-size: 14px; }
+  .tagline::after { content: "."; }
+  h2.section { margin: 28px 32px 8px; font-size: 13px; font-weight: 700;
+               text-transform: uppercase; letter-spacing: .12em; color: var(--pink);
+               border-left: 3px solid var(--pink); padding-left: 10px; }
+  .intro { padding: 20px 32px 0; max-width: 1200px; font-size: 14px; line-height: 1.55; }
+  .intro p { margin: 0 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; padding: 16px 32px; }
+  .card { background: var(--panel); border: 1px solid var(--grid); border-radius: 10px;
+          padding: 16px; min-height: 320px; }
+  .card h3 { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--white); }
+  .card .sub { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+  .span-6 { grid-column: span 6; }
+  .span-12 { grid-column: span 12; }
+  .chart-wrap { position: relative; height: 320px; }
+  .chart-wrap.tall { height: 460px; }
+  .chart-wrap.xtall { height: 560px; }
+  footer { padding: 24px 32px 48px; color: var(--muted); font-size: 12px;
+           border-top: 1px solid var(--grid); margin-top: 16px;
+           display: flex; justify-content: space-between; align-items: center;
+           flex-wrap: wrap; gap: 12px; }
+  footer .foot-brand { color: var(--white); font-weight: 700; letter-spacing: .04em; }
+  footer .foot-brand .i { color: var(--pink); }
+  footer .foot-brand .tag { color: var(--pink); font-weight: 500; margin-left: 10px; }
+  @media (max-width: 1100px) { .span-6 { grid-column: span 12; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="titles">
+    <h1>ACNC CharityLens — Extras</h1>
+    <p>Scratch space for additional analyses not yet integrated into the
+      <a href="index.html">main dashboard</a>. PBI / HPC endorsements, responsible-persons
+      distribution and other slices live here.</p>
+  </div>
+  <div class="brand">
+    <span class="wordmark">EV<span class="i">i</span>NACT</span>
+    <span class="tagline">evidence into action</span>
+  </div>
+</header>
+
+<div class="intro">
+  <p><a href="index.html">← back to main dashboard</a></p>
+</div>
+
+<h2 class="section">PBI endorsement</h2>
+<section class="grid">
+  <div class="card span-6"><h3>PBI by state</h3>
+    <div class="sub">Count of Public Benevolent Institution endorsements by registered-office state.</div>
+    <div class="chart-wrap"><canvas id="pbiState"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>PBI rate by state</h3>
+    <div class="sub">% of each state's charities that are PBI endorsed.</div>
+    <div class="chart-wrap"><canvas id="pbiStatePct"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>PBI by purpose</h3>
+    <div class="sub">% of each purpose category that is PBI endorsed.</div>
+    <div class="chart-wrap tall"><canvas id="pbiPurpose"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>PBI by beneficiary</h3>
+    <div class="sub">% of each beneficiary category served by PBI-endorsed charities.</div>
+    <div class="chart-wrap xtall"><canvas id="pbiBeneficiary"></canvas></div>
+  </div>
+</section>
+
+<h2 class="section">HPC endorsement</h2>
+<section class="grid">
+  <div class="card span-6"><h3>HPC by state</h3>
+    <div class="sub">Count of Health Promotion Charity endorsements by state.</div>
+    <div class="chart-wrap"><canvas id="hpcState"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>HPC rate by state</h3>
+    <div class="sub">% of each state's charities that are HPC endorsed.</div>
+    <div class="chart-wrap"><canvas id="hpcStatePct"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>HPC by purpose</h3>
+    <div class="sub">% of each purpose category that is HPC endorsed.</div>
+    <div class="chart-wrap tall"><canvas id="hpcPurpose"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>HPC by beneficiary</h3>
+    <div class="sub">% of each beneficiary category served by HPC-endorsed charities.</div>
+    <div class="chart-wrap xtall"><canvas id="hpcBeneficiary"></canvas></div>
+  </div>
+</section>
+
+<h2 class="section">Responsible persons</h2>
+<section class="grid">
+  <div class="card span-12"><h3>Distribution — number of responsible persons</h3>
+    <div class="sub">Charity count by self-reported board/responsible-person size. Tail capped at 50+ for readability.</div>
+    <div class="chart-wrap tall"><canvas id="rpDist"></canvas></div>
+  </div>
+</section>
+
+<footer>
+  <span>Extras page — scratch analyses. Precomputed from the ACNC Register.</span>
+  <span class="foot-brand">EV<span class="i">i</span>NACT<span class="tag">evidence into action.</span></span>
+</footer>
+
+<script>
+Chart.defaults.color = '#8f8f99';
+Chart.defaults.borderColor = '#262630';
+Chart.defaults.font.family = '"Aptos","Aptos Display",-apple-system,"Segoe UI",system-ui,Roboto,Arial,sans-serif';
+const PINK = '#D21089', LIME = '#CBDB2A', SKY = '#33BBED', NAVY = '#14244A',
+      PINK_LIGHT = '#FBD9E8', GREY = '#D9D9D9';
+const STATE_ORDER = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT','Other/Unknown'];
+const STATE_COLORS = {
+  NSW: PINK, VIC: LIME, QLD: SKY, WA: NAVY, SA: PINK_LIGHT,
+  TAS: '#8FA014', ACT: '#1A6E95', NT: '#8F0A60', 'Other/Unknown': GREY,
+};
+
+async function main() {
+  const d = await fetch('data.json').then(r => r.json());
+
+  const states = STATE_ORDER.filter(s => d.facets.state[s]);
+
+  // PBI / HPC counts and percentages per state
+  const pbiCounts = states.map(s => d.facets.state[s].pbi || 0);
+  const pbiPct = states.map(s => {
+    const f = d.facets.state[s];
+    return f.count ? (100 * (f.pbi || 0) / f.count) : 0;
+  });
+  const hpcCounts = states.map(s => d.facets.state[s].hpc || 0);
+  const hpcPct = states.map(s => {
+    const f = d.facets.state[s];
+    return f.count ? (100 * (f.hpc || 0) / f.count) : 0;
+  });
+  const stateColors = states.map(s => STATE_COLORS[s] || PINK);
+
+  bar('pbiState', states, pbiCounts, stateColors);
+  bar('pbiStatePct', states, pbiPct, stateColors, { yUnit: '%', precision: 1 });
+  bar('hpcState', states, hpcCounts, stateColors);
+  bar('hpcStatePct', states, hpcPct, stateColors, { yUnit: '%', precision: 1 });
+
+  // PBI / HPC by purpose (percentage of purpose that is PBI/HPC)
+  const purposeEntries = Object.entries(d.facets.purpose)
+    .sort((a,b) => b[1].count - a[1].count);
+  const purposeLabels = purposeEntries.map(x => x[0]);
+  const pbiByPurpose = purposeEntries.map(([k,v]) => v.count ? 100*(v.pbi||0)/v.count : 0);
+  const hpcByPurpose = purposeEntries.map(([k,v]) => v.count ? 100*(v.hpc||0)/v.count : 0);
+  hbar('pbiPurpose', purposeLabels, pbiByPurpose, PINK, { yUnit: '%', precision: 1 });
+  hbar('hpcPurpose', purposeLabels, hpcByPurpose, SKY, { yUnit: '%', precision: 1 });
+
+  // PBI / HPC by beneficiary
+  const benEntries = Object.entries(d.facets.beneficiary)
+    .sort((a,b) => b[1].count - a[1].count);
+  const benLabels = benEntries.map(x => x[0]);
+  const pbiByBen = benEntries.map(([k,v]) => v.count ? 100*(v.pbi||0)/v.count : 0);
+  const hpcByBen = benEntries.map(([k,v]) => v.count ? 100*(v.hpc||0)/v.count : 0);
+  hbar('pbiBeneficiary', benLabels, pbiByBen, PINK, { yUnit: '%', precision: 1 });
+  hbar('hpcBeneficiary', benLabels, hpcByBen, SKY, { yUnit: '%', precision: 1 });
+
+  // Responsible-persons distribution (cap tail at 50+)
+  const rpSource = d.rp_distribution || {};
+  const rpLabels = [];
+  const rpVals = [];
+  let tail = 0;
+  for (let i = 1; i <= 50; i++) {
+    rpLabels.push(String(i));
+    rpVals.push(rpSource[String(i)] || rpSource[i] || 0);
+  }
+  for (const k in rpSource) if (+k > 50) tail += rpSource[k];
+  if (tail) { rpLabels.push('50+'); rpVals.push(tail); }
+  bar('rpDist', rpLabels, rpVals, PINK);
+}
+
+function bar(id, labels, data, color, opts = {}) {
+  const yUnit = opts.yUnit || '';
+  const precision = opts.precision != null ? opts.precision : 0;
+  new Chart(document.getElementById(id), {
+    type: 'bar',
+    data: { labels, datasets: [{ data, backgroundColor: color, borderRadius: 3 }]},
+    options: {
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: {
+          label: ctx => ` ${(+ctx.parsed.y).toFixed(precision)}${yUnit}`,
+        } },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 11 }, autoSkip: false, maxRotation: 60 } },
+        y: { grid: { color: '#262630' }, ticks: { font: { size: 11 },
+            callback: v => `${(+v).toFixed(precision)}${yUnit}` } },
+      },
+    },
+  });
+}
+
+function hbar(id, labels, data, color, opts = {}) {
+  const yUnit = opts.yUnit || '';
+  const precision = opts.precision != null ? opts.precision : 0;
+  new Chart(document.getElementById(id), {
+    type: 'bar',
+    data: { labels, datasets: [{ data, backgroundColor: color, borderRadius: 3 }]},
+    options: {
+      indexAxis: 'y', maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: {
+          label: ctx => ` ${(+ctx.parsed.x).toFixed(precision)}${yUnit}`,
+        } },
+      },
+      scales: {
+        x: { grid: { color: '#262630' }, ticks: { font: { size: 11 },
+            callback: v => `${(+v).toFixed(precision)}${yUnit}` } },
+        y: { grid: { display: false }, ticks: { font: { size: 11 },
+            autoSkip: false, maxTicksLimit: 60 } },
+      },
+    },
+  });
+}
+
+main().catch(e => { document.body.insertAdjacentHTML('beforeend',
+  `<pre style="color:#f06292;padding:20px">${e.stack || e}</pre>`); });
+</script>
+</body>
+</html>

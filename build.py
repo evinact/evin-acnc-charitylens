@@ -196,6 +196,7 @@ def main():
     beneficiary_cooc = defaultdict(lambda: Counter())
     multistate_hist = Counter()
     responsible_persons_total = []
+    rp_distribution = Counter()
     total = 0
     totals_facet = new_facet()
 
@@ -293,6 +294,7 @@ def main():
             multistate_hist[len(operates)] += 1
             if rp is not None:
                 responsible_persons_total.append(rp)
+                rp_distribution[rp] += 1
 
             # Row-level encode
             state_i = STATE_VALUES.index(state)
@@ -413,6 +415,7 @@ def main():
             "mean": round(mean(responsible_persons_total), 2),
             "median": median(responsible_persons_total),
         },
+        "rp_distribution": dict(sorted(rp_distribution.items())),
         "facets": {
             "state": {k: finalize(v) for k, v in facets["state"].items()},
             "size": {k: finalize(v) for k, v in facets["size"].items()},
