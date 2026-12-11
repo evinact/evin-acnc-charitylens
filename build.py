@@ -189,6 +189,7 @@ def main():
     est_year = Counter()
     reg_year_state = defaultdict(lambda: Counter())
     est_year_state = defaultdict(lambda: Counter())
+    pc_by_size = defaultdict(lambda: Counter())  # size label -> postcode -> count
     purpose_cooc = defaultdict(lambda: Counter())
     operates_cooc = defaultdict(lambda: Counter())
     multistate_hist = Counter()
@@ -258,6 +259,7 @@ def main():
                 record(facets["town"][town], rd)
             if postcode:
                 record(facets["postcode"][postcode], rd)
+                pc_by_size[size][postcode] += 1
 
             y = parse_year(row.get("Registration_Date"))
             if y and 1990 <= y <= 2025:
@@ -375,6 +377,7 @@ def main():
         "purpose_matrix": {"labels": purpose_labels_sorted, "matrix": purpose_matrix},
         "operates_matrix": {"labels": op_states_sorted, "matrix": operates_matrix},
         "multistate_hist": dict(sorted(multistate_hist.items())),
+        "postcode_by_size": {s: dict(pc_by_size[s]) for s in SIZE_ORDER if pc_by_size[s]},
         "responsible_persons": {
             "mean": round(mean(responsible_persons_total), 2),
             "median": median(responsible_persons_total),

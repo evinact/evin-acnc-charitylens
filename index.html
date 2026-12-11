@@ -210,6 +210,7 @@
 <section class="kpis" id="kpis"></section>
 
 <section class="grid">
+  <!-- Row: state + operating -->
   <div class="card span-6"><h3>Charities by state</h3>
     <div class="sub">Registered office location — click a bar to drill down</div>
     <div class="chart-wrap"><canvas id="stateChart"></canvas></div>
@@ -219,27 +220,39 @@
     <div class="chart-wrap"><canvas id="opsChart"></canvas></div>
   </div>
 
+  <!-- Row: geographic map + size -->
+  <div class="card span-8"><h3>Geographic dispersal by postcode</h3>
+    <div class="sub">States shaded by total charities. Postcode bubbles sized by count.
+      Toggle size-band layers (Small / Medium / Large / Unknown) via the map's layer control.
+      Click a bubble to add a postcode filter.</div>
+    <div id="mapOverview" style="height: 560px; border-radius:6px"></div>
+  </div>
   <div class="card span-4"><h3>Charity size</h3>
     <div class="sub">Reported size band — click a segment to drill down</div>
-    <div class="chart-wrap"><canvas id="sizeChart"></canvas></div>
+    <div class="chart-wrap tall"><canvas id="sizeChart"></canvas></div>
   </div>
-  <div class="card span-8"><h3>ACNC registrations per year</h3>
+
+  <!-- Row: reg year + est year -->
+  <div class="card span-6"><h3>ACNC registrations per year</h3>
     <div class="sub">From 2012 (ACNC commenced Dec 2012; 2012 bar = bulk transition) — click a point to drill down to that year</div>
     <div class="chart-wrap"><canvas id="regYearChart"></canvas></div>
   </div>
-  <div class="card span-12"><h3>Organisations established per year</h3>
+  <div class="card span-6"><h3>Organisations established per year</h3>
     <div class="sub">Self-reported date of establishment — pre-dates ACNC, goes back to 1900. Click a point to drill down to that year.</div>
     <div class="chart-wrap"><canvas id="estYearChart"></canvas></div>
   </div>
-  <div class="card span-12"><h3>ACNC registrations per year — stacked by state</h3>
-    <div class="sub">Composition of annual registrations by registered-office state (2013+ to skip bulk-transition year) — click to drill down to that year</div>
+
+  <!-- Row: stacked reg + stacked est -->
+  <div class="card span-6"><h3>Registrations per year — stacked by state</h3>
+    <div class="sub">Annual registrations composition (2013+) — click to drill down to that year</div>
     <div class="chart-wrap tall"><canvas id="regStackChart"></canvas></div>
   </div>
-  <div class="card span-12"><h3>Organisations established per year — stacked by state</h3>
-    <div class="sub">Historical establishment composition by current registered-office state (1950+) — click to drill down to that year</div>
+  <div class="card span-6"><h3>Established per year — stacked by state</h3>
+    <div class="sub">Historical establishment composition (1950+) — click to drill down to that year</div>
     <div class="chart-wrap tall"><canvas id="estStackChart"></canvas></div>
   </div>
 
+  <!-- Row: purposes + beneficiaries -->
   <div class="card span-6"><h3>Charitable purposes</h3>
     <div class="sub">Count of charities declaring each purpose — click a bar to drill down</div>
     <div class="chart-wrap tall"><canvas id="purposeChart"></canvas></div>
@@ -249,6 +262,7 @@
     <div class="chart-wrap tall"><canvas id="beneficiaryChart"></canvas></div>
   </div>
 
+  <!-- Row: purpose cooc + operating cooc (cross-product) -->
   <div class="card span-6"><h3>Purpose co-occurrence</h3>
     <div class="sub">How often two purposes appear together. Diagonal = total.</div>
     <div class="chart-wrap tall"><canvas id="coocChart"></canvas></div>
@@ -258,22 +272,12 @@
     <div class="chart-wrap tall"><canvas id="opCoocChart"></canvas></div>
   </div>
 
-  <div class="card span-12"><h3>Register history</h3>
-    <div class="sub">Register total over time, from <code>history.json</code> (one entry per distinct source snapshot)</div>
-    <div class="chart-wrap"><canvas id="historyChart"></canvas></div>
-  </div>
-
-  <div class="card span-12"><h3>Geographic dispersal</h3>
-    <div class="sub">States shaded by total registered charities (hover for state count).
-      Pink bubbles overlay postcodes within the current drill-down filter — radius ∝ √(charities).
-      Click a bubble to add a postcode filter.</div>
-    <div id="map" style="height: 560px"></div>
-  </div>
-  <div class="card span-3"><h3>Multi-state reach</h3>
+  <!-- Row: multi-state reach + responsible persons by state -->
+  <div class="card span-6"><h3>Multi-state reach</h3>
     <div class="sub">Number of states a charity operates in</div>
     <div class="chart-wrap"><canvas id="multiChart"></canvas></div>
   </div>
-  <div class="card span-3"><h3>Avg responsible persons</h3>
+  <div class="card span-6"><h3>Avg responsible persons</h3>
     <div class="sub">Mean by state — click to drill down</div>
     <div class="chart-wrap"><canvas id="rpChart"></canvas></div>
   </div>
@@ -286,6 +290,12 @@
 <section class="kpis" id="drillKpis" style="padding-top: 8px"></section>
 
 <section class="grid">
+  <div class="card span-12"><h3>Geographic dispersal (filtered)</h3>
+    <div class="sub">Pink bubbles = postcodes within the current drill-down filter; radius ∝ √(charities).
+      State polygons shaded by overall totals. Click a bubble to add a postcode filter, click a state to add a state filter.</div>
+    <div id="map" style="height: 520px; border-radius:6px"></div>
+  </div>
+
   <div class="card span-4"><h3>Size</h3>
     <div class="chart-wrap"><canvas id="dSize"></canvas></div>
   </div>
@@ -519,6 +529,8 @@ function renderOverview(d) {
   stackedArea('estStackChart', d.established_by_year_state, 1950,
       label => { const y = +label; setEstRange(y, y); });
 
+  renderOverviewMap(d);
+
   const pE = Object.entries(o.purpose).sort((a,b) => b[1]-a[1]);
   hbar('purposeChart', pE.map(x=>x[0]), pE.map(x=>x[1]), ACCENT,
       label => setSingleFilter('purpose', label));
@@ -533,7 +545,7 @@ function renderOverview(d) {
   bar('rpChart', rpStates, rpStates.map(s => d.facets.state[s]?.rp_mean || 0), ACCENT2,
       label => setSingleFilter('state', label));
 
-  renderHistory();
+  // renderHistory();  // Orphaned by overview reorganization; kept for future use.
 }
 
 async function renderHistory() {
@@ -657,6 +669,80 @@ function addBasemap(map) {
   }).addTo(map);
 }
 
+// ----- Overview map: static state choropleth + postcode bubbles by size bucket -----
+async function renderOverviewMap(d) {
+  const map = L.map('mapOverview', { zoomControl: true, attributionControl: true })
+    .setView([-27, 134], 4);
+  addBasemap(map);
+
+  // State choropleth (shaded, muted) for context
+  const geo = await fetch('https://raw.githubusercontent.com/rowanhogan/australian-states/master/states.geojson').then(r=>r.json());
+  const NAME_TO_ABBR = {
+    'New South Wales':'NSW','Victoria':'VIC','Queensland':'QLD','South Australia':'SA',
+    'Western Australia':'WA','Tasmania':'TAS','Northern Territory':'NT',
+    'Australian Capital Territory':'ACT','Other Territories':'OTH',
+  };
+  const counts = d.overall.state;
+  const maxV = Math.max(...Object.values(counts));
+  const shade = v => `rgba(210,16,137,${0.08 + 0.3*(v/maxV)})`;
+  L.geoJSON(geo, {
+    style: f => ({ color: PINK, weight:1, opacity: 0.5,
+      fillColor: shade(counts[NAME_TO_ABBR[f.properties.STATE_NAME]] || 0), fillOpacity: 0.55 }),
+    onEachFeature: (f, layer) => {
+      const abbr = NAME_TO_ABBR[f.properties.STATE_NAME] || '?';
+      const v = counts[abbr] || 0;
+      layer.bindTooltip(`<b>${f.properties.STATE_NAME}</b><br>${v.toLocaleString()} charities`,
+        { sticky: true });
+    },
+  }).addTo(map);
+
+  // Postcode centroids needed; load lazily (may already be cached)
+  if (!postcodeCentroids) {
+    try { postcodeCentroids = await fetch('postcode_centroids.json').then(r => r.json()); }
+    catch { postcodeCentroids = {}; }
+  }
+
+  // One layer per size bucket. Colour-coded via SIZE_PALETTE so toggle state
+  // maps to the Charity size donut.
+  const sizeColors = {
+    Small: PINK, Medium: LIME, Large: SKY, 'Extra Large': NAVY, Unknown: PINK_LIGHT,
+  };
+  const pbs = d.postcode_by_size || {};
+  const layers = {};
+  const order = d.size_order || Object.keys(pbs);
+  // Build per-bucket max for radius scaling (global max across any bucket).
+  let globalMax = 0;
+  for (const s of Object.keys(pbs))
+    for (const v of Object.values(pbs[s]))
+      if (v > globalMax) globalMax = v;
+  for (const s of order) {
+    const pcCounts = pbs[s];
+    if (!pcCounts) continue;
+    const lg = L.layerGroup();
+    const color = sizeColors[s] || PINK;
+    // Draw largest first so smallest bubbles sit on top for click.
+    const entries = Object.entries(pcCounts).filter(([pc]) => postcodeCentroids[pc])
+      .sort((a,b) => b[1] - a[1]);
+    const maxR = 22, minR = 2;
+    for (const [pc, n] of entries) {
+      const [lat, lon] = postcodeCentroids[pc];
+      const r = minR + (maxR - minR) * Math.sqrt(n / globalMax);
+      const m = L.circleMarker([lat, lon], {
+        radius: r, color: '#000', weight: 0.5, fillColor: color, fillOpacity: 0.65,
+      });
+      m.bindTooltip(
+        `<b>Postcode ${pc}</b><br>${n.toLocaleString()} ${s.toLowerCase()} charit${n===1?'y':'ies'}`,
+        { sticky: true });
+      m.on('click', () => setSingleFilter('postcode', pc));
+      lg.addLayer(m);
+    }
+    layers[`${s} (${entries.length.toLocaleString()} postcodes)`] = lg;
+    lg.addTo(map);  // all on by default
+  }
+  L.control.layers(null, layers, { collapsed: false, position: 'topright' }).addTo(map);
+}
+
+// ----- Drill-down map: state polygons + filter-driven postcode bubbles -----
 let geoMap = null, geoBubbleLayer = null;
 async function renderMap(d) {
   geoMap = L.map('map', { zoomControl: true, attributionControl: true }).setView([-27, 134], 4);
