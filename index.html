@@ -428,6 +428,18 @@ function renderOverview(d) {
 
   stackedArea('regStackChart', d.registration_by_year_state, 2013);
   stackedArea('estStackChart', d.established_by_year_state, 1950);
+
+  const pE = Object.entries(o.purpose).sort((a,b) => b[1]-a[1]);
+  hbar('purposeChart', pE.map(x=>x[0]), pE.map(x=>x[1]), ACCENT);
+  const bE = Object.entries(o.beneficiary).sort((a,b) => b[1]-a[1]);
+  hbar('beneficiaryChart', bE.map(x=>x[0]), bE.map(x=>x[1]), ACCENT2);
+
+  const ms = Object.keys(d.multistate_hist).sort((a,b)=>+a-+b);
+  bar('multiChart', ms.map(k => k==='0'?'0 (none)':k), ms.map(k => d.multistate_hist[k]), ACCENT);
+
+  const rpStates = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT'];
+  bar('rpChart', rpStates, rpStates.map(s => d.facets.state[s]?.rp_mean || 0), ACCENT2);
+
   renderHistory();
 }
 
@@ -491,17 +503,6 @@ async function renderHistory() {
       },
     },
   });
-
-  const pE = Object.entries(o.purpose).sort((a,b) => b[1]-a[1]);
-  hbar('purposeChart', pE.map(x=>x[0]), pE.map(x=>x[1]), ACCENT);
-  const bE = Object.entries(o.beneficiary).sort((a,b) => b[1]-a[1]);
-  hbar('beneficiaryChart', bE.map(x=>x[0]), bE.map(x=>x[1]), ACCENT2);
-
-  const ms = Object.keys(d.multistate_hist).sort((a,b)=>+a-+b);
-  bar('multiChart', ms.map(k => k==='0'?'0 (none)':k), ms.map(k => d.multistate_hist[k]), ACCENT);
-
-  const rpStates = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT'];
-  bar('rpChart', rpStates, rpStates.map(s => d.facets.state[s]?.rp_mean || 0), ACCENT2);
 }
 
 function renderCooc(canvasId, labels, mat, diagColor, offColor) {
