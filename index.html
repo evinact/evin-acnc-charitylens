@@ -210,26 +210,26 @@
 <section class="kpis" id="kpis"></section>
 
 <section class="grid">
-  <!-- Row: state + operating -->
-  <div class="card span-6"><h3>Charities by state</h3>
+  <!-- Row: state (33%) + geographic map (66%) -->
+  <div class="card span-4"><h3>Charities by state</h3>
     <div class="sub">Registered office location — click a bar to drill down</div>
-    <div class="chart-wrap"><canvas id="stateChart"></canvas></div>
+    <div class="chart-wrap tall"><canvas id="stateChart"></canvas></div>
   </div>
-  <div class="card span-6"><h3>Where charities operate</h3>
-    <div class="sub">States of operation — click a bar to drill down</div>
-    <div class="chart-wrap"><canvas id="opsChart"></canvas></div>
-  </div>
-
-  <!-- Row: geographic map + size -->
   <div class="card span-8"><h3>Geographic dispersal by postcode</h3>
     <div class="sub">States shaded by total charities. Postcode bubbles sized by count.
       Toggle size-band layers (Small / Medium / Large / Unknown) via the map's layer control.
       Click a bubble to add a postcode filter.</div>
     <div id="mapOverview" style="height: 560px; border-radius:6px"></div>
   </div>
-  <div class="card span-4"><h3>Charity size</h3>
+
+  <!-- Row: operating + size -->
+  <div class="card span-6"><h3>Where charities operate</h3>
+    <div class="sub">States of operation — click a bar to drill down</div>
+    <div class="chart-wrap"><canvas id="opsChart"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>Charity size</h3>
     <div class="sub">Reported size band — click a segment to drill down</div>
-    <div class="chart-wrap tall"><canvas id="sizeChart"></canvas></div>
+    <div class="chart-wrap"><canvas id="sizeChart"></canvas></div>
   </div>
 
   <!-- Row: reg year + est year -->
