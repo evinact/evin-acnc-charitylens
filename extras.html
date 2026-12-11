@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23D21089'/%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-chart-matrix@2.0.1/dist/chartjs-chart-matrix.min.js"></script>
 <style>
   :root {
     --pink: #D21089; --pink-light: #FBD9E8; --lime: #CBDB2A; --sky: #33BBED;
@@ -113,6 +114,16 @@
   </div>
 </section>
 
+<h2 class="section">Overseas operations</h2>
+<section class="grid">
+  <div class="card span-12"><h3>Country co-occurrence (overseas, top 30)</h3>
+    <div class="sub">How often two overseas countries appear together on the same charity's
+      <code>Operating_Countries</code>. Top 30 by count. AUS excluded so cross-overseas pairs
+      are visible. Diagonal = total charities operating in that country.</div>
+    <div class="chart-wrap xtall"><canvas id="countryCooc"></canvas></div>
+  </div>
+</section>
+
 <h2 class="section">Responsible persons</h2>
 <section class="grid">
   <div class="card span-12"><h3>Distribution — number of responsible persons</h3>
@@ -179,6 +190,11 @@ async function main() {
   hbar('pbiBeneficiary', benLabels, pbiByBen, PINK, { yUnit: '%', precision: 1 });
   hbar('hpcBeneficiary', benLabels, hpcByBen, SKY, { yUnit: '%', precision: 1 });
 
+  // Overseas country co-occurrence matrix
+  if (d.country_cooc_matrix && d.country_cooc_matrix.labels.length) {
+    renderCountryCooc('countryCooc', d.country_cooc_matrix.labels, d.country_cooc_matrix.matrix);
+  }
+
   // Responsible-persons distribution (cap tail at 50+)
   const rpSource = d.rp_distribution || {};
   const rpLabels = [];
@@ -191,6 +207,47 @@ async function main() {
   for (const k in rpSource) if (+k > 50) tail += rpSource[k];
   if (tail) { rpLabels.push('50+'); rpVals.push(tail); }
   bar('rpDist', rpLabels, rpVals, PINK);
+}
+
+function renderCountryCooc(id, labels, mat) {
+  const offVals = mat.flatMap((r,i) => r.map((v,j) => i===j?0:v)).filter(v => v > 0);
+  const offMax = offVals.length ? Math.max(...offVals) : 1;
+  const offMin = offVals.length ? Math.min(...offVals) : 1;
+  const logMin = Math.log(offMin), logMax = Math.log(offMax);
+  const logRange = logMax - logMin || 1;
+  const points = [];
+  for (let i=0;i<labels.length;i++)
+    for (let j=0;j<labels.length;j++)
+      points.push({ x: labels[j], y: labels[i], v: mat[i][j], isDiag: i===j });
+  new Chart(document.getElementById(id), {
+    type: 'matrix',
+    data: { datasets: [{
+      data: points,
+      backgroundColor: ctx => {
+        const v = ctx.raw.v;
+        if (ctx.raw.isDiag) return 'rgba(203,219,42,1)';
+        if (v <= 0) return 'rgba(210,16,137,0.04)';
+        const t = (Math.log(v) - logMin) / logRange;
+        return `rgba(210,16,137,${0.1 + 0.85*t})`;
+      },
+      borderWidth: 0,
+      width: ({chart}) => (chart.chartArea||{}).width/labels.length - 2,
+      height: ({chart}) => (chart.chartArea||{}).height/labels.length - 2,
+    }]},
+    options: {
+      maintainAspectRatio: false,
+      scales: {
+        x: { type:'category', labels, ticks:{ autoSkip:false, maxRotation:70, minRotation:50, font:{size:10}} },
+        y: { type:'category', labels: labels.slice().reverse(), ticks:{ autoSkip:false, font:{size:10}} },
+      },
+      plugins: {
+        legend: { display:false },
+        tooltip: { callbacks: {
+          title: () => '',
+          label: ctx => `${ctx.raw.y} × ${ctx.raw.x}: ${ctx.raw.v.toLocaleString()}` } },
+      },
+    },
+  });
 }
 
 function bar(id, labels, data, color, opts = {}) {

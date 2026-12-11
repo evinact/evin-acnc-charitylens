@@ -191,6 +191,7 @@ def main():
     est_year_state = defaultdict(lambda: Counter())
     pc_by_size = defaultdict(lambda: Counter())  # size label -> postcode -> count
     overseas_country_counts = Counter()  # ISO3 -> count (incl. AUS)
+    country_cooc = defaultdict(lambda: Counter())  # ISO3 pair -> count
     purpose_cooc = defaultdict(lambda: Counter())
     operates_cooc = defaultdict(lambda: Counter())
     beneficiary_cooc = defaultdict(lambda: Counter())
@@ -241,10 +242,16 @@ def main():
             op_countries_raw = (row.get("Operating_Countries") or "").strip()
             overseas = bool(op_countries_raw)
             if op_countries_raw:
+                codes = []
                 for code in op_countries_raw.replace(";", ",").split(","):
                     code = code.strip().upper()
                     if len(code) == 3 and code.isalpha():
                         overseas_country_counts[code] += 1
+                        codes.append(code)
+                codes = sorted(set(codes))
+                for i, a in enumerate(codes):
+                    for b in codes[i + 1:]:
+                        country_cooc[a][b] += 1
             rp_raw = (row.get("Number_of_Responsible_Persons") or "").strip()
             rp = int(rp_raw) if rp_raw.isdigit() and 0 < int(rp_raw) < 500 else None
             name = (row.get("Charity_Legal_Name") or "").strip()
@@ -411,6 +418,22 @@ def main():
         "multistate_hist": dict(sorted(multistate_hist.items())),
         "postcode_by_size": {s: dict(pc_by_size[s]) for s in SIZE_ORDER if pc_by_size[s]},
         "overseas_country_counts": dict(overseas_country_counts),
+        "country_cooc_matrix": (lambda: (
+            lambda labels: {
+                "labels": labels,
+                "matrix": [
+                    [
+                        overseas_country_counts[labels[i]] if i == j else
+                        (country_cooc[labels[i]][labels[j]] if labels[i] < labels[j]
+                         else country_cooc[labels[j]][labels[i]])
+                        for j in range(len(labels))
+                    ]
+                    for i in range(len(labels))
+                ],
+            }
+        )([k for k, _ in sorted(
+            [(k, v) for k, v in overseas_country_counts.items() if k != "AUS"],
+            key=lambda x: -x[1])[:30]]))(),
         "responsible_persons": {
             "mean": round(mean(responsible_persons_total), 2),
             "median": median(responsible_persons_total),
