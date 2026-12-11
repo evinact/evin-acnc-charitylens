@@ -1,0 +1,6 @@
+Use the data from https://data.gov.au/data/dataset/acnc-register
+
+Obvious things - distributions, clusters, state comparisons, geo dispersal
+
+Lets do some analysis, target HTML/JS output initially because thats likely long term
+

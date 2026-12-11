@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ACNC Charity Register — Analytics</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-chart-matrix@2.0.1/dist/chartjs-chart-matrix.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root {
+    --bg:#0f1115; --panel:#161a22; --panel2:#1c212c; --fg:#e7ecf3; --muted:#8a94a7;
+    --accent:#4fc3f7; --accent2:#ffb74d; --accent3:#81c784; --grid:#262c38;
+    --danger:#f06292;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+         background:var(--bg); color:var(--fg); }
+  header { padding: 24px 32px; border-bottom:1px solid var(--grid); }
+  h1 { margin:0 0 4px; font-size:22px; font-weight:600; }
+  header p { margin:0; color:var(--muted); font-size:13px; }
+  h2.section { margin: 28px 32px 8px; font-size:14px; font-weight:600;
+               text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+          gap:12px; padding:0 32px; }
+  .kpi { background:var(--panel); border:1px solid var(--grid); border-radius:10px;
+         padding:14px 16px; }
+  .kpi .v { font-size:22px; font-weight:600; }
+  .kpi .l { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .grid { display:grid; grid-template-columns:repeat(12,1fr); gap:16px; padding:16px 32px; }
+  .card { background:var(--panel); border:1px solid var(--grid); border-radius:10px;
+          padding:16px; min-height: 320px; }
+  .card h3 { margin:0 0 4px; font-size:14px; font-weight:600; }
+  .card .sub { color:var(--muted); font-size:12px; margin-bottom:10px; }
+  .span-3 { grid-column: span 3; }
+  .span-4 { grid-column: span 4; }
+  .span-6 { grid-column: span 6; }
+  .span-8 { grid-column: span 8; }
+  .span-12 { grid-column: span 12; }
+  .chart-wrap { position:relative; height:280px; }
+  .chart-wrap.tall { height: 420px; }
+  .chart-wrap.xtall { height: 520px; }
+  #map { height: 420px; border-radius:6px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--grid); }
+  th { color: var(--muted); font-weight:500; cursor: default; }
+  td.num { text-align:right; font-variant-numeric: tabular-nums; }
+  footer { padding: 16px 32px 40px; color:var(--muted); font-size:12px; }
+  a { color: var(--accent); }
+
+  /* Filter bar */
+  .filter-bar { padding: 0 32px 8px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;}
+  .chip { display:flex; align-items:center; gap:6px; background:var(--panel2);
+          border:1px solid var(--grid); border-radius:8px; padding:4px 6px; }
+  .chip select, .chip input { background:var(--panel); color:var(--fg);
+          border:1px solid var(--grid); border-radius:5px; padding:5px 8px;
+          font-size:13px; min-width: 140px; }
+  .chip input[type=number] { min-width: 70px; width: 72px; }
+  .chip .lbl { font-size: 12px; color: var(--muted); padding: 0 4px; }
+  .chip.range { gap: 4px; }
+  .chip .rm { background:none; border:0; color:var(--muted); font-size:16px;
+              cursor:pointer; padding:0 4px; }
+  .chip .rm:hover { color: var(--danger); }
+  .btn { background:var(--panel2); color:var(--fg); border:1px solid var(--grid);
+         border-radius:6px; padding:6px 12px; font-size:12px; cursor:pointer; }
+  .btn:hover { background:var(--panel); border-color: var(--accent); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .crumb { color:var(--muted); font-size:12px; margin-left: 4px; }
+
+  /* Charity table */
+  .ct-controls { padding: 0 32px 8px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;}
+  .ct-controls input[type=search] { background:var(--panel); color:var(--fg);
+      border:1px solid var(--grid); border-radius:6px; padding:6px 10px;
+      font-size:13px; min-width: 240px; }
+  .ct-table { font-size:12px; width:100%; border-collapse:collapse; }
+  .ct-table th { position: sticky; top:0; background: var(--panel); z-index:1;
+      cursor:pointer; user-select:none; }
+  .ct-table th.sorted { color: var(--accent); }
+  .ct-table tbody tr { cursor: pointer; }
+  .ct-table tbody tr:hover { background: var(--panel2); }
+  .ct-wrap { background:var(--panel); border:1px solid var(--grid); border-radius:10px;
+      margin: 0 32px 16px; overflow:auto; max-height: 560px; }
+  .ct-page { padding: 8px 32px 24px; display:flex; gap:10px; align-items:center;
+      color:var(--muted); font-size:12px;}
+
+  /* Modal */
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:1000;
+      display:none; align-items: flex-start; justify-content: center; padding: 40px 16px;
+      overflow:auto; }
+  .modal-bg.show { display:flex; }
+  .modal { background:var(--panel); border:1px solid var(--grid); border-radius:10px;
+      padding:24px; width: min(900px, 100%); }
+  .modal h3 { margin:0 0 4px; font-size: 18px; }
+  .modal .close { float:right; background:none; border:0; color:var(--muted);
+      font-size:22px; cursor:pointer; }
+  .modal dl { display:grid; grid-template-columns: 180px 1fr; gap: 4px 12px;
+      margin: 12px 0 0; font-size:13px; }
+  .modal dt { color: var(--muted); }
+  .modal dd { margin:0; }
+  .badges { display:flex; flex-wrap:wrap; gap:6px; margin-top: 2px; }
+  .badge { background: var(--panel2); border:1px solid var(--grid); border-radius: 12px;
+      padding: 1px 8px; font-size:11px; }
+
+  @media (max-width: 1100px){
+    .span-3,.span-4,.span-6,.span-8{grid-column: span 12;}
+    .modal dl { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>ACNC Charity Register — Analytics</h1>
+  <p>Source: <a href="https://data.gov.au/data/dataset/acnc-register" target="_blank">data.gov.au — ACNC Register of Australian charities</a></p>
+</header>
+
+<h2 class="section">Overview</h2>
+<section class="kpis" id="kpis"></section>
+
+<section class="grid">
+  <div class="card span-6"><h3>Charities by state</h3>
+    <div class="sub">Registered office location</div>
+    <div class="chart-wrap"><canvas id="stateChart"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>Where charities operate</h3>
+    <div class="sub">States of operation (multi-select; sums &gt; total)</div>
+    <div class="chart-wrap"><canvas id="opsChart"></canvas></div>
+  </div>
+
+  <div class="card span-4"><h3>Charity size</h3>
+    <div class="sub">Reported size band</div>
+    <div class="chart-wrap"><canvas id="sizeChart"></canvas></div>
+  </div>
+  <div class="card span-8"><h3>ACNC registrations per year</h3>
+    <div class="sub">From 2012 (ACNC commenced Dec 2012; 2012 bar = bulk transition)</div>
+    <div class="chart-wrap"><canvas id="regYearChart"></canvas></div>
+  </div>
+  <div class="card span-12"><h3>Organisations established per year</h3>
+    <div class="sub">Self-reported date of establishment — pre-dates ACNC, goes back to 1900</div>
+    <div class="chart-wrap"><canvas id="estYearChart"></canvas></div>
+  </div>
+  <div class="card span-12"><h3>ACNC registrations per year — stacked by state</h3>
+    <div class="sub">Composition of annual registrations by registered-office state (2013+ to skip bulk-transition year)</div>
+    <div class="chart-wrap tall"><canvas id="regStackChart"></canvas></div>
+  </div>
+  <div class="card span-12"><h3>Organisations established per year — stacked by state</h3>
+    <div class="sub">Historical establishment composition by current registered-office state (1950+)</div>
+    <div class="chart-wrap tall"><canvas id="estStackChart"></canvas></div>
+  </div>
+
+  <div class="card span-6"><h3>Charitable purposes</h3>
+    <div class="sub">Count of charities declaring each purpose</div>
+    <div class="chart-wrap tall"><canvas id="purposeChart"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>Beneficiaries served</h3>
+    <div class="sub">Count of charities declaring each beneficiary group</div>
+    <div class="chart-wrap tall"><canvas id="beneficiaryChart"></canvas></div>
+  </div>
+
+  <div class="card span-6"><h3>Purpose co-occurrence</h3>
+    <div class="sub">How often two purposes appear together. Diagonal = total.</div>
+    <div class="chart-wrap tall"><canvas id="coocChart"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>Operating-state co-occurrence</h3>
+    <div class="sub">How often a charity operates in both states. Diagonal = total.</div>
+    <div class="chart-wrap tall"><canvas id="opCoocChart"></canvas></div>
+  </div>
+
+  <div class="card span-6"><h3>Geographic dispersal</h3>
+    <div class="sub">Charities by registered-office state (shaded)</div>
+    <div id="map"></div>
+  </div>
+  <div class="card span-3"><h3>Multi-state reach</h3>
+    <div class="sub">Number of states a charity operates in</div>
+    <div class="chart-wrap"><canvas id="multiChart"></canvas></div>
+  </div>
+  <div class="card span-3"><h3>Avg responsible persons</h3>
+    <div class="sub">Mean by state</div>
+    <div class="chart-wrap"><canvas id="rpChart"></canvas></div>
+  </div>
+</section>
+
+<h2 class="section">Drill-down (filter up to 3 dimensions)</h2>
+<div class="filter-bar" id="filterBar">
+  <span id="loading" class="crumb">Loading row data…</span>
+</div>
+<section class="kpis" id="drillKpis" style="padding-top: 8px"></section>
+
+<section class="grid">
+  <div class="card span-4"><h3>Size</h3>
+    <div class="chart-wrap"><canvas id="dSize"></canvas></div>
+  </div>
+  <div class="card span-4"><h3>State (reg office)</h3>
+    <div class="chart-wrap"><canvas id="dState"></canvas></div>
+  </div>
+  <div class="card span-4"><h3>Operating states</h3>
+    <div class="chart-wrap"><canvas id="dOps"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>Purposes</h3>
+    <div class="chart-wrap tall"><canvas id="dPurpose"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>Beneficiaries</h3>
+    <div class="chart-wrap xtall"><canvas id="dBeneficiary"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>Registrations per year (filtered)</h3>
+    <div class="sub">By ACNC registration date</div>
+    <div class="chart-wrap"><canvas id="dRegYear"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>Established per year (filtered)</h3>
+    <div class="sub">By self-reported org establishment date</div>
+    <div class="chart-wrap"><canvas id="dEstYear"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>Top towns/cities</h3>
+    <table id="dTowns"><thead><tr><th>Town/City</th><th class="num">Charities</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div class="card span-6"><h3>Top postcodes</h3>
+    <table id="dPostcodes"><thead><tr><th>Postcode</th><th class="num">Charities</th></tr></thead><tbody></tbody></table>
+  </div>
+</section>
+
+<h2 class="section">Matching charities</h2>
+<div class="ct-controls">
+  <input type="search" id="ctSearch" placeholder="Search name / town, or digits for ABN / postcode…">
+  <button class="btn" id="ctExport">Download CSV</button>
+  <span class="crumb" id="ctCount"></span>
+</div>
+<div class="ct-wrap">
+  <table class="ct-table" id="ctTable">
+    <thead><tr>
+      <th data-sort="name">Charity</th>
+      <th data-sort="state">State</th>
+      <th data-sort="size">Size</th>
+      <th data-sort="town">Town</th>
+      <th data-sort="postcode">Postcode</th>
+      <th>Purposes</th>
+      <th data-sort="flags" class="num">Flags</th>
+      <th data-sort="rp" class="num">Resp.</th>
+    </tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+<div class="ct-page">
+  <button class="btn" id="pgPrev">← Prev</button>
+  <span id="pgInfo"></span>
+  <button class="btn" id="pgNext">Next →</button>
+</div>
+
+<div class="modal-bg" id="modal"><div class="modal" id="modalInner"></div></div>
+
+<footer>
+  Precomputed from the ACNC Register CSV. Built <span id="built"></span>.
+</footer>
+
+<script>
+Chart.defaults.color = '#8a94a7';
+Chart.defaults.borderColor = '#262c38';
+Chart.defaults.font.family = 'system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+const ACCENT = '#4fc3f7', ACCENT2 = '#ffb74d', ACCENT3 = '#81c784';
+const SIZE_PALETTE = ['#4fc3f7','#ffb74d','#81c784','#ba68c8','#607d8b','#f06292'];
+
+const charts = {};
+const State = {
+  data: null,       // data.json
+  R: null,          // rows.json (decoded)
+  filters: [],      // [{dim, value}, ...] up to 3
+  filtered: null,   // Int32Array of row indices (after filter)
+  sort: { key: 'name', dir: 1 },
+  search: '',
+  page: 0,
+  pageSize: 50,
+  yearMin: null,    // reg year, inclusive
+  yearMax: null,
+  yearBounds: null,
+  estMin: null,     // established year, inclusive
+  estMax: null,
+  estBounds: null,
+};
+
+const DIMS = [
+  { key: 'state', label: 'State (reg office)' },
+  { key: 'size', label: 'Size' },
+  { key: 'purpose', label: 'Purpose' },
+  { key: 'beneficiary', label: 'Beneficiary' },
+  { key: 'operatesIn', label: 'Operates in state' },
+  { key: 'town', label: 'Town/City' },
+  { key: 'postcode', label: 'Postcode' },
+  { key: 'pbi', label: 'PBI endorsement' },
+  { key: 'hpc', label: 'HPC endorsement' },
+  { key: 'operations', label: 'Operations scope' },
+];
+
+async function main() {
+  const d = await fetch('data.json').then(r => r.json());
+  State.data = d;
+  document.getElementById('built').textContent = new Date().toISOString().slice(0,10);
+  renderOverview(d);
+  renderCooc('coocChart', d.purpose_matrix.labels, d.purpose_matrix.matrix, ACCENT2, ACCENT);
+  renderCooc('opCoocChart', d.operates_matrix.labels, d.operates_matrix.matrix, ACCENT2, ACCENT);
+  renderMap(d);
+
+  State.R = await loadRows();
+  document.getElementById('loading').remove();
+  computeYearBounds();
+  initFilterBar();
+  wireTableControls();
+  applyFilters();
+}
+
+function computeYearBounds() {
+  const yrs = Object.keys(State.data.registration_by_year).map(Number);
+  const rMin = Math.max(2012, Math.min(...yrs));
+  const rMax = Math.max(...yrs);
+  State.yearBounds = [rMin, rMax];
+  State.yearMin = rMin; State.yearMax = rMax;
+
+  const ests = Object.keys(State.data.established_by_year).map(Number);
+  const eMin = Math.min(...ests), eMax = Math.max(...ests);
+  State.estBounds = [eMin, eMax];
+  State.estMin = eMin; State.estMax = eMax;
+}
+
+async function loadRows() {
+  try {
+    const res = await fetch('rows.json.gz');
+    if (res.ok && 'DecompressionStream' in window) {
+      const stream = res.body.pipeThrough(new DecompressionStream('gzip'));
+      const text = await new Response(stream).text();
+      return JSON.parse(text);
+    }
+  } catch (_) {}
+  return fetch('rows.json').then(r => r.json());
+}
+
+/* ---------- Overview ---------- */
+function renderOverview(d) {
+  const o = d.overall;
+  const kpis = [
+    ['Total charities', d.total.toLocaleString()],
+    ['With website', `${o.has_website.toLocaleString()} (${pct(o.has_website,d.total)})`],
+    ['PBI endorsed', `${o.pbi.toLocaleString()} (${pct(o.pbi,d.total)})`],
+    ['HPC endorsed', `${o.hpc.toLocaleString()} (${pct(o.hpc,d.total)})`],
+    ['Operating overseas', `${o.overseas.toLocaleString()} (${pct(o.overseas,d.total)})`],
+    ['Avg responsible persons', (o.rp_mean || 0).toFixed(1)],
+  ];
+  document.getElementById('kpis').innerHTML = renderKpis(kpis);
+
+  const stateOrder = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT','Other/Unknown'];
+  const stLabels = stateOrder.filter(s => o.state[s]);
+  bar('stateChart', stLabels, stLabels.map(s => o.state[s]), ACCENT);
+
+  const ops = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT'];
+  bar('opsChart', ops, ops.map(s => o.operates[s] || 0), ACCENT2);
+
+  const order = d.size_order;
+  const sLabels = order.filter(s => o.size[s]);
+  doughnut('sizeChart', sLabels, sLabels.map(s => o.size[s]));
+
+  const regYrs = Object.keys(d.registration_by_year).filter(y => +y >= 2012);
+  line('regYearChart', regYrs, regYrs.map(y => d.registration_by_year[y]));
+
+  const estYrs = Object.keys(d.established_by_year).filter(y => +y >= 1900);
+  line('estYearChart', estYrs, estYrs.map(y => d.established_by_year[y]));
+
+  stackedArea('regStackChart', d.registration_by_year_state, 2013);
+  stackedArea('estStackChart', d.established_by_year_state, 1950);
+
+  const pE = Object.entries(o.purpose).sort((a,b) => b[1]-a[1]);
+  hbar('purposeChart', pE.map(x=>x[0]), pE.map(x=>x[1]), ACCENT);
+  const bE = Object.entries(o.beneficiary).sort((a,b) => b[1]-a[1]);
+  hbar('beneficiaryChart', bE.map(x=>x[0]), bE.map(x=>x[1]), ACCENT2);
+
+  const ms = Object.keys(d.multistate_hist).sort((a,b)=>+a-+b);
+  bar('multiChart', ms.map(k => k==='0'?'0 (none)':k), ms.map(k => d.multistate_hist[k]), ACCENT);
+
+  const rpStates = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT'];
+  bar('rpChart', rpStates, rpStates.map(s => d.facets.state[s]?.rp_mean || 0), ACCENT2);
+}
+
+function renderCooc(canvasId, labels, mat, diagColor, offColor) {
+  const diagMax = Math.max(...mat.map((r,i) => r[i]));
+  const offVals = mat.flatMap((r,i) => r.map((v,j) => i===j?0:v)).filter(v => v > 0);
+  const offMax = offVals.length ? Math.max(...offVals) : 1;
+  const offMin = offVals.length ? Math.min(...offVals) : 1;
+  const logMin = Math.log(offMin), logMax = Math.log(offMax);
+  const logRange = logMax - logMin || 1;
+  const points = [];
+  for (let i=0;i<labels.length;i++)
+    for (let j=0;j<labels.length;j++)
+      points.push({ x: labels[j], y: labels[i], v: mat[i][j], isDiag: i===j });
+  const rgbOff = hexToRgb(offColor), rgbDiag = hexToRgb(diagColor);
+  destroyIfExists(canvasId);
+  charts[canvasId] = new Chart(document.getElementById(canvasId), {
+    type: 'matrix',
+    data: { datasets: [{
+      data: points,
+      backgroundColor: ctx => {
+        const v = ctx.raw.v;
+        if (ctx.raw.isDiag) {
+          const t = diagMax ? v/diagMax : 0;
+          return `rgba(${rgbDiag},${0.25 + 0.7*t})`;
+        }
+        if (v <= 0) return `rgba(${rgbOff},0.05)`;
+        const t = (Math.log(v) - logMin) / logRange;
+        return `rgba(${rgbOff},${0.1 + 0.85*t})`;
+      },
+      borderWidth: 0,
+      width: ({chart}) => (chart.chartArea||{}).width/labels.length - 2,
+      height: ({chart}) => (chart.chartArea||{}).height/labels.length - 2,
+    }]},
+    options: {
+      maintainAspectRatio: false,
+      scales: {
+        x: { type:'category', labels, ticks:{ autoSkip:false, maxRotation:60, minRotation:45, font:{size:10}} },
+        y: { type:'category', labels: labels.slice().reverse(), ticks:{ autoSkip:false, font:{size:10}} },
+      },
+      plugins: {
+        legend: { display:false },
+        tooltip: { callbacks: {
+          title: () => '',
+          label: ctx => `${ctx.raw.y} × ${ctx.raw.x}: ${ctx.raw.v.toLocaleString()}` } },
+      },
+    },
+  });
+}
+
+async function renderMap(d) {
+  const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([-27, 134], 3);
+  L.tileLayer('https://cartodb-basemaps-{s}.global.ssl.fastly.net/dark_all/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap, © CARTO', subdomains: 'abcd', maxZoom: 10,
+  }).addTo(map);
+  const geo = await fetch('https://raw.githubusercontent.com/rowanhogan/australian-states/master/states.geojson').then(r=>r.json());
+  const NAME_TO_ABBR = {
+    'New South Wales':'NSW','Victoria':'VIC','Queensland':'QLD','South Australia':'SA',
+    'Western Australia':'WA','Tasmania':'TAS','Northern Territory':'NT',
+    'Australian Capital Territory':'ACT','Other Territories':'OTH',
+  };
+  const counts = d.overall.state;
+  const maxV = Math.max(...Object.values(counts));
+  const shade = v => `rgba(79,195,247,${0.15 + 0.7*(v/maxV)})`;
+  L.geoJSON(geo, {
+    style: f => ({ color:'#4fc3f7', weight:1,
+      fillColor: shade(counts[NAME_TO_ABBR[f.properties.STATE_NAME]] || 0), fillOpacity: 0.85 }),
+    onEachFeature: (f, layer) => {
+      const abbr = NAME_TO_ABBR[f.properties.STATE_NAME] || '?';
+      const v = counts[abbr] || 0;
+      layer.bindTooltip(`<b>${f.properties.STATE_NAME}</b><br>${v.toLocaleString()} charities`,
+        { sticky: true });
+    },
+  }).addTo(map);
+}
+
+/* ---------- Filter UI ---------- */
+function initFilterBar() {
+  State.filters = [{ dim: 'state', value: 'NSW' }];
+  renderFilterBar();
+}
+
+function dimValues(dim) {
+  const R = State.R;
+  switch (dim) {
+    case 'state': return R.states.slice();
+    case 'size': return R.sizes.slice();
+    case 'purpose': return R.purposes.slice();
+    case 'beneficiary': return R.beneficiaries.slice();
+    case 'operatesIn': return R.operatingStates.slice();
+    case 'town': {
+      const t = Object.entries(State.data.facets.town)
+        .sort((a,b) => b[1].count - a[1].count).map(x => x[0]);
+      return t;
+    }
+    case 'postcode': {
+      const p = Object.entries(State.data.facets.postcode)
+        .sort((a,b) => b[1].count - a[1].count).map(x => x[0]);
+      return p;
+    }
+    case 'pbi': return ['Yes', 'No'];
+    case 'hpc': return ['Yes', 'No'];
+    case 'operations': return ['Australia only', 'Operates overseas'];
+  }
+  return [];
+}
+
+function renderFilterBar() {
+  const bar = document.getElementById('filterBar');
+  bar.innerHTML = '';
+  State.filters.forEach((f, idx) => {
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    const dimSel = document.createElement('select');
+    DIMS.forEach(d => {
+      const o = document.createElement('option');
+      o.value = d.key; o.textContent = d.label;
+      if (d.key === f.dim) o.selected = true;
+      dimSel.appendChild(o);
+    });
+    dimSel.onchange = () => {
+      const vals = dimValues(dimSel.value);
+      State.filters[idx] = { dim: dimSel.value, value: vals[0] };
+      renderFilterBar(); applyFilters();
+    };
+    const valSel = document.createElement('select');
+    dimValues(f.dim).forEach(v => {
+      const o = document.createElement('option');
+      o.value = v; o.textContent = v;
+      if (v === f.value) o.selected = true;
+      valSel.appendChild(o);
+    });
+    valSel.onchange = () => {
+      State.filters[idx].value = valSel.value;
+      applyFilters();
+    };
+    const rm = document.createElement('button');
+    rm.className = 'rm'; rm.textContent = '×';
+    rm.title = 'Remove filter';
+    rm.onclick = () => { State.filters.splice(idx, 1); renderFilterBar(); applyFilters(); };
+    chip.append(dimSel, valSel, rm);
+    bar.appendChild(chip);
+  });
+  const addBtn = document.createElement('button');
+  addBtn.className = 'btn'; addBtn.textContent = '+ Add filter';
+  addBtn.disabled = State.filters.length >= 3;
+  addBtn.onclick = () => {
+    const used = new Set(State.filters.map(x => x.dim));
+    const next = DIMS.find(d => !used.has(d.key)) || DIMS[0];
+    State.filters.push({ dim: next.key, value: dimValues(next.key)[0] });
+    renderFilterBar(); applyFilters();
+  };
+  const clearBtn = document.createElement('button');
+  clearBtn.className = 'btn'; clearBtn.textContent = 'Clear all';
+  const rangeDirty = () =>
+    State.yearMin !== State.yearBounds[0] || State.yearMax !== State.yearBounds[1] ||
+    State.estMin !== State.estBounds[0] || State.estMax !== State.estBounds[1];
+  clearBtn.disabled = State.filters.length === 0 && !rangeDirty();
+  clearBtn.onclick = () => {
+    State.filters = [];
+    State.yearMin = State.yearBounds[0]; State.yearMax = State.yearBounds[1];
+    State.estMin = State.estBounds[0]; State.estMax = State.estBounds[1];
+    renderFilterBar(); applyFilters();
+  };
+  bar.append(addBtn, clearBtn);
+
+  bar.append(buildRangeChip({
+    label: 'Registered',
+    bounds: State.yearBounds,
+    getMin: () => State.yearMin, getMax: () => State.yearMax,
+    setMin: v => State.yearMin = v, setMax: v => State.yearMax = v,
+    presets: (() => { const [a,b] = State.yearBounds; return [
+      ['2012+ (all ACNC)', a, b],
+      ['2013+ (skip bulk)', Math.max(a, 2013), b],
+      ['Last 10y', Math.max(a, b-9), b],
+      ['Last 5y', Math.max(a, b-4), b],
+    ]; })(),
+  }));
+
+  bar.append(buildRangeChip({
+    label: 'Established',
+    bounds: State.estBounds,
+    getMin: () => State.estMin, getMax: () => State.estMax,
+    setMin: v => State.estMin = v, setMax: v => State.estMax = v,
+    presets: (() => { const [a,b] = State.estBounds; return [
+      ['All (1900+)', Math.max(a, 1900), b],
+      ['Pre-1950', Math.max(a, 1900), 1949],
+      ['1950–2000', 1950, 2000],
+      ['2000+', 2000, b],
+    ]; })(),
+  }));
+
+  const crumb = document.createElement('span');
+  crumb.className = 'crumb'; crumb.id = 'filterCrumb';
+  bar.append(crumb);
+}
+
+function buildRangeChip({ label, bounds, getMin, getMax, setMin, setMax, presets }) {
+  const chip = document.createElement('div');
+  chip.className = 'chip range';
+  chip.innerHTML = `<span class="lbl">${label}</span>`;
+  const [bmin, bmax] = bounds;
+  const inFrom = document.createElement('input');
+  inFrom.type = 'number'; inFrom.min = bmin; inFrom.max = bmax;
+  inFrom.value = getMin(); inFrom.step = 1;
+  const inTo = document.createElement('input');
+  inTo.type = 'number'; inTo.min = bmin; inTo.max = bmax;
+  inTo.value = getMax(); inTo.step = 1;
+  const dash = document.createElement('span'); dash.className = 'lbl'; dash.textContent = '→';
+  const reset = document.createElement('button');
+  reset.className = 'rm'; reset.textContent = '×'; reset.title = `Reset ${label.toLowerCase()} range`;
+  function commit() {
+    let a = parseInt(inFrom.value, 10), b = parseInt(inTo.value, 10);
+    if (isNaN(a)) a = bmin; if (isNaN(b)) b = bmax;
+    a = Math.max(bmin, Math.min(bmax, a));
+    b = Math.max(bmin, Math.min(bmax, b));
+    if (a > b) [a, b] = [b, a];
+    setMin(a); setMax(b);
+    inFrom.value = a; inTo.value = b;
+    applyFilters();
+  }
+  inFrom.onchange = commit; inTo.onchange = commit;
+  reset.onclick = () => { setMin(bmin); setMax(bmax);
+    inFrom.value = bmin; inTo.value = bmax; applyFilters(); };
+  chip.append(inFrom, dash, inTo, reset);
+
+  presets.forEach(([lbl, a, b]) => {
+    const p = document.createElement('button');
+    p.className = 'btn'; p.textContent = lbl;
+    p.onclick = () => { setMin(a); setMax(b);
+      inFrom.value = a; inTo.value = b; applyFilters(); };
+    chip.append(p);
+  });
+  return chip;
+}
+
+/* ---------- Filter engine ---------- */
+function matchRow(row, filter) {
+  const [abn, name, stateI, sizeI, townI, pcI, pMask, bMask, oMask, flags, rp, web] = row;
+  const R = State.R;
+  switch (filter.dim) {
+    case 'state': return R.states[stateI] === filter.value;
+    case 'size': return R.sizes[sizeI] === filter.value;
+    case 'purpose': {
+      const i = R.purposes.indexOf(filter.value);
+      return i >= 0 && (pMask & (1 << i)) !== 0;
+    }
+    case 'beneficiary': {
+      const i = R.beneficiaries.indexOf(filter.value);
+      return i >= 0 && (bMask & (1 << i)) !== 0;
+    }
+    case 'operatesIn': {
+      const i = R.operatingStates.indexOf(filter.value);
+      return i >= 0 && (oMask & (1 << i)) !== 0;
+    }
+    case 'town': return townI >= 0 && R.towns[townI] === filter.value;
+    case 'postcode': return pcI >= 0 && R.postcodes[pcI] === filter.value;
+    case 'pbi': return ((flags & 1) !== 0) === (filter.value === 'Yes');
+    case 'hpc': return ((flags & 2) !== 0) === (filter.value === 'Yes');
+    case 'operations':
+      return filter.value === 'Operates overseas'
+        ? (flags & 8) !== 0 : (flags & 8) === 0;
+  }
+  return true;
+}
+
+function applyFilters() {
+  const rows = State.R.rows;
+  const fs = State.filters;
+  const yMin = State.yearMin, yMax = State.yearMax;
+  const yActive = yMin !== State.yearBounds[0] || yMax !== State.yearBounds[1];
+  const eMin = State.estMin, eMax = State.estMax;
+  const eActive = eMin !== State.estBounds[0] || eMax !== State.estBounds[1];
+  const idx = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    if (yActive) {
+      const y = r[12]; if (y < yMin || y > yMax) continue;
+    }
+    if (eActive) {
+      const e = r[13]; if (e < eMin || e > eMax) continue;
+    }
+    let ok = true;
+    for (let k = 0; k < fs.length; k++) {
+      if (!matchRow(r, fs[k])) { ok = false; break; }
+    }
+    if (ok) idx.push(i);
+  }
+  State.filtered = idx;
+  const crumb = document.getElementById('filterCrumb');
+  if (crumb) crumb.textContent =
+    `${idx.length.toLocaleString()} of ${State.data.total.toLocaleString()} (${pct(idx.length, State.data.total)})`;
+  renderDrill();
+  State.page = 0;
+  renderTable();
+}
+
+/* ---------- Aggregation ---------- */
+function aggregate(idxArr) {
+  const R = State.R;
+  const size = new Map(), state = new Map(), ops = new Map(),
+        town = new Map(), pc = new Map(), year = new Map(), estY = new Map();
+  const purpose = new Array(R.purposes.length).fill(0);
+  const ben = new Array(R.beneficiaries.length).fill(0);
+  let pbi=0, hpc=0, website=0, overseas=0, rp_sum=0, rp_n=0;
+  for (const i of idxArr) {
+    const row = R.rows[i];
+    const [abn, name, stI, sizeI, townI, pcI, pMask, bMask, oMask, flags, rp, web, ry, ey] = row;
+    inc(size, R.sizes[sizeI]); inc(state, R.states[stI]);
+    for (let j = 0; j < R.operatingStates.length; j++)
+      if (oMask & (1 << j)) inc(ops, R.operatingStates[j]);
+    for (let j = 0; j < R.purposes.length; j++)
+      if (pMask & (1 << j)) purpose[j]++;
+    for (let j = 0; j < R.beneficiaries.length; j++)
+      if (bMask & (1 << j)) ben[j]++;
+    if (townI >= 0) inc(town, R.towns[townI]);
+    if (pcI >= 0) inc(pc, R.postcodes[pcI]);
+    if (flags & 1) pbi++;
+    if (flags & 2) hpc++;
+    if (flags & 4) website++;
+    if (flags & 8) overseas++;
+    if (rp > 0) { rp_sum += rp; rp_n++; }
+    if (ry > 0) inc(year, ry);
+    if (ey > 0) inc(estY, ey);
+  }
+  return { size, state, ops, purpose, ben, town, pc, year, estY,
+    pbi, hpc, website, overseas,
+    rp_mean: rp_n ? rp_sum / rp_n : null };
+}
+function inc(m, k) { m.set(k, (m.get(k) || 0) + 1); }
+
+/* ---------- Drilldown render ---------- */
+function renderDrill() {
+  const idx = State.filtered;
+  const n = idx.length;
+  const R = State.R;
+  const agg = aggregate(idx);
+
+  document.getElementById('drillKpis').innerHTML = renderKpis([
+    ['Charities', n.toLocaleString()],
+    ['With website', `${agg.website.toLocaleString()} (${pct(agg.website,n)})`],
+    ['PBI', `${agg.pbi.toLocaleString()} (${pct(agg.pbi,n)})`],
+    ['HPC', `${agg.hpc.toLocaleString()} (${pct(agg.hpc,n)})`],
+    ['Overseas ops', `${agg.overseas.toLocaleString()} (${pct(agg.overseas,n)})`],
+    ['Avg resp. persons', agg.rp_mean != null ? agg.rp_mean.toFixed(1) : '—'],
+  ]);
+
+  const sizeOrder = State.data.size_order;
+  const sLabels = sizeOrder.filter(s => agg.size.get(s));
+  doughnut('dSize', sLabels, sLabels.map(s => agg.size.get(s)));
+
+  const stateOrder = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT','Other/Unknown'];
+  const stL = stateOrder.filter(s => agg.state.get(s));
+  bar('dState', stL, stL.map(s => agg.state.get(s)), ACCENT);
+
+  const opsOrder = R.operatingStates;
+  bar('dOps', opsOrder, opsOrder.map(s => agg.ops.get(s) || 0), ACCENT2);
+
+  const pEntries = R.purposes.map((l,i) => [l, agg.purpose[i]])
+    .filter(x => x[1]).sort((a,b) => b[1]-a[1]);
+  hbar('dPurpose', pEntries.map(x=>x[0]), pEntries.map(x=>x[1]), ACCENT);
+
+  const bEntries = R.beneficiaries.map((l,i) => [l, agg.ben[i]])
+    .filter(x => x[1]).sort((a,b) => b[1]-a[1]);
+  hbar('dBeneficiary', bEntries.map(x=>x[0]), bEntries.map(x=>x[1]), ACCENT2);
+
+  tbl('dTowns', [...agg.town.entries()].sort((a,b) => b[1]-a[1]).slice(0, 20));
+  tbl('dPostcodes', [...agg.pc.entries()].sort((a,b) => b[1]-a[1]).slice(0, 20));
+
+  // Reg year line within filtered set, across full year bounds
+  const [ymin, ymax] = State.yearBounds;
+  const yLabels = [], yData = [];
+  for (let y = ymin; y <= ymax; y++) { yLabels.push(String(y)); yData.push(agg.year.get(y) || 0); }
+  line('dRegYear', yLabels, yData);
+
+  // Established year — bounded 1900+ for readability
+  const [emin, emax] = State.estBounds;
+  const eFrom = Math.max(1900, emin);
+  const eLabels = [], eData = [];
+  for (let y = eFrom; y <= emax; y++) { eLabels.push(String(y)); eData.push(agg.estY.get(y) || 0); }
+  line('dEstYear', eLabels, eData);
+}
+
+/* ---------- Table + pagination ---------- */
+function wireTableControls() {
+  const search = document.getElementById('ctSearch');
+  search.oninput = () => { State.search = search.value.trim().toLowerCase();
+    State.page = 0; renderTable(); };
+  document.getElementById('pgPrev').onclick = () => { State.page=Math.max(0, State.page-1); renderTable(); };
+  document.getElementById('pgNext').onclick = () => { State.page++; renderTable(); };
+  document.querySelectorAll('.ct-table th[data-sort]').forEach(th => {
+    th.onclick = () => {
+      const k = th.dataset.sort;
+      if (State.sort.key === k) State.sort.dir *= -1;
+      else { State.sort.key = k; State.sort.dir = 1; }
+      renderTable();
+    };
+  });
+  document.getElementById('ctExport').onclick = exportCSV;
+  const modal = document.getElementById('modal');
+  modal.onclick = e => { if (e.target === modal) modal.classList.remove('show'); };
+}
+
+function tableRows() {
+  const R = State.R;
+  let idx = State.filtered;
+  if (State.search) {
+    const q = State.search;
+    const numeric = /^\d+$/.test(q);
+    idx = idx.filter(i => {
+      const r = R.rows[i];
+      if (numeric) {
+        if (r[0].startsWith(q)) return true;
+        if (r[5] >= 0 && R.postcodes[r[5]].startsWith(q)) return true;
+        return false;
+      }
+      if (r[1].toLowerCase().includes(q)) return true;
+      if (r[4] >= 0 && R.towns[r[4]].toLowerCase().includes(q)) return true;
+      return false;
+    });
+  }
+  const dir = State.sort.dir;
+  const key = State.sort.key;
+  idx = idx.slice().sort((a,b) => {
+    const ra = R.rows[a], rb = R.rows[b];
+    let va, vb;
+    switch (key) {
+      case 'name': va = ra[1]; vb = rb[1]; break;
+      case 'state': va = R.states[ra[2]]; vb = R.states[rb[2]]; break;
+      case 'size': va = ra[3]; vb = rb[3]; break;
+      case 'town': va = ra[4]>=0?R.towns[ra[4]]:''; vb = rb[4]>=0?R.towns[rb[4]]:''; break;
+      case 'postcode': va = ra[5]>=0?R.postcodes[ra[5]]:''; vb = rb[5]>=0?R.postcodes[rb[5]]:''; break;
+      case 'flags': va = ra[9]; vb = rb[9]; break;
+      case 'rp': va = ra[10]; vb = rb[10]; break;
+      default: va = ra[1]; vb = rb[1];
+    }
+    if (va < vb) return -dir;
+    if (va > vb) return dir;
+    return 0;
+  });
+  return idx;
+}
+
+function renderTable() {
+  const R = State.R;
+  const rows = tableRows();
+  const total = rows.length;
+  const pages = Math.max(1, Math.ceil(total / State.pageSize));
+  State.page = Math.min(State.page, pages - 1);
+  const start = State.page * State.pageSize;
+  const slice = rows.slice(start, start + State.pageSize);
+  const tb = document.querySelector('#ctTable tbody');
+  tb.innerHTML = slice.map(i => {
+    const r = R.rows[i];
+    const [abn, name, stI, sizeI, townI, pcI, pMask, bMask, oMask, flags, rp] = r;
+    const purposes = [];
+    for (let j = 0; j < R.purposes.length; j++)
+      if (pMask & (1 << j)) purposes.push(R.purposes[j]);
+    const badges = flagBadges(flags);
+    return `<tr data-i="${i}">
+      <td><b>${escapeHtml(name)}</b><br><span style="color:var(--muted);font-size:11px">ABN ${abn}</span></td>
+      <td>${R.states[stI]}</td>
+      <td>${R.sizes[sizeI]}</td>
+      <td>${townI>=0?escapeHtml(R.towns[townI]):''}</td>
+      <td>${pcI>=0?R.postcodes[pcI]:''}</td>
+      <td style="max-width:260px">${purposes.slice(0,3).map(p=>`<span class="badge">${escapeHtml(p)}</span>`).join(' ')}${purposes.length>3?` <span style="color:var(--muted)">+${purposes.length-3}</span>`:''}</td>
+      <td class="num">${badges}</td>
+      <td class="num">${rp>0?rp:''}</td>
+    </tr>`;
+  }).join('');
+  tb.querySelectorAll('tr').forEach(tr =>
+    tr.onclick = () => openDetail(+tr.dataset.i));
+  document.getElementById('ctCount').textContent =
+    `${total.toLocaleString()} matches` + (State.search ? ` (search: "${State.search}")` : '');
+  document.getElementById('pgInfo').textContent =
+    `Page ${State.page+1} of ${pages}` + (total ? ` · showing ${start+1}–${Math.min(start+State.pageSize, total)}` : '');
+  document.getElementById('pgPrev').disabled = State.page === 0;
+  document.getElementById('pgNext').disabled = State.page >= pages - 1;
+  document.querySelectorAll('.ct-table th[data-sort]').forEach(th => {
+    th.classList.toggle('sorted', th.dataset.sort === State.sort.key);
+    const arrow = State.sort.dir > 0 ? ' ▲' : ' ▼';
+    th.textContent = th.textContent.replace(/ [▲▼]$/, '');
+    if (th.dataset.sort === State.sort.key) th.textContent += arrow;
+  });
+}
+
+function flagBadges(flags) {
+  const parts = [];
+  if (flags & 1) parts.push('<span class="badge" title="Public Benevolent Institution">PBI</span>');
+  if (flags & 2) parts.push('<span class="badge" title="Health Promotion Charity">HPC</span>');
+  if (flags & 4) parts.push('<span class="badge" title="Has website">Web</span>');
+  if (flags & 8) parts.push('<span class="badge" title="Operates overseas">OS</span>');
+  return parts.join(' ');
+}
+
+function openDetail(i) {
+  const R = State.R;
+  const r = R.rows[i];
+  const [abn, name, stI, sizeI, townI, pcI, pMask, bMask, oMask, flags, rp, website] = r;
+  const purposes = [];
+  for (let j = 0; j < R.purposes.length; j++) if (pMask & (1 << j)) purposes.push(R.purposes[j]);
+  const bens = [];
+  for (let j = 0; j < R.beneficiaries.length; j++) if (bMask & (1 << j)) bens.push(R.beneficiaries[j]);
+  const ops = [];
+  for (let j = 0; j < R.operatingStates.length; j++) if (oMask & (1 << j)) ops.push(R.operatingStates[j]);
+  const inner = document.getElementById('modalInner');
+  const siteHref = website ? (website.startsWith('http') ? website : `http://${website}`) : null;
+  inner.innerHTML = `
+    <button class="close" onclick="document.getElementById('modal').classList.remove('show')">×</button>
+    <h3>${escapeHtml(name)}</h3>
+    <div style="color:var(--muted);font-size:13px">ABN ${abn} · ${R.states[stI]} · ${R.sizes[sizeI]}</div>
+    <dl>
+      <dt>Town/City</dt><dd>${townI>=0?escapeHtml(R.towns[townI]):'—'}</dd>
+      <dt>Postcode</dt><dd>${pcI>=0?R.postcodes[pcI]:'—'}</dd>
+      <dt>Responsible persons</dt><dd>${rp>0?rp:'—'}</dd>
+      <dt>Endorsements</dt><dd>${flagBadges(flags) || '—'}</dd>
+      <dt>Website</dt><dd>${siteHref ? `<a href="${escapeHtml(siteHref)}" target="_blank" rel="noopener">${escapeHtml(website)}</a>` : '—'}</dd>
+      <dt>Operates in</dt><dd class="badges">${ops.map(o=>`<span class="badge">${o}</span>`).join('') || '—'}</dd>
+      <dt>Purposes</dt><dd class="badges">${purposes.map(p=>`<span class="badge">${escapeHtml(p)}</span>`).join('') || '—'}</dd>
+      <dt>Beneficiaries</dt><dd class="badges">${bens.map(b=>`<span class="badge">${escapeHtml(b)}</span>`).join('') || '—'}</dd>
+      <dt>ACNC register</dt><dd><a href="https://www.acnc.gov.au/charity/charities?search=${encodeURIComponent(abn)}" target="_blank" rel="noopener">View on ACNC →</a></dd>
+    </dl>`;
+  document.getElementById('modal').classList.add('show');
+}
+
+function exportCSV() {
+  const R = State.R;
+  const rows = tableRows();
+  const header = ['ABN','Name','State','Size','Town','Postcode','Purposes','Beneficiaries','OperatesIn','PBI','HPC','Website','Overseas','RespPersons'];
+  const lines = [header.join(',')];
+  const q = s => '"' + String(s==null?'':s).replace(/"/g,'""') + '"';
+  for (const i of rows) {
+    const r = R.rows[i];
+    const [abn, name, stI, sizeI, townI, pcI, pMask, bMask, oMask, flags, rp, web] = r;
+    const purposes = []; for (let j=0;j<R.purposes.length;j++) if (pMask&(1<<j)) purposes.push(R.purposes[j]);
+    const bens = []; for (let j=0;j<R.beneficiaries.length;j++) if (bMask&(1<<j)) bens.push(R.beneficiaries[j]);
+    const ops = []; for (let j=0;j<R.operatingStates.length;j++) if (oMask&(1<<j)) ops.push(R.operatingStates[j]);
+    lines.push([abn, name, R.states[stI], R.sizes[sizeI],
+      townI>=0?R.towns[townI]:'', pcI>=0?R.postcodes[pcI]:'',
+      purposes.join('; '), bens.join('; '), ops.join('; '),
+      flags&1?'Y':'', flags&2?'Y':'', web||'', flags&8?'Y':'', rp>0?rp:''
+    ].map(q).join(','));
+  }
+  const blob = new Blob([lines.join('\n')], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'charities_filtered.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ---------- utilities ---------- */
+function pct(n, d) { return d ? (100*n/d).toFixed(1)+'%' : '—'; }
+function renderKpis(arr) {
+  return arr.map(([l,v]) =>
+    `<div class="kpi"><div class="v">${v}</div><div class="l">${escapeHtml(l)}</div></div>`).join('');
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function hexToRgb(h) { const n = parseInt(h.replace('#',''), 16);
+  return `${(n>>16)&255},${(n>>8)&255},${n&255}`; }
+function destroyIfExists(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+function bar(id, labels, data, color) {
+  destroyIfExists(id);
+  charts[id] = new Chart(document.getElementById(id), {
+    type:'bar',
+    data: { labels, datasets: [{ data, backgroundColor: color, borderRadius: 3 }]},
+    options: { maintainAspectRatio:false, plugins:{legend:{display:false}},
+      scales:{ x:{ grid:{display:false}, ticks:{font:{size:11}} },
+        y:{ grid:{color:'#262c38'}, ticks:{font:{size:11}} }}},
+  });
+}
+function hbar(id, labels, data, color) {
+  destroyIfExists(id);
+  charts[id] = new Chart(document.getElementById(id), {
+    type:'bar',
+    data: { labels, datasets: [{ data, backgroundColor: color, borderRadius: 3 }]},
+    options: { indexAxis:'y', maintainAspectRatio:false, plugins:{legend:{display:false}},
+      scales:{ x:{ grid:{color:'#262c38'}, ticks:{font:{size:11}} },
+        y:{ grid:{display:false}, ticks:{font:{size:11}} }}},
+  });
+}
+function doughnut(id, labels, data) {
+  destroyIfExists(id);
+  charts[id] = new Chart(document.getElementById(id), {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data, backgroundColor: SIZE_PALETTE }] },
+    options: { plugins: { legend: { position: 'bottom', labels:{boxWidth:10} } },
+      maintainAspectRatio: false },
+  });
+}
+const STATE_COLORS = {
+  NSW: '#4fc3f7', VIC: '#ffb74d', QLD: '#81c784', WA: '#ba68c8',
+  SA: '#f06292', TAS: '#ffd54f', ACT: '#64b5f6', NT: '#a1887f',
+  'Other/Unknown': '#607d8b',
+};
+
+function stackedArea(id, byYearState, fromYear) {
+  const years = Object.keys(byYearState).filter(y => +y >= fromYear)
+    .sort((a,b) => +a - +b);
+  const stateOrder = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT','Other/Unknown'];
+  const datasets = stateOrder.map(s => ({
+    label: s,
+    data: years.map(y => byYearState[y][s] || 0),
+    borderColor: STATE_COLORS[s],
+    backgroundColor: STATE_COLORS[s] + 'cc',
+    borderWidth: 1,
+    fill: true,
+    tension: 0.2,
+    pointRadius: 0,
+  }));
+  destroyIfExists(id);
+  charts[id] = new Chart(document.getElementById(id), {
+    type: 'line',
+    data: { labels: years, datasets },
+    options: {
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+        tooltip: { callbacks: {
+          footer: items => 'Total: ' +
+            items.reduce((s,i) => s + (i.parsed.y || 0), 0).toLocaleString() } },
+      },
+      scales: {
+        x: { grid:{display:false}, ticks:{font:{size:11}, maxTicksLimit: 15} },
+        y: { stacked: true, grid:{color:'#262c38'}, ticks:{font:{size:11}} },
+      },
+    },
+  });
+}
+
+function line(id, labels, data) {
+  destroyIfExists(id);
+  charts[id] = new Chart(document.getElementById(id), {
+    type:'line',
+    data:{ labels, datasets:[{ data, borderColor: ACCENT, backgroundColor:'rgba(79,195,247,.15)',
+      fill:true, tension:.25, pointRadius:2 }]},
+    options:{ maintainAspectRatio:false, plugins:{legend:{display:false}},
+      scales:{ x:{grid:{display:false}, ticks:{font:{size:11}, maxTicksLimit:12}},
+        y:{grid:{color:'#262c38'}, ticks:{font:{size:11}}}}},
+  });
+}
+function tbl(id, rows) {
+  const tb = document.querySelector(`#${id} tbody`);
+  tb.innerHTML = rows.map(([k,v]) =>
+    `<tr><td>${escapeHtml(k)}</td><td class="num">${v.toLocaleString()}</td></tr>`).join('');
+}
+
+main().catch(e => { document.body.insertAdjacentHTML('beforeend',
+  `<pre style="color:#f06292;padding:20px">${e.stack || e}</pre>`); });
+</script>
+</body>
+</html>
