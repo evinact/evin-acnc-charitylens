@@ -41,7 +41,8 @@
   header { padding: 24px 32px; border-bottom:1px solid var(--grid);
            display:flex; align-items:flex-end; gap: 24px; flex-wrap: wrap;
            background: linear-gradient(180deg, rgba(210,16,137,0.08) 0%, transparent 100%); }
-  .brand { display: flex; align-items: baseline; gap: 14px; }
+  .brand { display: flex; flex-direction: column; align-items: flex-end;
+           gap: 2px; margin-left: auto; }
   .wordmark { font-weight: 800; font-size: 28px; letter-spacing: .04em;
               color: var(--white); line-height: 1; }
   .wordmark .i { color: var(--pink); }
@@ -49,7 +50,7 @@
              letter-spacing: .01em; }
   .tagline::after { content: "."; }
   h1 { margin:0 0 4px; font-size:22px; font-weight:700; color: var(--white); }
-  header .titles { flex: 1 1 auto; min-width: 280px; }
+  header .titles { flex: 1 1 auto; min-width: 280px; order: 0; }
   header p { margin:0; color:var(--muted); font-size:13px; }
   h2.section { margin: 28px 32px 8px; font-size:13px; font-weight:700;
                text-transform:uppercase; letter-spacing:.12em; color:var(--pink);
@@ -153,14 +154,14 @@
 </head>
 <body>
 <header>
-  <div class="brand">
-    <span class="wordmark">EV<span class="i">i</span>NACT</span>
-    <span class="tagline">evidence into action</span>
-  </div>
   <div class="titles">
     <h1>ACNC Charity Register — Analytics</h1>
     <p>Source: <a href="https://data.gov.au/data/dataset/acnc-register" target="_blank">data.gov.au — ACNC Register of Australian charities</a>
        · <span id="refreshInfo">data refresh: pending</span></p>
+  </div>
+  <div class="brand">
+    <span class="wordmark">EV<span class="i">i</span>NACT</span>
+    <span class="tagline">evidence into action</span>
   </div>
 </header>
 
