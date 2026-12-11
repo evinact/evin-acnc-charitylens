@@ -239,7 +239,9 @@
     <div id="mapOverview" style="height: 560px; border-radius:6px"></div>
   </div>
   <div class="card span-4"><h3>Charity size</h3>
-    <div class="sub">Reported size band — click a segment to drill down</div>
+    <div class="sub">ACNC size band by annual revenue
+      (Small &lt; $500k · Medium $500k–$3M · Large ≥ $3M · XL ≥ $100M; thresholds updated by ACNC in 2022).
+      Click a segment to drill down.</div>
     <div class="chart-wrap"><canvas id="sizeChart"></canvas></div>
   </div>
 </section>
@@ -607,8 +609,16 @@ function renderOverview(d) {
 
   const order = d.size_order;
   const sLabels = order.filter(s => o.size[s]);
-  doughnut('sizeChart', sLabels, sLabels.map(s => o.size[s]),
-      label => setSingleFilter('size', label));
+  const sizeBand = {
+    'Small': 'Small (< $500k)',
+    'Medium': 'Medium ($500k–$3M)',
+    'Large': 'Large (≥ $3M)',
+    'Extra Large': 'Extra Large (≥ $100M)',
+    'Unknown': 'Unknown',
+  };
+  const sDisplay = sLabels.map(s => sizeBand[s] || s);
+  doughnut('sizeChart', sDisplay, sLabels.map(s => o.size[s]),
+      (_lbl, _dsI, idx) => setSingleFilter('size', sLabels[idx]));
 
   const regYrs = Object.keys(d.registration_by_year).filter(y => +y >= 2012);
   line('regYearChart', regYrs, regYrs.map(y => d.registration_by_year[y]),
