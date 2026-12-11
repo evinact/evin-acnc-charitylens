@@ -248,14 +248,18 @@
 
 <h2 class="section" id="locations">Operating locations</h2>
 <section class="grid">
-  <!-- Row: ops bar (50%) + ops cooc (50%) -->
+  <!-- Row: left col = ops (top) + multi-state (bottom); right col = ops cooc (double height) -->
   <div class="card span-6"><h3>Where charities operate</h3>
     <div class="sub">States of operation — click a bar to drill down</div>
-    <div class="chart-wrap tall"><canvas id="opsChart"></canvas></div>
+    <div class="chart-wrap"><canvas id="opsChart"></canvas></div>
   </div>
-  <div class="card span-6"><h3>Operating-state co-occurrence</h3>
+  <div class="card span-6" style="grid-row: span 2"><h3>Operating-state co-occurrence</h3>
     <div class="sub">How often a charity operates in both states. Diagonal = total.</div>
-    <div class="chart-wrap tall"><canvas id="opCoocChart"></canvas></div>
+    <div class="chart-wrap xtall"><canvas id="opCoocChart"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>Multi-state reach</h3>
+    <div class="sub">Number of states a charity operates in</div>
+    <div class="chart-wrap"><canvas id="multiChart"></canvas></div>
   </div>
 
   <!-- Row: overseas map full width -->
@@ -267,12 +271,6 @@
   </div>
 </section>
 
-<!-- Multi-state reach: hidden per user request. Markup retained for future re-enable.
-<div class="card span-6"><h3>Multi-state reach</h3>
-  <div class="sub">Number of states a charity operates in</div>
-  <div class="chart-wrap"><canvas id="multiChart"></canvas></div>
-</div>
--->
 
 <h2 class="section" id="purposes">Purpose &amp; beneficiaries</h2>
 <section class="grid">
@@ -480,13 +478,11 @@ const State = {
   pageSize: 50,
   townsView: 'top',     // 'top' | 'bot'
   pcView: 'top',
-  yearMin: null,    // reg year, inclusive
-  yearMax: null,
-  yearBounds: null,
-  estMin: null,     // established year, inclusive
-  estMax: null,
-  estBounds: null,
+  yearBounds: null, // [lo, hi] reg year, for range chip bounds
+  estBounds: null,  // [lo, hi] established year, for range chip bounds
 };
+
+const MAX_FILTERS = 5;
 
 const DIMS = [
   { key: 'state', label: 'State (reg office)' },
@@ -499,7 +495,31 @@ const DIMS = [
   { key: 'pbi', label: 'PBI endorsement' },
   { key: 'hpc', label: 'HPC endorsement' },
   { key: 'operations', label: 'Operations scope' },
+  { key: 'regYear', label: 'Registered year', type: 'range' },
+  { key: 'estYear', label: 'Established year', type: 'range' },
 ];
+
+const DIM_RANGE_BOUNDS = { regYear: 'yearBounds', estYear: 'estBounds' };
+function isRangeDim(k) { return k in DIM_RANGE_BOUNDS; }
+function dimBounds(k) { return State[DIM_RANGE_BOUNDS[k]]; }
+function dimLabel(k) { return (DIMS.find(d => d.key === k) || {}).label || k; }
+function rangePresets(dim) {
+  if (!isRangeDim(dim)) return [];
+  const [lo, hi] = dimBounds(dim);
+  if (dim === 'regYear') return [
+    ['2012+ (all ACNC)', lo, hi],
+    ['2013+ (skip bulk)', Math.max(lo, 2013), hi],
+    ['Last 10y', Math.max(lo, hi - 9), hi],
+    ['Last 5y', Math.max(lo, hi - 4), hi],
+  ];
+  if (dim === 'estYear') return [
+    ['All (1900+)', Math.max(lo, 1900), hi],
+    ['Pre-1950', Math.max(lo, 1900), 1949],
+    ['1950–2000', 1950, 2000],
+    ['2000+', 2000, hi],
+  ];
+  return [];
+}
 
 async function main() {
   const d = await fetch('data.json').then(r => r.json());
@@ -563,15 +583,9 @@ function renderBubbleMap(postcodeCounts) {
 
 function computeYearBounds() {
   const yrs = Object.keys(State.data.registration_by_year).map(Number);
-  const rMin = Math.max(2012, Math.min(...yrs));
-  const rMax = Math.max(...yrs);
-  State.yearBounds = [rMin, rMax];
-  State.yearMin = rMin; State.yearMax = rMax;
-
+  State.yearBounds = [Math.max(2012, Math.min(...yrs)), Math.max(...yrs)];
   const ests = Object.keys(State.data.established_by_year).map(Number);
-  const eMin = Math.min(...ests), eMax = Math.max(...ests);
-  State.estBounds = [eMin, eMax];
-  State.estMin = eMin; State.estMax = eMax;
+  State.estBounds = [Math.min(...ests), Math.max(...ests)];
 }
 
 async function loadRows() {
@@ -643,7 +657,9 @@ function renderOverview(d) {
   hbar('beneficiaryChart', bE.map(x=>x[0]), bE.map(x=>x[1]), ACCENT2,
       label => setSingleFilter('beneficiary', label));
 
-  // multiChart + rpChart + renderHistory omitted — markup commented in page source.
+  const ms = Object.keys(d.multistate_hist).sort((a,b)=>+a-+b);
+  bar('multiChart', ms.map(k => k==='0'?'0 (none)':k), ms.map(k => d.multistate_hist[k]), ACCENT);
+  // rpChart + renderHistory omitted — markup commented in page source.
 }
 
 async function renderHistory() {
@@ -932,12 +948,21 @@ function dimValues(dim) {
   return [];
 }
 
+function defaultFilterFor(dim) {
+  if (isRangeDim(dim)) {
+    const [lo, hi] = dimBounds(dim);
+    return { dim, min: lo, max: hi };
+  }
+  return { dim, value: dimValues(dim)[0] };
+}
+
 function renderFilterBar() {
   const bar = document.getElementById('filterBar');
   bar.innerHTML = '';
   State.filters.forEach((f, idx) => {
     const chip = document.createElement('div');
-    chip.className = 'chip';
+    chip.className = 'chip' + (isRangeDim(f.dim) ? ' range' : '');
+
     const dimSel = document.createElement('select');
     DIMS.forEach(d => {
       const o = document.createElement('option');
@@ -946,124 +971,91 @@ function renderFilterBar() {
       dimSel.appendChild(o);
     });
     dimSel.onchange = () => {
-      const vals = dimValues(dimSel.value);
-      State.filters[idx] = { dim: dimSel.value, value: vals[0] };
+      State.filters[idx] = defaultFilterFor(dimSel.value);
       renderFilterBar(); applyFilters();
     };
-    const valSel = document.createElement('select');
-    dimValues(f.dim).forEach(v => {
-      const o = document.createElement('option');
-      o.value = v; o.textContent = v;
-      if (v === f.value) o.selected = true;
-      valSel.appendChild(o);
-    });
-    valSel.onchange = () => {
-      State.filters[idx].value = valSel.value;
-      applyFilters();
-    };
+    chip.append(dimSel);
+
+    if (isRangeDim(f.dim)) {
+      const [bmin, bmax] = dimBounds(f.dim);
+      const inFrom = document.createElement('input');
+      inFrom.type = 'number'; inFrom.min = bmin; inFrom.max = bmax;
+      inFrom.value = f.min; inFrom.step = 1;
+      const dash = document.createElement('span');
+      dash.className = 'lbl'; dash.textContent = '→';
+      const inTo = document.createElement('input');
+      inTo.type = 'number'; inTo.min = bmin; inTo.max = bmax;
+      inTo.value = f.max; inTo.step = 1;
+      function commit() {
+        let a = parseInt(inFrom.value, 10), b = parseInt(inTo.value, 10);
+        if (isNaN(a)) a = bmin; if (isNaN(b)) b = bmax;
+        a = Math.max(bmin, Math.min(bmax, a));
+        b = Math.max(bmin, Math.min(bmax, b));
+        if (a > b) [a, b] = [b, a];
+        f.min = a; f.max = b;
+        inFrom.value = a; inTo.value = b;
+        applyFilters();
+      }
+      inFrom.onchange = commit; inTo.onchange = commit;
+      chip.append(inFrom, dash, inTo);
+      rangePresets(f.dim).forEach(([lbl, a, b]) => {
+        const p = document.createElement('button');
+        p.className = 'btn'; p.textContent = lbl;
+        p.onclick = () => { f.min = a; f.max = b;
+          inFrom.value = a; inTo.value = b; applyFilters(); };
+        chip.append(p);
+      });
+    } else {
+      const valSel = document.createElement('select');
+      dimValues(f.dim).forEach(v => {
+        const o = document.createElement('option');
+        o.value = v; o.textContent = v;
+        if (v === f.value) o.selected = true;
+        valSel.appendChild(o);
+      });
+      valSel.onchange = () => {
+        State.filters[idx].value = valSel.value;
+        applyFilters();
+      };
+      chip.append(valSel);
+    }
+
     const rm = document.createElement('button');
     rm.className = 'rm'; rm.textContent = '×';
     rm.title = 'Remove filter';
     rm.onclick = () => { State.filters.splice(idx, 1); renderFilterBar(); applyFilters(); };
-    chip.append(dimSel, valSel, rm);
+    chip.append(rm);
+
     bar.appendChild(chip);
   });
+
   const addBtn = document.createElement('button');
   addBtn.className = 'btn'; addBtn.textContent = '+ Add filter';
-  addBtn.disabled = State.filters.length >= 3;
+  addBtn.disabled = State.filters.length >= MAX_FILTERS;
   addBtn.onclick = () => {
     const used = new Set(State.filters.map(x => x.dim));
     const next = DIMS.find(d => !used.has(d.key)) || DIMS[0];
-    State.filters.push({ dim: next.key, value: dimValues(next.key)[0] });
+    State.filters.push(defaultFilterFor(next.key));
     renderFilterBar(); applyFilters();
   };
+
   const clearBtn = document.createElement('button');
   clearBtn.className = 'btn'; clearBtn.textContent = 'Clear all';
-  const rangeDirty = () =>
-    State.yearMin !== State.yearBounds[0] || State.yearMax !== State.yearBounds[1] ||
-    State.estMin !== State.estBounds[0] || State.estMax !== State.estBounds[1];
-  clearBtn.disabled = State.filters.length === 0 && !rangeDirty();
+  clearBtn.disabled = State.filters.length === 0;
   clearBtn.onclick = () => {
     State.filters = [];
-    State.yearMin = State.yearBounds[0]; State.yearMax = State.yearBounds[1];
-    State.estMin = State.estBounds[0]; State.estMax = State.estBounds[1];
     renderFilterBar(); applyFilters();
   };
   bar.append(addBtn, clearBtn);
-
-  bar.append(buildRangeChip({
-    label: 'Registered',
-    bounds: State.yearBounds,
-    getMin: () => State.yearMin, getMax: () => State.yearMax,
-    setMin: v => State.yearMin = v, setMax: v => State.yearMax = v,
-    presets: (() => { const [a,b] = State.yearBounds; return [
-      ['2012+ (all ACNC)', a, b],
-      ['2013+ (skip bulk)', Math.max(a, 2013), b],
-      ['Last 10y', Math.max(a, b-9), b],
-      ['Last 5y', Math.max(a, b-4), b],
-    ]; })(),
-  }));
-
-  bar.append(buildRangeChip({
-    label: 'Established',
-    bounds: State.estBounds,
-    getMin: () => State.estMin, getMax: () => State.estMax,
-    setMin: v => State.estMin = v, setMax: v => State.estMax = v,
-    presets: (() => { const [a,b] = State.estBounds; return [
-      ['All (1900+)', Math.max(a, 1900), b],
-      ['Pre-1950', Math.max(a, 1900), 1949],
-      ['1950–2000', 1950, 2000],
-      ['2000+', 2000, b],
-    ]; })(),
-  }));
 
   const crumb = document.createElement('span');
   crumb.className = 'crumb'; crumb.id = 'filterCrumb';
   bar.append(crumb);
 }
 
-function buildRangeChip({ label, bounds, getMin, getMax, setMin, setMax, presets }) {
-  const chip = document.createElement('div');
-  chip.className = 'chip range';
-  chip.innerHTML = `<span class="lbl">${label}</span>`;
-  const [bmin, bmax] = bounds;
-  const inFrom = document.createElement('input');
-  inFrom.type = 'number'; inFrom.min = bmin; inFrom.max = bmax;
-  inFrom.value = getMin(); inFrom.step = 1;
-  const inTo = document.createElement('input');
-  inTo.type = 'number'; inTo.min = bmin; inTo.max = bmax;
-  inTo.value = getMax(); inTo.step = 1;
-  const dash = document.createElement('span'); dash.className = 'lbl'; dash.textContent = '→';
-  const reset = document.createElement('button');
-  reset.className = 'rm'; reset.textContent = '×'; reset.title = `Reset ${label.toLowerCase()} range`;
-  function commit() {
-    let a = parseInt(inFrom.value, 10), b = parseInt(inTo.value, 10);
-    if (isNaN(a)) a = bmin; if (isNaN(b)) b = bmax;
-    a = Math.max(bmin, Math.min(bmax, a));
-    b = Math.max(bmin, Math.min(bmax, b));
-    if (a > b) [a, b] = [b, a];
-    setMin(a); setMax(b);
-    inFrom.value = a; inTo.value = b;
-    applyFilters();
-  }
-  inFrom.onchange = commit; inTo.onchange = commit;
-  reset.onclick = () => { setMin(bmin); setMax(bmax);
-    inFrom.value = bmin; inTo.value = bmax; applyFilters(); };
-  chip.append(inFrom, dash, inTo, reset);
-
-  presets.forEach(([lbl, a, b]) => {
-    const p = document.createElement('button');
-    p.className = 'btn'; p.textContent = lbl;
-    p.onclick = () => { setMin(a); setMax(b);
-      inFrom.value = a; inTo.value = b; applyFilters(); };
-    chip.append(p);
-  });
-  return chip;
-}
-
 /* ---------- Filter engine ---------- */
 function matchRow(row, filter) {
-  const [abn, name, stateI, sizeI, townI, pcI, pMask, bMask, oMask, flags, rp, web] = row;
+  const [abn, name, stateI, sizeI, townI, pcI, pMask, bMask, oMask, flags, rp, web, ry, ey] = row;
   const R = State.R;
   switch (filter.dim) {
     case 'state': return R.states[stateI] === filter.value;
@@ -1087,6 +1079,8 @@ function matchRow(row, filter) {
     case 'operations':
       return filter.value === 'Operates overseas'
         ? (flags & 8) !== 0 : (flags & 8) === 0;
+    case 'regYear': return ry >= filter.min && ry <= filter.max;
+    case 'estYear': return ey >= filter.min && ey <= filter.max;
   }
   return true;
 }
@@ -1094,19 +1088,9 @@ function matchRow(row, filter) {
 function applyFilters() {
   const rows = State.R.rows;
   const fs = State.filters;
-  const yMin = State.yearMin, yMax = State.yearMax;
-  const yActive = yMin !== State.yearBounds[0] || yMax !== State.yearBounds[1];
-  const eMin = State.estMin, eMax = State.estMax;
-  const eActive = eMin !== State.estBounds[0] || eMax !== State.estBounds[1];
   const idx = [];
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
-    if (yActive) {
-      const y = r[12]; if (y < yMin || y > yMax) continue;
-    }
-    if (eActive) {
-      const e = r[13]; if (e < eMin || e > eMax) continue;
-    }
     let ok = true;
     for (let k = 0; k < fs.length; k++) {
       if (!matchRow(r, fs[k])) { ok = false; break; }
@@ -1405,7 +1389,7 @@ function setSingleFilter(dim, value) {
   const i = State.filters.findIndex(f => f.dim === dim);
   if (i >= 0) {
     State.filters[i].value = value;
-  } else if (State.filters.length < 3) {
+  } else if (State.filters.length < MAX_FILTERS) {
     State.filters.push({ dim, value });
   } else {
     State.filters[State.filters.length - 1] = { dim, value };
@@ -1414,22 +1398,21 @@ function setSingleFilter(dim, value) {
   applyFilters();
   scrollToDrilldown();
 }
-function setYearRange(a, b) {
-  const [lo, hi] = State.yearBounds;
-  State.yearMin = Math.max(lo, Math.min(hi, a));
-  State.yearMax = Math.max(lo, Math.min(hi, b));
+function setRangeFilter(dim, a, b) {
+  const [lo, hi] = dimBounds(dim);
+  let mn = Math.max(lo, Math.min(hi, a));
+  let mx = Math.max(lo, Math.min(hi, b));
+  if (mn > mx) [mn, mx] = [mx, mn];
+  const i = State.filters.findIndex(f => f.dim === dim);
+  if (i >= 0) { State.filters[i].min = mn; State.filters[i].max = mx; }
+  else if (State.filters.length < MAX_FILTERS) State.filters.push({ dim, min: mn, max: mx });
+  else State.filters[State.filters.length - 1] = { dim, min: mn, max: mx };
   renderFilterBar();
   applyFilters();
   scrollToDrilldown();
 }
-function setEstRange(a, b) {
-  const [lo, hi] = State.estBounds;
-  State.estMin = Math.max(lo, Math.min(hi, a));
-  State.estMax = Math.max(lo, Math.min(hi, b));
-  renderFilterBar();
-  applyFilters();
-  scrollToDrilldown();
-}
+function setYearRange(a, b) { setRangeFilter('regYear', a, b); }
+function setEstRange(a, b) { setRangeFilter('estYear', a, b); }
 function attachPicker(chart, onPick) {
   if (!onPick) return;
   chart.options.onClick = (_evt, els) => {
