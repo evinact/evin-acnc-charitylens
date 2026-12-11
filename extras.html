@@ -36,6 +36,15 @@
                border-left: 3px solid var(--pink); padding-left: 10px; }
   .intro { padding: 20px 32px 0; max-width: 1200px; font-size: 14px; line-height: 1.55; }
   .intro p { margin: 0 0 14px; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+         padding: 10px 14px; background: var(--panel); border: 1px solid var(--grid);
+         border-radius: 10px; font-size: 13px; }
+  .toc-label { color: var(--muted); font-size: 11px; text-transform: uppercase;
+               letter-spacing: .08em; margin-right: 4px; }
+  .toc a { color: var(--fg); text-decoration: none; padding: 4px 10px;
+           border-radius: 6px; border: 1px solid var(--grid); background: var(--panel2); }
+  .toc a:hover { background: var(--pink); border-color: var(--pink); color: var(--white); }
+  h2.section { scroll-margin-top: 16px; }
   .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; padding: 16px 32px; }
   .card { background: var(--panel); border: 1px solid var(--grid); border-radius: 10px;
           padding: 16px; min-height: 320px; }
@@ -70,11 +79,18 @@
   </div>
 </header>
 
-<div class="intro">
+<section class="intro">
   <p><a href="index.html">← back to main dashboard</a></p>
-</div>
+  <nav class="toc" aria-label="Contents">
+    <span class="toc-label">Jump to</span>
+    <a href="#pbi">PBI endorsement</a>
+    <a href="#hpc">HPC endorsement</a>
+    <a href="#overseas">Overseas operations</a>
+    <a href="#rp">Responsible persons</a>
+  </nav>
+</section>
 
-<h2 class="section">PBI endorsement</h2>
+<h2 class="section" id="pbi">PBI endorsement</h2>
 <section class="grid">
   <div class="card span-6"><h3>PBI by state</h3>
     <div class="sub">Count of Public Benevolent Institution endorsements by registered-office state.</div>
@@ -94,7 +110,7 @@
   </div>
 </section>
 
-<h2 class="section">HPC endorsement</h2>
+<h2 class="section" id="hpc">HPC endorsement</h2>
 <section class="grid">
   <div class="card span-6"><h3>HPC by state</h3>
     <div class="sub">Count of Health Promotion Charity endorsements by state.</div>
@@ -114,7 +130,7 @@
   </div>
 </section>
 
-<h2 class="section">Overseas operations</h2>
+<h2 class="section" id="overseas">Overseas operations</h2>
 <section class="grid">
   <div class="card span-12"><h3>Country co-occurrence (overseas, top 30)</h3>
     <div class="sub">How often two overseas countries appear together on the same charity's
@@ -124,7 +140,7 @@
   </div>
 </section>
 
-<h2 class="section">Responsible persons</h2>
+<h2 class="section" id="rp">Responsible persons</h2>
 <section class="grid">
   <div class="card span-12"><h3>Distribution — number of responsible persons</h3>
     <div class="sub">Charity count by self-reported board/responsible-person size. Tail capped at 50+ for readability.</div>
