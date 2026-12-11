@@ -167,6 +167,11 @@
     <div class="chart-wrap tall"><canvas id="opCoocChart"></canvas></div>
   </div>
 
+  <div class="card span-12"><h3>Register history</h3>
+    <div class="sub">Register total over time, from <code>history.json</code> (one entry per distinct source snapshot)</div>
+    <div class="chart-wrap"><canvas id="historyChart"></canvas></div>
+  </div>
+
   <div class="card span-6"><h3>Geographic dispersal</h3>
     <div class="sub">Charities by registered-office state (shaded)</div>
     <div id="map"></div>
@@ -370,6 +375,69 @@ function renderOverview(d) {
 
   stackedArea('regStackChart', d.registration_by_year_state, 2013);
   stackedArea('estStackChart', d.established_by_year_state, 1950);
+  renderHistory();
+}
+
+async function renderHistory() {
+  let hist;
+  try {
+    hist = await fetch('history.json').then(r => r.ok ? r.json() : null);
+  } catch { hist = null; }
+  if (!hist || !hist.entries || !hist.entries.length) {
+    document.getElementById('historyChart').replaceWith(
+      Object.assign(document.createElement('div'),
+        { style:'color:var(--muted);font-size:13px',
+          textContent:'No history yet — accumulates as the daily refresh workflow finds source updates.' }));
+    return;
+  }
+  const entries = hist.entries;
+  const labels = entries.map(e => e.built_at.slice(0, 10));
+  const totals = entries.map(e => e.total);
+  const stateOrder = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT','Other/Unknown'];
+  const stateDatasets = stateOrder.map(s => ({
+    label: s,
+    data: entries.map(e => (e.state && e.state[s]) || 0),
+    borderColor: STATE_COLORS[s],
+    backgroundColor: STATE_COLORS[s] + '20',
+    borderWidth: 1.5,
+    tension: 0.2,
+    pointRadius: entries.length < 30 ? 3 : 0,
+    hidden: true,
+  }));
+  destroyIfExists('historyChart');
+  charts['historyChart'] = new Chart(document.getElementById('historyChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Total charities',
+          data: totals,
+          borderColor: ACCENT,
+          backgroundColor: 'rgba(79,195,247,.18)',
+          fill: true,
+          tension: 0.2,
+          pointRadius: entries.length < 30 ? 4 : 2,
+          borderWidth: 2,
+        },
+        ...stateDatasets,
+      ],
+    },
+    options: {
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+        tooltip: { callbacks: {
+          title: items => `Snapshot: ${items[0].label}`,
+        } },
+      },
+      scales: {
+        x: { grid:{display:false}, ticks:{font:{size:11}, maxTicksLimit: 12} },
+        y: { grid:{color:'#262c38'}, ticks:{font:{size:11}} },
+      },
+    },
+  });
 
   const pE = Object.entries(o.purpose).sort((a,b) => b[1]-a[1]);
   hbar('purposeChart', pE.map(x=>x[0]), pE.map(x=>x[1]), ACCENT);
