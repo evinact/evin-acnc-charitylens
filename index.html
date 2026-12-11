@@ -599,9 +599,9 @@ const CARTO_KEY = 'cb1_5ok7_1_b785c85969cdc2868159307e';
 async function renderMap(d) {
   const map = L.map('map', { zoomControl: true, attributionControl: true }).setView([-27, 134], 3);
   L.tileLayer(
-    `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png?api_key=${CARTO_KEY}`,
+    `https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png?api_key=${CARTO_KEY}`,
     { attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, © <a href="https://carto.com/attributions">CARTO</a>',
-      subdomains: 'abcd', maxZoom: 20, crossOrigin: true }
+      maxZoom: 20, crossOrigin: true }
   ).addTo(map);
   const geo = await fetch('https://raw.githubusercontent.com/rowanhogan/australian-states/master/states.geojson').then(r=>r.json());
   const NAME_TO_ABBR = {
