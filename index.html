@@ -626,11 +626,13 @@ function renderOverview(d) {
 
   const stateOrder = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT','Other/Unknown'];
   const stLabels = stateOrder.filter(s => o.state[s]);
-  bar('stateChart', stLabels, stLabels.map(s => o.state[s]), ACCENT,
+  bar('stateChart', stLabels, stLabels.map(s => o.state[s]),
+      stLabels.map(s => STATE_COLORS[s] || ACCENT),
       label => setSingleFilter('state', label));
 
   const ops = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT'];
-  bar('opsChart', ops, ops.map(s => o.operates[s] || 0), ACCENT2,
+  bar('opsChart', ops, ops.map(s => o.operates[s] || 0),
+      ops.map(s => STATE_COLORS[s] || ACCENT2),
       label => setSingleFilter('operatesIn', label));
 
   const order = d.size_order;
@@ -1235,10 +1237,12 @@ function renderDrill() {
 
   const stateOrder = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT','Other/Unknown'];
   const stL = stateOrder.filter(s => agg.state.get(s));
-  bar('dState', stL, stL.map(s => agg.state.get(s)), ACCENT);
+  bar('dState', stL, stL.map(s => agg.state.get(s)),
+      stL.map(s => STATE_COLORS[s] || ACCENT));
 
   const opsOrder = R.operatingStates;
-  bar('dOps', opsOrder, opsOrder.map(s => agg.ops.get(s) || 0), ACCENT2);
+  bar('dOps', opsOrder, opsOrder.map(s => agg.ops.get(s) || 0),
+      opsOrder.map(s => STATE_COLORS[s] || ACCENT2));
 
   const pEntries = R.purposes.map((l,i) => [l, agg.purpose[i]])
     .filter(x => x[1]).sort((a,b) => b[1]-a[1]);
@@ -1257,14 +1261,14 @@ function renderDrill() {
   const [ymin, ymax] = State.yearBounds;
   const yLabels = [], yData = [];
   for (let y = ymin; y <= ymax; y++) { yLabels.push(String(y)); yData.push(agg.year.get(y) || 0); }
-  line('dRegYear', yLabels, yData);
+  line('dRegYear', yLabels, yData, null, activeStateColor());
 
   // Established year — bounded 1900+ for readability
   const [emin, emax] = State.estBounds;
   const eFrom = Math.max(1900, emin);
   const eLabels = [], eData = [];
   for (let y = eFrom; y <= emax; y++) { eLabels.push(String(y)); eData.push(agg.estY.get(y) || 0); }
-  line('dEstYear', eLabels, eData);
+  line('dEstYear', eLabels, eData, null, activeStateColor());
 }
 
 /* ---------- Table + pagination ---------- */
@@ -1452,6 +1456,14 @@ function escapeHtml(s) {
 }
 function hexToRgb(h) { const n = parseInt(h.replace('#',''), 16);
   return `${(n>>16)&255},${(n>>8)&255},${n&255}`; }
+function withAlpha(hex, a) { return `rgba(${hexToRgb(hex)},${a})`; }
+
+// Color the active-state filter if there is exactly one state-ish filter.
+function activeStateColor() {
+  const f = State.filters.find(x => x.dim === 'state' || x.dim === 'operatesIn');
+  if (f && STATE_COLORS[f.value]) return STATE_COLORS[f.value];
+  return ACCENT;
+}
 function destroyIfExists(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
 
 /* Click-through from overview charts to the drilldown filter */
@@ -1584,11 +1596,12 @@ function stackedArea(id, byYearState, fromYear, onPick) {
   attachPicker(charts[id], onPick);
 }
 
-function line(id, labels, data, onPick) {
+function line(id, labels, data, onPick, color) {
   destroyIfExists(id);
+  const c = color || ACCENT;
   charts[id] = new Chart(document.getElementById(id), {
     type:'line',
-    data:{ labels, datasets:[{ data, borderColor: ACCENT, backgroundColor:'rgba(210,16,137,0.18)',
+    data:{ labels, datasets:[{ data, borderColor: c, backgroundColor: withAlpha(c, 0.18),
       fill:true, tension:.25, pointRadius:2 }]},
     options:{ maintainAspectRatio:false, plugins:{legend:{display:false}},
       scales:{ x:{grid:{display:false}, ticks:{font:{size:11}, maxTicksLimit:12}},
