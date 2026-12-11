@@ -4,3 +4,9 @@ __pycache__/
 *.pyc
 .DS_Store
 .venv/
+
+# Brand assets — not for public repo
+*.pdf
+*.potx
+*.pptx
+*.ppt
