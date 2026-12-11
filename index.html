@@ -975,12 +975,16 @@ async function renderMap(d) {
     'Australian Capital Territory':'ACT','Other Territories':'OTH',
   };
   const counts = d.overall.state;
-  const maxV = Math.max(...Object.values(counts));
-  // Choropleth uses a muted pink so the bubble overlay reads clearly on top.
-  const shade = v => `rgba(210,16,137,${0.08 + 0.35*(v/maxV)})`;
+  // Fill each state polygon with its brand colour from STATE_COLORS so the
+  // map matches the stacked-by-state / per-state bar palette elsewhere.
+  // Semi-transparent so the pink bubble overlay still reads on top.
   L.geoJSON(geo, {
-    style: f => ({ color: PINK, weight:1, opacity: 0.6,
-      fillColor: shade(counts[NAME_TO_ABBR[f.properties.STATE_NAME]] || 0), fillOpacity: 0.7 }),
+    style: f => {
+      const abbr = NAME_TO_ABBR[f.properties.STATE_NAME] || '';
+      const c = STATE_COLORS[abbr] || PINK;
+      return { color: c, weight: 1, opacity: 0.8,
+               fillColor: c, fillOpacity: 0.35 };
+    },
     onEachFeature: (f, layer) => {
       const abbr = NAME_TO_ABBR[f.properties.STATE_NAME] || '?';
       const v = counts[abbr] || 0;
