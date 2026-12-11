@@ -340,7 +340,6 @@ function renderOverview(d) {
     ['PBI endorsed', `${o.pbi.toLocaleString()} (${pct(o.pbi,d.total)})`],
     ['HPC endorsed', `${o.hpc.toLocaleString()} (${pct(o.hpc,d.total)})`],
     ['Operating overseas', `${o.overseas.toLocaleString()} (${pct(o.overseas,d.total)})`],
-    ['Avg responsible persons', (o.rp_mean || 0).toFixed(1)],
   ];
   document.getElementById('kpis').innerHTML = renderKpis(kpis);
 
