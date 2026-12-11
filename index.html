@@ -930,8 +930,10 @@ function renderCoocBuckets(canvasId, labels, mat) {
       backgroundColor: ctx => {
         const v = ctx.raw.v;
         if (ctx.raw.isDiag) {
-          // Diagonal is the solid self-count — use the darkest pink
-          return 'rgba(143,10,96,1)';
+          // Diagonal is the self-count — use lime so it reads as "same
+          // category" and doesn't collide with the pink intensity buckets.
+          const t = diagMax ? v/diagMax : 0;
+          return `rgba(203,219,42,${0.3 + 0.6*t})`;
         }
         return bucket(v);
       },
