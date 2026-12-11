@@ -246,25 +246,31 @@
 
 <h2 class="section" id="locations">Operating locations</h2>
 <section class="grid">
+  <!-- Row: ops bar (33%) + ops cooc (66%) -->
+  <div class="card span-4"><h3>Where charities operate</h3>
+    <div class="sub">States of operation — click a bar to drill down</div>
+    <div class="chart-wrap tall"><canvas id="opsChart"></canvas></div>
+  </div>
+  <div class="card span-8"><h3>Operating-state co-occurrence</h3>
+    <div class="sub">How often a charity operates in both states. Diagonal = total.</div>
+    <div class="chart-wrap tall"><canvas id="opCoocChart"></canvas></div>
+  </div>
+
+  <!-- Row: overseas map full width -->
   <div class="card span-12"><h3>Overseas operations</h3>
     <div class="sub">Country bubbles sized by count of Australian charities reporting operations there.
       Based on <code>Operating_Countries</code> self-report (ISO3). Australia bubble omitted to let overseas detail show through.
       Click a country bubble to filter the drill-down to overseas-operating charities.</div>
     <div id="mapOverseas" style="height: 520px; border-radius:6px"></div>
   </div>
-  <div class="card span-6"><h3>Where charities operate</h3>
-    <div class="sub">States of operation — click a bar to drill down</div>
-    <div class="chart-wrap"><canvas id="opsChart"></canvas></div>
-  </div>
-  <div class="card span-6"><h3>Multi-state reach</h3>
-    <div class="sub">Number of states a charity operates in</div>
-    <div class="chart-wrap"><canvas id="multiChart"></canvas></div>
-  </div>
-  <div class="card span-12"><h3>Operating-state co-occurrence</h3>
-    <div class="sub">How often a charity operates in both states. Diagonal = total.</div>
-    <div class="chart-wrap tall"><canvas id="opCoocChart"></canvas></div>
-  </div>
 </section>
+
+<!-- Multi-state reach: hidden per user request. Markup retained for future re-enable.
+<div class="card span-6"><h3>Multi-state reach</h3>
+  <div class="sub">Number of states a charity operates in</div>
+  <div class="chart-wrap"><canvas id="multiChart"></canvas></div>
+</div>
+-->
 
 <h2 class="section" id="purposes">Purpose &amp; beneficiaries</h2>
 <section class="grid">
@@ -627,10 +633,7 @@ function renderOverview(d) {
   hbar('beneficiaryChart', bE.map(x=>x[0]), bE.map(x=>x[1]), ACCENT2,
       label => setSingleFilter('beneficiary', label));
 
-  const ms = Object.keys(d.multistate_hist).sort((a,b)=>+a-+b);
-  bar('multiChart', ms.map(k => k==='0'?'0 (none)':k), ms.map(k => d.multistate_hist[k]), ACCENT);
-
-  // rpChart + renderHistory omitted — markup commented in page source.
+  // multiChart + rpChart + renderHistory omitted — markup commented in page source.
 }
 
 async function renderHistory() {
