@@ -1159,7 +1159,6 @@ function renderDrill() {
     ['PBI', `${agg.pbi.toLocaleString()} (${pct(agg.pbi,n)})`],
     ['HPC', `${agg.hpc.toLocaleString()} (${pct(agg.hpc,n)})`],
     ['Overseas ops', `${agg.overseas.toLocaleString()} (${pct(agg.overseas,n)})`],
-    ['Avg resp. persons', agg.rp_mean != null ? agg.rp_mean.toFixed(1) : '—'],
   ]);
 
   const sizeOrder = State.data.size_order;
