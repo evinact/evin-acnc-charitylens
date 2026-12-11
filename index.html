@@ -69,6 +69,19 @@
   .toc a { color: var(--fg); text-decoration: none; padding: 4px 10px;
            border-radius: 6px; border: 1px solid var(--grid); background: var(--panel2); }
   .toc a:hover { background: var(--pink); border-color: var(--pink); color: var(--white); }
+
+  /* Acknowledgements */
+  .ack-section { padding: 8px 32px 24px; }
+  .ack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+              gap: 16px; }
+  .ack-grid > div { background: var(--panel); border: 1px solid var(--grid);
+                    border-radius: 10px; padding: 16px; }
+  .ack-grid h3 { margin: 0 0 8px; font-size: 13px; color: var(--pink);
+                 text-transform: uppercase; letter-spacing: .08em; }
+  .ack-grid ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.55; }
+  .ack-grid li { margin-bottom: 6px; }
+  .ack-note { max-width: 980px; color: var(--muted); font-size: 12px;
+              margin: 14px 0 0; line-height: 1.55; }
   .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
           gap:12px; padding:0 32px; }
   .kpi { background:var(--panel); border:1px solid var(--grid); border-radius:10px;
@@ -201,8 +214,12 @@
   <nav class="toc" aria-label="Contents">
     <span class="toc-label">Jump to</span>
     <a href="#overview">Overview</a>
+    <a href="#locations">Operating locations</a>
+    <a href="#purposes">Purpose &amp; beneficiaries</a>
+    <a href="#founding">Founding &amp; registration</a>
     <a href="#drilldown">Drill-down</a>
     <a href="#matches">Matching charities</a>
+    <a href="#ack">Acknowledgements</a>
   </nav>
 </section>
 
@@ -210,7 +227,7 @@
 <section class="kpis" id="kpis"></section>
 
 <section class="grid">
-  <!-- Row 1: state (col 1-4) + map (col 5-12, rowspan 2); Row 2: size (col 1-4) under state -->
+  <!-- Overview: state + geo map + size -->
   <div class="card span-4"><h3>Charities by state</h3>
     <div class="sub">Registered office location — click a bar to drill down</div>
     <div class="chart-wrap"><canvas id="stateChart"></canvas></div>
@@ -225,38 +242,16 @@
     <div class="sub">Reported size band — click a segment to drill down</div>
     <div class="chart-wrap"><canvas id="sizeChart"></canvas></div>
   </div>
+</section>
 
-  <!-- Row: registrations — total + stacked -->
-  <div class="card span-6"><h3>ACNC registrations per year</h3>
-    <div class="sub">From 2012 (ACNC commenced Dec 2012; 2012 bar = bulk transition) — click a point to drill down to that year</div>
-    <div class="chart-wrap"><canvas id="regYearChart"></canvas></div>
+<h2 class="section" id="locations">Operating locations</h2>
+<section class="grid">
+  <div class="card span-12"><h3>Overseas operations</h3>
+    <div class="sub">Country bubbles sized by count of Australian charities reporting operations there.
+      Based on <code>Operating_Countries</code> self-report (ISO3). Australia bubble omitted to let overseas detail show through.
+      Click a country bubble to filter the drill-down to overseas-operating charities.</div>
+    <div id="mapOverseas" style="height: 520px; border-radius:6px"></div>
   </div>
-  <div class="card span-6"><h3>Registrations per year — stacked by state</h3>
-    <div class="sub">Annual registrations composition (2013+) — click to drill down to that year</div>
-    <div class="chart-wrap tall"><canvas id="regStackChart"></canvas></div>
-  </div>
-
-  <!-- Row: establishment — total + stacked -->
-  <div class="card span-6"><h3>Organisations established per year</h3>
-    <div class="sub">Self-reported date of establishment — pre-dates ACNC, goes back to 1900. Click a point to drill down to that year.</div>
-    <div class="chart-wrap"><canvas id="estYearChart"></canvas></div>
-  </div>
-  <div class="card span-6"><h3>Established per year — stacked by state</h3>
-    <div class="sub">Historical establishment composition (1950+) — click to drill down to that year</div>
-    <div class="chart-wrap tall"><canvas id="estStackChart"></canvas></div>
-  </div>
-
-  <!-- Row: purposes + beneficiaries -->
-  <div class="card span-6"><h3>Charitable purposes</h3>
-    <div class="sub">Count of charities declaring each purpose — click a bar to drill down</div>
-    <div class="chart-wrap tall"><canvas id="purposeChart"></canvas></div>
-  </div>
-  <div class="card span-6"><h3>Beneficiaries served</h3>
-    <div class="sub">Count of charities declaring each beneficiary group — click a bar to drill down</div>
-    <div class="chart-wrap tall"><canvas id="beneficiaryChart"></canvas></div>
-  </div>
-
-  <!-- Row: operating-state bar + multi-state reach (both operating-related) -->
   <div class="card span-6"><h3>Where charities operate</h3>
     <div class="sub">States of operation — click a bar to drill down</div>
     <div class="chart-wrap"><canvas id="opsChart"></canvas></div>
@@ -265,29 +260,60 @@
     <div class="sub">Number of states a charity operates in</div>
     <div class="chart-wrap"><canvas id="multiChart"></canvas></div>
   </div>
-
-  <!-- Row: purpose cooc + operating-state cooc -->
-  <div class="card span-6"><h3>Purpose co-occurrence</h3>
-    <div class="sub">How often two purposes appear together. Diagonal = total.</div>
-    <div class="chart-wrap tall"><canvas id="coocChart"></canvas></div>
-  </div>
-  <div class="card span-6"><h3>Operating-state co-occurrence</h3>
+  <div class="card span-12"><h3>Operating-state co-occurrence</h3>
     <div class="sub">How often a charity operates in both states. Diagonal = total.</div>
     <div class="chart-wrap tall"><canvas id="opCoocChart"></canvas></div>
   </div>
+</section>
 
-  <!-- Row: beneficiary co-occurrence (29x29, needs full width) -->
+<h2 class="section" id="purposes">Purpose &amp; beneficiaries</h2>
+<section class="grid">
+  <div class="card span-6"><h3>Charitable purposes</h3>
+    <div class="sub">Count of charities declaring each purpose — click a bar to drill down</div>
+    <div class="chart-wrap tall"><canvas id="purposeChart"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>Beneficiaries served</h3>
+    <div class="sub">Count of charities declaring each beneficiary group — click a bar to drill down</div>
+    <div class="chart-wrap tall"><canvas id="beneficiaryChart"></canvas></div>
+  </div>
+  <div class="card span-12"><h3>Purpose co-occurrence</h3>
+    <div class="sub">How often two purposes appear together. Diagonal = total.</div>
+    <div class="chart-wrap tall"><canvas id="coocChart"></canvas></div>
+  </div>
   <div class="card span-12"><h3>Beneficiary co-occurrence</h3>
     <div class="sub">How often two beneficiary groups appear together on the same charity. Diagonal = total. 29 × 29 matrix.</div>
     <div class="chart-wrap xtall"><canvas id="benCoocChart"></canvas></div>
   </div>
+</section>
 
-  <!-- Row: avg responsible persons -->
+<h2 class="section" id="founding">Founding &amp; registration</h2>
+<section class="grid">
+  <div class="card span-6"><h3>ACNC registrations per year</h3>
+    <div class="sub">From 2012 (ACNC commenced Dec 2012; 2012 bar = bulk transition) — click a point to drill down to that year</div>
+    <div class="chart-wrap"><canvas id="regYearChart"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>Registrations per year — stacked by state</h3>
+    <div class="sub">Annual registrations composition (2013+) — click to drill down to that year</div>
+    <div class="chart-wrap tall"><canvas id="regStackChart"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>Organisations established per year</h3>
+    <div class="sub">Self-reported date of establishment — pre-dates ACNC, goes back to 1900. Click a point to drill down to that year.</div>
+    <div class="chart-wrap"><canvas id="estYearChart"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>Established per year — stacked by state</h3>
+    <div class="sub">Historical establishment composition (1950+) — click to drill down to that year</div>
+    <div class="chart-wrap tall"><canvas id="estStackChart"></canvas></div>
+  </div>
+</section>
+
+<!-- Avg responsible persons: hidden per user request. Markup retained for future re-enable.
+<section class="grid">
   <div class="card span-12"><h3>Avg responsible persons</h3>
     <div class="sub">Mean by state — click to drill down</div>
     <div class="chart-wrap"><canvas id="rpChart"></canvas></div>
   </div>
 </section>
+-->
 
 <h2 class="section" id="drilldown">Drill-down (filter up to 3 dimensions)</h2>
 <div class="filter-bar" id="filterBar">
@@ -365,6 +391,59 @@
 </div>
 
 <div class="modal-bg" id="modal"><div class="modal" id="modalInner"></div></div>
+
+<h2 class="section" id="ack">Acknowledgements &amp; attributions</h2>
+<section class="ack-section">
+  <div class="ack-grid">
+    <div>
+      <h3>Data</h3>
+      <ul>
+        <li><a href="https://data.gov.au/data/dataset/acnc-register" target="_blank">ACNC Register of
+          Australian Charities</a> — Australian Charities and Not-for-profits Commission, via
+          data.gov.au. Licence: Creative Commons Attribution 3.0 Australia (CC BY 3.0 AU).</li>
+        <li><a href="https://github.com/matthewproctor/australianpostcodes" target="_blank">Australian
+          postcodes</a> — Matthew Proctor. Used for postcode → centroid lookup.</li>
+        <li><a href="https://github.com/eesur/country-codes-lat-long" target="_blank">Country
+          codes with lat/long</a> — eesur (MIT). Used for country centroids.</li>
+        <li><a href="https://github.com/rowanhogan/australian-states" target="_blank">Australian
+          states GeoJSON</a> — rowanhogan.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Software &amp; services</h3>
+      <ul>
+        <li><a href="https://www.chartjs.org/" target="_blank">Chart.js</a> +
+          <a href="https://github.com/kurkle/chartjs-chart-matrix" target="_blank">chartjs-chart-matrix</a>
+          for charts and heatmaps.</li>
+        <li><a href="https://leafletjs.com/" target="_blank">Leaflet</a> +
+          <a href="https://maplibre.org/" target="_blank">MapLibre GL</a> for maps.</li>
+        <li><a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> vector basemap,
+          built from <a href="https://www.openstreetmap.org/" target="_blank">OpenStreetMap</a> data.</li>
+        <li><a href="https://pages.github.com/" target="_blank">GitHub Pages</a> for hosting;
+          <a href="https://docs.github.com/actions" target="_blank">GitHub Actions</a> for the
+          daily data-refresh workflow.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Brand &amp; design</h3>
+      <ul>
+        <li>Visual identity based on the Evinact brand guidelines (Feb 2025) —
+          palette, Aptos typography, 'evidence into action.' tagline, EViNACT wordmark.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Source code</h3>
+      <ul>
+        <li><a href="https://github.com/evinact/evin-acnc-charitylens" target="_blank">
+          github.com/evinact/evin-acnc-charitylens</a> — build scripts, dashboard,
+          refresh workflow.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="ack-note">This dashboard is provided for research and exploration. The
+    underlying data reflects the ACNC register at the last refresh timestamp shown in the
+    page header and may differ from the live register.</p>
+</section>
 
 <footer>
   <span>Precomputed from the ACNC Register CSV. Built <span id="built"></span>.</span>
@@ -539,6 +618,7 @@ function renderOverview(d) {
       label => { const y = +label; setEstRange(y, y); });
 
   renderOverviewMap(d);
+  renderOverseasMap(d);
 
   const pE = Object.entries(o.purpose).sort((a,b) => b[1]-a[1]);
   hbar('purposeChart', pE.map(x=>x[0]), pE.map(x=>x[1]), ACCENT,
@@ -550,11 +630,7 @@ function renderOverview(d) {
   const ms = Object.keys(d.multistate_hist).sort((a,b)=>+a-+b);
   bar('multiChart', ms.map(k => k==='0'?'0 (none)':k), ms.map(k => d.multistate_hist[k]), ACCENT);
 
-  const rpStates = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT'];
-  bar('rpChart', rpStates, rpStates.map(s => d.facets.state[s]?.rp_mean || 0), ACCENT2,
-      label => setSingleFilter('state', label));
-
-  // renderHistory();  // Orphaned by overview reorganization; kept for future use.
+  // rpChart + renderHistory omitted — markup commented in page source.
 }
 
 async function renderHistory() {
@@ -749,6 +825,38 @@ async function renderOverviewMap(d) {
     lg.addTo(map);  // all on by default
   }
   L.control.layers(null, layers, { collapsed: false, position: 'topright' }).addTo(map);
+}
+
+// ----- Overseas operations: world map with country bubbles -----
+async function renderOverseasMap(d) {
+  const counts = d.overseas_country_counts || {};
+  const entries = Object.entries(counts)
+    .filter(([code]) => code !== 'AUS')  // Australia skews the scale; omit bubble
+    .sort((a,b) => b[1] - a[1]);
+  if (!entries.length) return;
+  let centroids;
+  try { centroids = await fetch('country_centroids.json').then(r => r.json()); }
+  catch { centroids = {}; }
+
+  const map = L.map('mapOverseas', { zoomControl: true, worldCopyJump: true,
+    minZoom: 1, maxBounds: [[-85, -180], [85, 180]] }).setView([15, 30], 2);
+  addBasemap(map);
+
+  const plotted = entries.filter(([code]) => centroids[code]);
+  const maxN = Math.max(...plotted.map(e => e[1]));
+  const maxR = 32, minR = 3;
+  for (const [code, n] of plotted) {
+    const c = centroids[code];
+    const r = minR + (maxR - minR) * Math.sqrt(n / maxN);
+    const m = L.circleMarker([c.lat, c.lon], {
+      radius: r, color: '#000', weight: 0.5,
+      fillColor: '#D21089', fillOpacity: 0.7,
+    });
+    m.bindTooltip(`<b>${c.name}</b> (${code})<br>${n.toLocaleString()} Australian charit${n===1?'y':'ies'}`,
+      { sticky: true });
+    m.on('click', () => setSingleFilter('operations', 'Operates overseas'));
+    m.addTo(map);
+  }
 }
 
 // ----- Drill-down map: state polygons + filter-driven postcode bubbles -----

@@ -190,6 +190,7 @@ def main():
     reg_year_state = defaultdict(lambda: Counter())
     est_year_state = defaultdict(lambda: Counter())
     pc_by_size = defaultdict(lambda: Counter())  # size label -> postcode -> count
+    overseas_country_counts = Counter()  # ISO3 -> count (incl. AUS)
     purpose_cooc = defaultdict(lambda: Counter())
     operates_cooc = defaultdict(lambda: Counter())
     beneficiary_cooc = defaultdict(lambda: Counter())
@@ -236,7 +237,13 @@ def main():
             pbi = is_y(row.get("PBI"))
             hpc = is_y(row.get("HPC"))
             website = (row.get("Charity_Website") or "").strip()
-            overseas = bool((row.get("Operating_Countries") or "").strip())
+            op_countries_raw = (row.get("Operating_Countries") or "").strip()
+            overseas = bool(op_countries_raw)
+            if op_countries_raw:
+                for code in op_countries_raw.replace(";", ",").split(","):
+                    code = code.strip().upper()
+                    if len(code) == 3 and code.isalpha():
+                        overseas_country_counts[code] += 1
             rp_raw = (row.get("Number_of_Responsible_Persons") or "").strip()
             rp = int(rp_raw) if rp_raw.isdigit() and 0 < int(rp_raw) < 500 else None
             name = (row.get("Charity_Legal_Name") or "").strip()
@@ -401,6 +408,7 @@ def main():
         "beneficiary_matrix": {"labels": ben_labels_sorted, "matrix": beneficiary_matrix},
         "multistate_hist": dict(sorted(multistate_hist.items())),
         "postcode_by_size": {s: dict(pc_by_size[s]) for s in SIZE_ORDER if pc_by_size[s]},
+        "overseas_country_counts": dict(overseas_country_counts),
         "responsible_persons": {
             "mean": round(mean(responsible_persons_total), 2),
             "median": median(responsible_persons_total),
