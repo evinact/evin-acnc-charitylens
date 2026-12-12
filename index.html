@@ -475,7 +475,16 @@ Chart.defaults.font.family = '"Aptos","Aptos Display",-apple-system,"Segoe UI",s
 const PINK = '#D21089', LIME = '#CBDB2A', SKY = '#33BBED',
       NAVY = '#14244A', PINK_LIGHT = '#FBD9E8', GREY = '#D9D9D9';
 const ACCENT = PINK, ACCENT2 = LIME, ACCENT3 = SKY;
-const SIZE_PALETTE = [PINK, LIME, SKY, NAVY, PINK_LIGHT, GREY];
+// Size palette: pink intensity ramp (ordinal) + grey for Unknown.
+// Deliberately kept out of STATE_COLORS so size slices don't collide with
+// state colours (e.g. Small vs QLD).
+const SIZE_COLORS = {
+  'Small':  '#FBD9E8',   // pink-light
+  'Medium': '#EC4FA0',   // mid pink
+  'Large':  '#8F0A60',   // deep pink
+  'Extra Large': '#4A0533', // reserved; no XL rows in dataset
+  'Unknown': '#6B6B70',  // neutral dark grey
+};
 const SIZE_BAND = {
   'Small': 'Small (< $500k)',
   'Medium': 'Medium ($500k–$3M)',
@@ -644,7 +653,8 @@ function renderOverview(d) {
   const sLabels = order.filter(s => o.size[s]);
   const sDisplay = sLabels.map(s => SIZE_BAND[s] || s);
   doughnut('sizeChart', sDisplay, sLabels.map(s => o.size[s]),
-      (_lbl, _dsI, idx) => setSingleFilter('size', sLabels[idx]));
+      (_lbl, _dsI, idx) => setSingleFilter('size', sLabels[idx]),
+      sLabels.map(s => SIZE_COLORS[s] || '#EC4FA0'));
 
   const regYrs = Object.keys(d.registration_by_year).filter(y => +y >= 2012);
   line('regYearChart', regYrs, regYrs.map(y => d.registration_by_year[y]),
@@ -850,11 +860,9 @@ async function renderOverviewMap(d) {
     catch { postcodeCentroids = {}; }
   }
 
-  // One layer per size bucket. Colour-coded via SIZE_PALETTE so toggle state
-  // maps to the Charity size donut.
-  const sizeColors = {
-    Small: PINK, Medium: LIME, Large: SKY, 'Extra Large': NAVY, Unknown: PINK_LIGHT,
-  };
+  // One layer per size bucket. Colour-coded to match the Charity size donut
+  // (pink intensity ramp, grey for Unknown) — kept distinct from STATE_COLORS.
+  const sizeColors = SIZE_COLORS;
   const pbs = d.postcode_by_size || {};
   const layers = {};
   const order = d.size_order || Object.keys(pbs);
@@ -1269,7 +1277,8 @@ function renderDrill() {
   const sizeOrder = State.data.size_order;
   const sLabels = sizeOrder.filter(s => agg.size.get(s));
   doughnut('dSize', sLabels.map(s => SIZE_BAND[s] || s), sLabels.map(s => agg.size.get(s)),
-      (_lbl, _dsI, idx) => setSingleFilter('size', sLabels[idx]));
+      (_lbl, _dsI, idx) => setSingleFilter('size', sLabels[idx]),
+      sLabels.map(s => SIZE_COLORS[s] || '#EC4FA0'));
 
   const stateOrder = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT','Other/Unknown'];
   const stL = stateOrder.filter(s => agg.state.get(s));
@@ -1572,11 +1581,11 @@ function hbar(id, labels, data, color, onPick) {
   });
   attachPicker(charts[id], onPick);
 }
-function doughnut(id, labels, data, onPick) {
+function doughnut(id, labels, data, onPick, colors) {
   destroyIfExists(id);
   charts[id] = new Chart(document.getElementById(id), {
     type: 'doughnut',
-    data: { labels, datasets: [{ data, backgroundColor: SIZE_PALETTE }] },
+    data: { labels, datasets: [{ data, backgroundColor: colors || ['#EC4FA0'] }] },
     options: { plugins: { legend: { position: 'bottom', labels:{boxWidth:10} } },
       maintainAspectRatio: false },
   });
