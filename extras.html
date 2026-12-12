@@ -175,6 +175,20 @@ const STATE_COLORS = {
   NSW: SKY, VIC: NAVY, QLD: PINK, WA: LIME, SA: '#B33A3A',
   TAS: '#006A4E', ACT: '#1A6E95', NT: '#9A9A9A', 'Other/Unknown': GREY,
 };
+// Size palette: pink intensity ramp, distinct from STATE_COLORS.
+const SIZE_COLORS = {
+  'Small':  '#FBD9E8',
+  'Medium': '#EC4FA0',
+  'Large':  '#8F0A60',
+  'Extra Large': '#4A0533',
+  'Unknown': '#6B6B70',
+};
+const SIZE_BAND = {
+  'Small': 'Small (< $500k)',
+  'Medium': 'Medium ($500k–$3M)',
+  'Large': 'Large (≥ $3M)',
+  'Unknown': 'Unknown',
+};
 
 async function main() {
   const d = await fetch('data.json').then(r => r.json());
