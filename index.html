@@ -118,6 +118,10 @@
     border-radius: 2px; margin-right: 4px; vertical-align: middle;
     border: 1px solid #333; }
   #map { height: 560px; border-radius:6px; }
+  .leaflet-control.map-reset a { font-size: 18px; line-height: 26px;
+    text-align: center; width: 30px; height: 30px; color: var(--black);
+    background: #fff; display: block; font-weight: 700; }
+  .leaflet-control.map-reset a:hover { background: var(--pink-light); }
   table { width:100%; border-collapse:collapse; font-size:12px; }
   th, td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--grid); }
   th { color: var(--muted); font-weight:500; cursor: default; }
@@ -782,6 +786,26 @@ function renderCooc(canvasId, labels, mat, diagColor, offColor) {
 // Basemap: OpenFreeMap (free, no key, no watermark) via MapLibre GL vector tiles.
 // Previously used Carto; their raster endpoint is watermarked, and their vector
 // tier appears to watermark as well on this key tier.
+// Leaflet control: single-button reset to the map's initial view.
+function addResetControl(map, latlng, zoom) {
+  const ctl = L.control({ position: 'topleft' });
+  ctl.onAdd = () => {
+    const container = L.DomUtil.create('div', 'leaflet-bar leaflet-control map-reset');
+    const btn = L.DomUtil.create('a', '', container);
+    btn.href = '#';
+    btn.title = 'Reset map view';
+    btn.setAttribute('role', 'button');
+    btn.setAttribute('aria-label', 'Reset map view');
+    btn.innerHTML = '⟲';
+    L.DomEvent.on(btn, 'click', e => {
+      L.DomEvent.preventDefault(e); L.DomEvent.stopPropagation(e);
+      map.setView(latlng, zoom);
+    });
+    return container;
+  };
+  ctl.addTo(map);
+}
+
 function addBasemap(map) {
   return L.maplibreGL({
     style: 'https://tiles.openfreemap.org/styles/dark',
@@ -793,9 +817,11 @@ function addBasemap(map) {
 
 // ----- Overview map: static state choropleth + postcode bubbles by size bucket -----
 async function renderOverviewMap(d) {
+  const INIT = { center: [-27, 134], zoom: 4 };
   const map = L.map('mapOverview', { zoomControl: true, attributionControl: true })
-    .setView([-27, 134], 4);
+    .setView(INIT.center, INIT.zoom);
   addBasemap(map);
+  addResetControl(map, INIT.center, INIT.zoom);
 
   // State choropleth (shaded, muted) for context
   const geo = await fetch('https://raw.githubusercontent.com/rowanhogan/australian-states/master/states.geojson').then(r=>r.json());
@@ -875,9 +901,12 @@ async function renderOverseasMap(d) {
   try { centroids = await fetch('country_centroids.json').then(r => r.json()); }
   catch { centroids = {}; }
 
+  const INIT = { center: [15, 30], zoom: 2 };
   const map = L.map('mapOverseas', { zoomControl: true, worldCopyJump: true,
-    minZoom: 1, maxBounds: [[-85, -180], [85, 180]] }).setView([15, 30], 2);
+    minZoom: 1, maxBounds: [[-85, -180], [85, 180]] })
+    .setView(INIT.center, INIT.zoom);
   addBasemap(map);
+  addResetControl(map, INIT.center, INIT.zoom);
 
   const plotted = entries.filter(([code]) => centroids[code]);
   const maxN = Math.max(...plotted.map(e => e[1]));
@@ -966,8 +995,11 @@ function renderCoocBuckets(canvasId, labels, mat) {
 }
 
 async function renderMap(d) {
-  geoMap = L.map('map', { zoomControl: true, attributionControl: true }).setView([-27, 134], 4);
+  const INIT = { center: [-27, 134], zoom: 4 };
+  geoMap = L.map('map', { zoomControl: true, attributionControl: true })
+    .setView(INIT.center, INIT.zoom);
   addBasemap(geoMap);
+  addResetControl(geoMap, INIT.center, INIT.zoom);
   const geo = await fetch('https://raw.githubusercontent.com/rowanhogan/australian-states/master/states.geojson').then(r=>r.json());
   const NAME_TO_ABBR = {
     'New South Wales':'NSW','Victoria':'VIC','Queensland':'QLD','South Australia':'SA',
