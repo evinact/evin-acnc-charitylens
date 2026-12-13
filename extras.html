@@ -216,6 +216,10 @@ Chart.defaults.font.family = '"Aptos","Aptos Display",-apple-system,"Segoe UI",s
 const PINK = '#D21089', LIME = '#CBDB2A', SKY = '#33BBED', NAVY = '#14244A',
       PINK_LIGHT = '#FBD9E8', GREY = '#D9D9D9';
 const STATE_ORDER = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT','Other/Unknown'];
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 const STATE_COLORS = {
   NSW: SKY, VIC: NAVY, QLD: PINK, WA: LIME, SA: '#B33A3A',
   TAS: '#006A4E', ACT: '#1A6E95', NT: '#9A9A9A', 'Other/Unknown': GREY,
@@ -327,29 +331,35 @@ async function main() {
     })), { allowOverflow: true });
 
   // Size × Purpose heatmap (each row = purpose, cell = % of purpose in that size)
-  renderHeat('sizePurposeHeat', SIZE_ORDER, purposeKeys,
-    purposeKeys.map(pk => {
-      const f = d.facets.purpose[pk];
-      return SIZE_ORDER.map(sz => f && f.count
-        ? 100 * ((f.size && f.size[sz]) || 0) / f.count : 0);
-    }));
+  try {
+    renderHeat('sizePurposeHeat', SIZE_ORDER, purposeKeys,
+      purposeKeys.map(pk => {
+        const f = d.facets.purpose[pk];
+        return SIZE_ORDER.map(sz => f && f.count
+          ? 100 * ((f.size && f.size[sz]) || 0) / f.count : 0);
+      }));
+  } catch (e) { console.error('Size x Purpose heatmap failed:', e); }
 
-  // Location — map + per-state tables
-  renderLocMap(d, stateObjs);
-  const locGrid = document.getElementById('locGrid');
-  for (const s of stateObjs) {
-    const f = d.facets.state[s];
-    if (!f || !f.top_postcodes || !f.top_postcodes.length) continue;
-    const card = document.createElement('div');
-    card.className = 'card span-4';
-    card.innerHTML = `<h3>${s} — top postcodes</h3>
-      <div class="sub">${f.count.toLocaleString()} charities in ${s}.</div>
-      <table><thead><tr><th>Postcode</th><th class="num">Charities</th></tr></thead>
-      <tbody>${f.top_postcodes.slice(0, 20).map(([pc, n]) =>
-        `<tr><td>${pc}</td><td class="num">${n.toLocaleString()}</td></tr>`).join('')}
-      </tbody></table>`;
-    locGrid.appendChild(card);
-  }
+  // Location — per-state tables first (synchronous), then async map.
+  try {
+    const locGrid = document.getElementById('locGrid');
+    if (!locGrid) throw new Error('locGrid not found');
+    for (const s of stateObjs) {
+      const f = d.facets.state[s];
+      if (!f || !f.top_postcodes || !f.top_postcodes.length) continue;
+      const card = document.createElement('div');
+      card.className = 'card span-4';
+      card.innerHTML = `<h3>${escapeHtml(s)} — top postcodes</h3>
+        <div class="sub">${f.count.toLocaleString()} charities in ${escapeHtml(s)}.</div>
+        <table><thead><tr><th>Postcode</th><th class="num">Charities</th></tr></thead>
+        <tbody>${f.top_postcodes.slice(0, 20).map(([pc, n]) =>
+          `<tr><td>${pc}</td><td class="num">${n.toLocaleString()}</td></tr>`).join('')}
+        </tbody></table>`;
+      locGrid.appendChild(card);
+    }
+  } catch (e) { console.error('Location tables failed:', e); }
+  try { renderLocMap(d, stateObjs); }
+  catch (e) { console.error('Location map failed:', e); }
 
   // Responsible-persons distribution (cap tail at 50+)
   const rpSource = d.rp_distribution || {};
