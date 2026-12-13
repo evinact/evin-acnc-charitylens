@@ -5,7 +5,12 @@
 <title>ACNC CharityLens — Extras</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23D21089'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-matrix@2.0.1/dist/chartjs-chart-matrix.min.js"></script>
 <style>
   :root {
@@ -68,6 +73,10 @@
   th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--grid); }
   th { color: var(--muted); font-weight: 500; }
   td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .leaflet-control.map-reset a { font-size: 18px; line-height: 26px;
+    text-align: center; width: 30px; height: 30px; color: var(--black);
+    background: #fff; display: block; font-weight: 700; }
+  .leaflet-control.map-reset a:hover { background: var(--pink-light); }
   @media (max-width: 1100px) { .span-4, .span-6, .span-8 { grid-column: span 12; } }
 </style>
 </head>
@@ -153,7 +162,12 @@
       because registered-office addresses cluster in CBDs. Scale is per-state.
     </div>
   </div>
-  <!-- per-state cards populated by JS -->
+  <div class="card span-12"><h3>Top-20 postcodes per state — map</h3>
+    <div class="sub">Bubbles coloured by state. Radius ∝ √(charities-in-postcode) within that state's top 20.
+      Hover for details.</div>
+    <div id="locMap" style="height: 560px; border-radius:6px"></div>
+  </div>
+  <!-- per-state table cards populated by JS -->
 </section>
 
 <h2 class="section" id="rp">Responsible persons</h2>
@@ -304,7 +318,8 @@ async function main() {
         ? 100 * ((f.size && f.size[sz]) || 0) / f.count : 0);
     }));
 
-  // Location — top-20 postcodes per state
+  // Location — map + per-state tables
+  renderLocMap(d, stateObjs);
   const locGrid = document.getElementById('locGrid');
   for (const s of stateObjs) {
     const f = d.facets.state[s];
@@ -334,6 +349,54 @@ async function main() {
   bar('rpDist', rpLabels, rpVals, PINK);
 
   renderHistory();
+}
+
+async function renderLocMap(d, states) {
+  let centroids = {};
+  try { centroids = await fetch('postcode_centroids.json').then(r => r.json()); }
+  catch { centroids = {}; }
+  const INIT = { center: [-27, 134], zoom: 4 };
+  const map = L.map('locMap', { zoomControl: true, attributionControl: true })
+    .setView(INIT.center, INIT.zoom);
+  L.maplibreGL({
+    style: 'https://tiles.openfreemap.org/styles/dark',
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://openfreemap.org">OpenFreeMap</a>',
+  }).addTo(map);
+  // reset control
+  const ctl = L.control({ position: 'topleft' });
+  ctl.onAdd = () => {
+    const c = L.DomUtil.create('div', 'leaflet-bar leaflet-control map-reset');
+    const b = L.DomUtil.create('a', '', c);
+    b.href = '#'; b.title = 'Reset map view'; b.innerHTML = '⟲';
+    L.DomEvent.on(b, 'click', e => { L.DomEvent.preventDefault(e); map.setView(INIT.center, INIT.zoom); });
+    return c;
+  };
+  ctl.addTo(map);
+
+  // Flatten all state-top-20 bubbles, state-coloured, radius sqrt over global max
+  const bubbles = [];
+  for (const s of states) {
+    const f = d.facets.state[s];
+    if (!f || !f.top_postcodes) continue;
+    const color = STATE_COLORS[s] || PINK;
+    for (const [pc, n] of f.top_postcodes.slice(0, 20)) {
+      const c = centroids[pc];
+      if (!c) continue;
+      bubbles.push({ state: s, pc, n, lat: c[0], lon: c[1], color });
+    }
+  }
+  if (!bubbles.length) return;
+  const maxN = Math.max(...bubbles.map(b => b.n));
+  const minR = 3, maxR = 24;
+  bubbles.sort((a,b) => b.n - a.n);
+  for (const b of bubbles) {
+    const r = minR + (maxR - minR) * Math.sqrt(b.n / maxN);
+    L.circleMarker([b.lat, b.lon], {
+      radius: r, color: '#000', weight: 0.5,
+      fillColor: b.color, fillOpacity: 0.7,
+    }).bindTooltip(`<b>${b.state} · Postcode ${b.pc}</b><br>${b.n.toLocaleString()} charit${b.n===1?'y':'ies'}`,
+      { sticky: true }).addTo(map);
+  }
 }
 
 async function renderHistory() {
