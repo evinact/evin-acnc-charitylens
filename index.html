@@ -602,13 +602,22 @@ async function main() {
       `data refreshed <b>${dt.toISOString().slice(0,10)}</b> (${ago}) · ${d.total.toLocaleString()} charities`;
   }
   renderOverview(d);
-  renderCooc('coocChart', d.purpose_matrix.labels, d.purpose_matrix.matrix, ACCENT2, ACCENT);
-  renderCooc('opCoocChart', d.operates_matrix.labels, d.operates_matrix.matrix, ACCENT2, ACCENT);
+  const coocPick = (dim) => (x, y, isDiag) =>
+    isDiag ? setSingleFilter(dim, y) : setDualFilter(dim, x, y);
+  renderCooc('coocChart', d.purpose_matrix.labels, d.purpose_matrix.matrix, ACCENT2, ACCENT,
+    coocPick('purpose'));
+  renderCooc('opCoocChart', d.operates_matrix.labels, d.operates_matrix.matrix, ACCENT2, ACCENT,
+    coocPick('operatesIn'));
   if (d.beneficiary_matrix) {
-    renderCoocBuckets('benCoocChart', d.beneficiary_matrix.labels, d.beneficiary_matrix.matrix);
+    renderCoocBuckets('benCoocChart', d.beneficiary_matrix.labels, d.beneficiary_matrix.matrix,
+      coocPick('beneficiary'));
   }
   if (d.country_cooc_matrix && d.country_cooc_matrix.labels.length) {
-    renderCooc('countryCoocChart', d.country_cooc_matrix.labels, d.country_cooc_matrix.matrix, ACCENT2, ACCENT);
+    // No 'country' dim yet; clicking any cell sets the overseas-ops filter so
+    // the drill-down narrows to charities with overseas operations.
+    renderCooc('countryCoocChart', d.country_cooc_matrix.labels, d.country_cooc_matrix.matrix,
+      ACCENT2, ACCENT,
+      () => setSingleFilter('operations', 'Operates overseas'));
   }
   renderMap(d);
 
@@ -739,24 +748,29 @@ function renderOverview(d) {
   const hpcPct = stateOrderE.map(s => {
     const f = d.facets.state[s]; return f && f.count ? 100*(f.hpc||0)/f.count : 0;
   });
-  bar('pbiState', stateOrderE, pbiCounts, stateColorsE);
-  bar('pbiStatePct', stateOrderE, pbiPct, stateColorsE, null, { yUnit: '%', precision: 1 });
-  bar('hpcState', stateOrderE, hpcCounts, stateColorsE);
-  bar('hpcStatePct', stateOrderE, hpcPct, stateColorsE, null, { yUnit: '%', precision: 1 });
+  const pbiAnd = (dim) => (label) =>
+    setMultiFilter([{dim:'pbi', value:'Yes'}, {dim, value: label}]);
+  const hpcAnd = (dim) => (label) =>
+    setMultiFilter([{dim:'hpc', value:'Yes'}, {dim, value: label}]);
+
+  bar('pbiState', stateOrderE, pbiCounts, stateColorsE, pbiAnd('state'));
+  bar('pbiStatePct', stateOrderE, pbiPct, stateColorsE, pbiAnd('state'), { yUnit: '%', precision: 1 });
+  bar('hpcState', stateOrderE, hpcCounts, stateColorsE, hpcAnd('state'));
+  bar('hpcStatePct', stateOrderE, hpcPct, stateColorsE, hpcAnd('state'), { yUnit: '%', precision: 1 });
 
   const purposeEntries = Object.entries(d.facets.purpose).sort((a,b) => b[1].count - a[1].count);
   const purposeLabels = purposeEntries.map(x => x[0]);
   const pbiByPurpose = purposeEntries.map(([_,v]) => v.count ? 100*(v.pbi||0)/v.count : 0);
   const hpcByPurpose = purposeEntries.map(([_,v]) => v.count ? 100*(v.hpc||0)/v.count : 0);
-  hbar('pbiPurpose', purposeLabels, pbiByPurpose, ACCENT, null, { yUnit: '%', precision: 1 });
-  hbar('hpcPurpose', purposeLabels, hpcByPurpose, ACCENT3, null, { yUnit: '%', precision: 1 });
+  hbar('pbiPurpose', purposeLabels, pbiByPurpose, ACCENT, pbiAnd('purpose'), { yUnit: '%', precision: 1 });
+  hbar('hpcPurpose', purposeLabels, hpcByPurpose, ACCENT3, hpcAnd('purpose'), { yUnit: '%', precision: 1 });
 
   const benEntries = Object.entries(d.facets.beneficiary).sort((a,b) => b[1].count - a[1].count);
   const benLabels = benEntries.map(x => x[0]);
   const pbiByBen = benEntries.map(([_,v]) => v.count ? 100*(v.pbi||0)/v.count : 0);
   const hpcByBen = benEntries.map(([_,v]) => v.count ? 100*(v.hpc||0)/v.count : 0);
-  hbar('pbiBeneficiary', benLabels, pbiByBen, ACCENT, null, { yUnit: '%', precision: 1 });
-  hbar('hpcBeneficiary', benLabels, hpcByBen, ACCENT3, null, { yUnit: '%', precision: 1 });
+  hbar('pbiBeneficiary', benLabels, pbiByBen, ACCENT, pbiAnd('beneficiary'), { yUnit: '%', precision: 1 });
+  hbar('hpcBeneficiary', benLabels, hpcByBen, ACCENT3, hpcAnd('beneficiary'), { yUnit: '%', precision: 1 });
   // rpChart + renderHistory omitted — markup commented in page source.
 }
 
@@ -822,7 +836,7 @@ async function renderHistory() {
   });
 }
 
-function renderCooc(canvasId, labels, mat, diagColor, offColor) {
+function renderCooc(canvasId, labels, mat, diagColor, offColor, onPick) {
   const diagMax = Math.max(...mat.map((r,i) => r[i]));
   const offVals = mat.flatMap((r,i) => r.map((v,j) => i===j?0:v)).filter(v => v > 0);
   const offMax = offVals.length ? Math.max(...offVals) : 1;
@@ -865,6 +879,15 @@ function renderCooc(canvasId, labels, mat, diagColor, offColor) {
           title: () => '',
           label: ctx => `${ctx.raw.y} × ${ctx.raw.x}: ${ctx.raw.v.toLocaleString()}` } },
       },
+      onClick: onPick ? (_evt, els, chart) => {
+        if (!els.length) return;
+        const p = chart.data.datasets[els[0].datasetIndex].data[els[0].index];
+        onPick(p.x, p.y, p.isDiag);
+      } : undefined,
+      onHover: onPick ? (evt, els) => {
+        const t = evt && evt.native && evt.native.target;
+        if (t) t.style.cursor = els.length ? 'pointer' : 'default';
+      } : undefined,
     },
   });
 }
@@ -1013,7 +1036,7 @@ async function renderOverseasMap(d) {
 let geoMap = null, geoBubbleLayer = null;
 // Discrete-bucket cooc (used for high-dimensional matrices where log-alpha
 // washes out). Fixed count bands, pink intensity ramp.
-function renderCoocBuckets(canvasId, labels, mat) {
+function renderCoocBuckets(canvasId, labels, mat, onPick) {
   // Bands tuned for beneficiary matrix counts (few k to ~30k range).
   // Each entry: [upper exclusive, rgba]
   const BANDS = [
@@ -1065,6 +1088,15 @@ function renderCoocBuckets(canvasId, labels, mat) {
           label: ctx => `${ctx.raw.y} × ${ctx.raw.x}: ${ctx.raw.v.toLocaleString()}` } },
         // Discrete legend overlay inside the card sub-text via DOM
       },
+      onClick: onPick ? (_evt, els, chart) => {
+        if (!els.length) return;
+        const p = chart.data.datasets[els[0].datasetIndex].data[els[0].index];
+        onPick(p.x, p.y, p.isDiag);
+      } : undefined,
+      onHover: onPick ? (evt, els) => {
+        const t = evt && evt.native && evt.native.target;
+        if (t) t.style.cursor = els.length ? 'pointer' : 'default';
+      } : undefined,
     },
   });
   // Build a swatch legend under the canvas once
@@ -1601,6 +1633,32 @@ function setSingleFilter(dim, value) {
   } else {
     State.filters[State.filters.length - 1] = { dim, value };
   }
+  renderFilterBar();
+  applyFilters();
+  scrollToDrilldown();
+}
+
+// Apply multiple categorical filters in one go. Each `{dim, value}` replaces
+// an existing same-dim filter, else appends (respecting MAX_FILTERS).
+function setMultiFilter(items) {
+  for (const { dim, value } of items) {
+    const i = State.filters.findIndex(f => f.dim === dim);
+    if (i >= 0) State.filters[i].value = value;
+    else if (State.filters.length < MAX_FILTERS) State.filters.push({ dim, value });
+    else State.filters[State.filters.length - 1] = { dim, value };
+  }
+  renderFilterBar();
+  applyFilters();
+  scrollToDrilldown();
+}
+
+// Dual cooc click: set two filters of the same dim (charities declaring both).
+function setDualFilter(dim, valA, valB) {
+  State.filters = State.filters.filter(f => f.dim !== dim);
+  const slots = MAX_FILTERS - State.filters.length;
+  if (slots >= 2) State.filters.push({ dim, value: valA }, { dim, value: valB });
+  else if (slots === 1) State.filters.push({ dim, value: valA });
+  else State.filters[State.filters.length - 1] = { dim, value: valA };
   renderFilterBar();
   applyFilters();
   scrollToDrilldown();
