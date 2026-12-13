@@ -82,51 +82,9 @@
   <p><a href="index.html">← back to main dashboard</a></p>
   <nav class="toc" aria-label="Contents">
     <span class="toc-label">Jump to</span>
-    <a href="#pbi">PBI endorsement</a>
-    <a href="#hpc">HPC endorsement</a>
     <a href="#rp">Responsible persons</a>
     <a href="#history">Register history</a>
   </nav>
-</section>
-
-<h2 class="section" id="pbi">PBI endorsement</h2>
-<section class="grid">
-  <div class="card span-6"><h3>PBI by state</h3>
-    <div class="sub">Count of Public Benevolent Institution endorsements by registered-office state.</div>
-    <div class="chart-wrap"><canvas id="pbiState"></canvas></div>
-  </div>
-  <div class="card span-6"><h3>PBI rate by state</h3>
-    <div class="sub">% of each state's charities that are PBI endorsed.</div>
-    <div class="chart-wrap"><canvas id="pbiStatePct"></canvas></div>
-  </div>
-  <div class="card span-6"><h3>PBI by purpose</h3>
-    <div class="sub">% of each purpose category that is PBI endorsed.</div>
-    <div class="chart-wrap tall"><canvas id="pbiPurpose"></canvas></div>
-  </div>
-  <div class="card span-6"><h3>PBI by beneficiary</h3>
-    <div class="sub">% of each beneficiary category served by PBI-endorsed charities.</div>
-    <div class="chart-wrap xtall"><canvas id="pbiBeneficiary"></canvas></div>
-  </div>
-</section>
-
-<h2 class="section" id="hpc">HPC endorsement</h2>
-<section class="grid">
-  <div class="card span-6"><h3>HPC by state</h3>
-    <div class="sub">Count of Health Promotion Charity endorsements by state.</div>
-    <div class="chart-wrap"><canvas id="hpcState"></canvas></div>
-  </div>
-  <div class="card span-6"><h3>HPC rate by state</h3>
-    <div class="sub">% of each state's charities that are HPC endorsed.</div>
-    <div class="chart-wrap"><canvas id="hpcStatePct"></canvas></div>
-  </div>
-  <div class="card span-6"><h3>HPC by purpose</h3>
-    <div class="sub">% of each purpose category that is HPC endorsed.</div>
-    <div class="chart-wrap tall"><canvas id="hpcPurpose"></canvas></div>
-  </div>
-  <div class="card span-6"><h3>HPC by beneficiary</h3>
-    <div class="sub">% of each beneficiary category served by HPC-endorsed charities.</div>
-    <div class="chart-wrap xtall"><canvas id="hpcBeneficiary"></canvas></div>
-  </div>
 </section>
 
 <h2 class="section" id="rp">Responsible persons</h2>
@@ -180,44 +138,6 @@ const SIZE_BAND = {
 
 async function main() {
   const d = await fetch('data.json').then(r => r.json());
-
-  const states = STATE_ORDER.filter(s => d.facets.state[s]);
-
-  // PBI / HPC counts and percentages per state
-  const pbiCounts = states.map(s => d.facets.state[s].pbi || 0);
-  const pbiPct = states.map(s => {
-    const f = d.facets.state[s];
-    return f.count ? (100 * (f.pbi || 0) / f.count) : 0;
-  });
-  const hpcCounts = states.map(s => d.facets.state[s].hpc || 0);
-  const hpcPct = states.map(s => {
-    const f = d.facets.state[s];
-    return f.count ? (100 * (f.hpc || 0) / f.count) : 0;
-  });
-  const stateColors = states.map(s => STATE_COLORS[s] || PINK);
-
-  bar('pbiState', states, pbiCounts, stateColors);
-  bar('pbiStatePct', states, pbiPct, stateColors, { yUnit: '%', precision: 1 });
-  bar('hpcState', states, hpcCounts, stateColors);
-  bar('hpcStatePct', states, hpcPct, stateColors, { yUnit: '%', precision: 1 });
-
-  // PBI / HPC by purpose (percentage of purpose that is PBI/HPC)
-  const purposeEntries = Object.entries(d.facets.purpose)
-    .sort((a,b) => b[1].count - a[1].count);
-  const purposeLabels = purposeEntries.map(x => x[0]);
-  const pbiByPurpose = purposeEntries.map(([k,v]) => v.count ? 100*(v.pbi||0)/v.count : 0);
-  const hpcByPurpose = purposeEntries.map(([k,v]) => v.count ? 100*(v.hpc||0)/v.count : 0);
-  hbar('pbiPurpose', purposeLabels, pbiByPurpose, PINK, { yUnit: '%', precision: 1 });
-  hbar('hpcPurpose', purposeLabels, hpcByPurpose, SKY, { yUnit: '%', precision: 1 });
-
-  // PBI / HPC by beneficiary
-  const benEntries = Object.entries(d.facets.beneficiary)
-    .sort((a,b) => b[1].count - a[1].count);
-  const benLabels = benEntries.map(x => x[0]);
-  const pbiByBen = benEntries.map(([k,v]) => v.count ? 100*(v.pbi||0)/v.count : 0);
-  const hpcByBen = benEntries.map(([k,v]) => v.count ? 100*(v.hpc||0)/v.count : 0);
-  hbar('pbiBeneficiary', benLabels, pbiByBen, PINK, { yUnit: '%', precision: 1 });
-  hbar('hpcBeneficiary', benLabels, hpcByBen, SKY, { yUnit: '%', precision: 1 });
 
   // Responsible-persons distribution (cap tail at 50+)
   const rpSource = d.rp_distribution || {};
