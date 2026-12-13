@@ -280,6 +280,13 @@
       Click a country bubble to filter the drill-down to overseas-operating charities.</div>
     <div id="mapOverseas" style="height: 520px; border-radius:6px"></div>
   </div>
+
+  <div class="card span-12"><h3>Overseas country co-occurrence (top 30)</h3>
+    <div class="sub">How often two overseas countries appear together on the same charity's
+      <code>Operating_Countries</code>. Top 30 by count. AUS excluded so cross-overseas pairs
+      are visible. Diagonal = total charities operating in that country.</div>
+    <div class="chart-wrap xxtall"><canvas id="countryCoocChart"></canvas></div>
+  </div>
 </section>
 
 
@@ -563,6 +570,9 @@ async function main() {
   renderCooc('opCoocChart', d.operates_matrix.labels, d.operates_matrix.matrix, ACCENT2, ACCENT);
   if (d.beneficiary_matrix) {
     renderCoocBuckets('benCoocChart', d.beneficiary_matrix.labels, d.beneficiary_matrix.matrix);
+  }
+  if (d.country_cooc_matrix && d.country_cooc_matrix.labels.length) {
+    renderCooc('countryCoocChart', d.country_cooc_matrix.labels, d.country_cooc_matrix.matrix, ACCENT2, ACCENT);
   }
   renderMap(d);
 
