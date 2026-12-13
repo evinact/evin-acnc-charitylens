@@ -92,6 +92,7 @@ BENEFICIARY_LABELS = {
 }
 
 STATES_ALL = ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"]
+REF_YEAR = datetime.now(timezone.utc).year
 STATE_VALUES = STATES_ALL + ["Other/Unknown"]
 OPERATES_COLS = {s: f"Operates_in_{s}" for s in STATES_ALL}
 SIZE_ORDER = ["Small", "Medium", "Large", "Extra Large", "Unknown"]
@@ -198,6 +199,10 @@ def main():
     multistate_hist = Counter()
     responsible_persons_total = []
     rp_distribution = Counter()
+    endorsement_combo = Counter()  # 'none' | 'pbi_only' | 'hpc_only' | 'both'
+    endorsement_combo_by_state = defaultdict(lambda: Counter())
+    age_distribution = Counter()   # years since establishment
+    state_age_values = defaultdict(list)
     total = 0
     totals_facet = new_facet()
 
@@ -302,6 +307,18 @@ def main():
             if rp is not None:
                 responsible_persons_total.append(rp)
                 rp_distribution[rp] += 1
+
+            combo = ('both' if pbi and hpc else
+                     'pbi_only' if pbi else
+                     'hpc_only' if hpc else 'none')
+            endorsement_combo[combo] += 1
+            endorsement_combo_by_state[state][combo] += 1
+
+            if ye and 1900 <= ye <= 2030:
+                age = REF_YEAR - ye
+                if 0 <= age <= 200:
+                    age_distribution[age] += 1
+                    state_age_values[state].append(age)
 
             # Row-level encode
             state_i = STATE_VALUES.index(state)
@@ -439,6 +456,11 @@ def main():
             "median": median(responsible_persons_total),
         },
         "rp_distribution": dict(sorted(rp_distribution.items())),
+        "endorsement_combo": dict(endorsement_combo),
+        "endorsement_combo_by_state": {s: dict(c) for s, c in endorsement_combo_by_state.items()},
+        "age_distribution": dict(sorted(age_distribution.items())),
+        "age_median_by_state": {s: median(v) for s, v in state_age_values.items() if v},
+        "age_ref_year": REF_YEAR,
         "facets": {
             "state": {k: finalize(v) for k, v in facets["state"].items()},
             "size": {k: finalize(v) for k, v in facets["size"].items()},
