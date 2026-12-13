@@ -49,6 +49,13 @@
   .toc a { color: var(--fg); text-decoration: none; padding: 4px 10px;
            border-radius: 6px; border: 1px solid var(--grid); background: var(--panel2); }
   .toc a:hover { background: var(--pink); border-color: var(--pink); color: var(--white); }
+  nav.mainnav { display: flex; gap: 10px; padding: 10px 32px;
+    background: var(--panel); border-bottom: 1px solid var(--grid); }
+  nav.mainnav a { color: var(--fg); padding: 6px 14px; border-radius: 6px;
+    border: 1px solid var(--grid); text-decoration: none; font-size: 13px;
+    font-weight: 500; letter-spacing: .03em; }
+  nav.mainnav a.on { background: var(--pink); color: var(--white); border-color: var(--pink); }
+  nav.mainnav a:not(.on):hover { border-color: var(--pink); color: var(--pink); }
   h2.section { scroll-margin-top: 16px; }
   .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; padding: 16px 32px; }
   .card { background: var(--panel); border: 1px solid var(--grid); border-radius: 10px;
@@ -94,8 +101,17 @@
   </div>
 </header>
 
+<nav class="mainnav">
+  <a href="index.html">Analysis</a>
+  <a href="discover.html">Discovery</a>
+  <a href="extras.html" class="on">Extras</a>
+</nav>
+
 <section class="intro">
-  <p><a href="index.html">← back to main dashboard</a></p>
+  <p><b>Extras</b> page — exploratory / less-polished analyses.
+    Charity age, endorsement combos, cross-cuts and per-state postcode micro
+    views live here while they bake. Promoted sections eventually land on
+    <a href="index.html">Analysis</a>.</p>
   <nav class="toc" aria-label="Contents">
     <span class="toc-label">Jump to</span>
     <a href="#age">Charity age</a>

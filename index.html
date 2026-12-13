@@ -69,6 +69,13 @@
   .toc a { color: var(--fg); text-decoration: none; padding: 4px 10px;
            border-radius: 6px; border: 1px solid var(--grid); background: var(--panel2); }
   .toc a:hover { background: var(--pink); border-color: var(--pink); color: var(--white); }
+  nav.mainnav { display: flex; gap: 10px; padding: 10px 32px;
+    background: var(--panel); border-bottom: 1px solid var(--grid); }
+  nav.mainnav a { color: var(--fg); padding: 6px 14px; border-radius: 6px;
+    border: 1px solid var(--grid); text-decoration: none; font-size: 13px;
+    font-weight: 500; letter-spacing: .03em; }
+  nav.mainnav a.on { background: var(--pink); color: var(--white); border-color: var(--pink); }
+  nav.mainnav a:not(.on):hover { border-color: var(--pink); color: var(--pink); }
 
   /* Acknowledgements */
   .ack-section { padding: 8px 32px 24px; }
@@ -200,8 +207,9 @@
 <body>
 <header>
   <div class="titles">
-    <h1>ACNC CharityLens</h1>
-    <p>Source: <a href="https://data.gov.au/data/dataset/acnc-register" target="_blank">data.gov.au — ACNC Register of Australian charities</a>
+    <h1>ACNC CharityLens — Analysis</h1>
+    <p>Prebaked analysis over the
+      <a href="https://data.gov.au/data/dataset/acnc-register" target="_blank">ACNC Register</a>
        · <span id="refreshInfo">data refresh: pending</span></p>
   </div>
   <div class="brand">
@@ -210,16 +218,21 @@
   </div>
 </header>
 
+<nav class="mainnav">
+  <a href="index.html" class="on">Analysis</a>
+  <a href="discover.html">Discovery</a>
+  <a href="extras.html">Extras</a>
+</nav>
+
 <section class="intro">
   <p>
-    <b>CharityLens</b> is an interactive view over the
-    <a href="https://data.gov.au/data/dataset/acnc-register" target="_blank">ACNC Register
-    of Australian Charities</a> (~66,000 registered charities). It surfaces distributions,
-    clusters, geographic dispersal and cross-state comparisons, and lets you drill down
-    on any combination of state, size, purpose, beneficiary group, location, endorsements
-    and time period — then click through to the underlying charity records.
-    The source dataset is re-checked daily and the dashboard rebuilds automatically
-    when ACNC publishes an update.
+    <b>Analysis</b> page — curated, prebaked views over the ~66,000 charities in the
+    ACNC register. Overview distributions, operating locations (states + overseas),
+    types / purpose / beneficiaries (incl. PBI + HPC endorsements), founding and
+    registration timelines, plus co-occurrence matrices. Clicking any bar, bubble,
+    line point or matrix cell jumps to <b>Discovery</b> with the matching filter
+    preloaded — use that page to explore combinations and reach individual charity
+    records. Exploratory and in-progress slices live on <b>Extras</b>.
   </p>
   <nav class="toc" aria-label="Contents">
     <span class="toc-label">Jump to</span>
@@ -227,10 +240,7 @@
     <a href="#locations">Operating locations</a>
     <a href="#purposes">Types, Purpose and Beneficiaries</a>
     <a href="#founding">Founding &amp; registration</a>
-    <a href="#drilldown">Drill-down</a>
-    <a href="#matches">Matching charities (filtered)</a>
     <a href="#ack">Acknowledgements</a>
-    <a href="extras.html">Extras →</a>
   </nav>
 </section>
 
@@ -375,82 +385,6 @@
 </section>
 -->
 
-<h2 class="section" id="drilldown">Drill-down (filter up to 3 dimensions)</h2>
-<div class="filter-bar" id="filterBar">
-  <span id="loading" class="crumb">Loading row data…</span>
-</div>
-<section class="kpis" id="drillKpis" style="padding-top: 8px"></section>
-
-<section class="grid">
-  <div class="card span-12"><h3>Geographic dispersal (filtered)</h3>
-    <div class="sub">Pink bubbles = postcodes within the current drill-down filter; radius ∝ √(charities).
-      State polygons shaded by overall totals. Click a bubble to add a postcode filter, click a state to add a state filter.</div>
-    <div id="map" style="height: 520px; border-radius:6px"></div>
-  </div>
-
-  <div class="card span-4"><h3>Size (filtered)</h3>
-    <div class="chart-wrap"><canvas id="dSize"></canvas></div>
-  </div>
-  <div class="card span-4"><h3>State / reg office (filtered)</h3>
-    <div class="chart-wrap"><canvas id="dState"></canvas></div>
-  </div>
-  <div class="card span-4"><h3>Operating states (filtered)</h3>
-    <div class="chart-wrap"><canvas id="dOps"></canvas></div>
-  </div>
-  <div class="card span-6"><h3>Purposes (filtered)</h3>
-    <div class="chart-wrap tall"><canvas id="dPurpose"></canvas></div>
-  </div>
-  <div class="card span-6"><h3>Beneficiaries (filtered)</h3>
-    <div class="chart-wrap xtall"><canvas id="dBeneficiary"></canvas></div>
-  </div>
-  <div class="card span-6"><h3>Registrations per year (filtered)</h3>
-    <div class="sub">By ACNC registration date</div>
-    <div class="chart-wrap"><canvas id="dRegYear"></canvas></div>
-  </div>
-  <div class="card span-6"><h3>Established per year (filtered)</h3>
-    <div class="sub">By self-reported org establishment date</div>
-    <div class="chart-wrap"><canvas id="dEstYear"></canvas></div>
-  </div>
-  <div class="card span-6"><h3>Towns/cities (filtered) <span class="tabs" data-for="dTowns">
-      <button data-k="top" class="on">Top 20</button><button data-k="bot">Bottom 20</button></span></h3>
-    <div class="sub" id="dTownsSub"></div>
-    <table id="dTowns"><thead><tr><th>Town/City</th><th class="num">Charities</th></tr></thead><tbody></tbody></table>
-  </div>
-  <div class="card span-6"><h3>Postcodes (filtered) <span class="tabs" data-for="dPostcodes">
-      <button data-k="top" class="on">Top 20</button><button data-k="bot">Bottom 20</button></span></h3>
-    <div class="sub" id="dPostcodesSub"></div>
-    <table id="dPostcodes"><thead><tr><th>Postcode</th><th class="num">Charities</th></tr></thead><tbody></tbody></table>
-  </div>
-</section>
-
-<h2 class="section" id="matches">Matching charities (filtered)</h2>
-<div class="ct-controls">
-  <input type="search" id="ctSearch" placeholder="Search name / town, or digits for ABN / postcode…">
-  <button class="btn" id="ctExport">Download CSV</button>
-  <span class="crumb" id="ctCount"></span>
-</div>
-<div class="ct-wrap">
-  <table class="ct-table" id="ctTable">
-    <thead><tr>
-      <th data-sort="name">Charity</th>
-      <th data-sort="state">State</th>
-      <th data-sort="size">Size</th>
-      <th data-sort="town">Town</th>
-      <th data-sort="postcode">Postcode</th>
-      <th>Purposes</th>
-      <th data-sort="flags" class="num">Flags</th>
-      <th data-sort="rp" class="num">Resp.</th>
-    </tr></thead>
-    <tbody></tbody>
-  </table>
-</div>
-<div class="ct-page">
-  <button class="btn" id="pgPrev">← Prev</button>
-  <span id="pgInfo"></span>
-  <button class="btn" id="pgNext">Next →</button>
-</div>
-
-<div class="modal-bg" id="modal"><div class="modal" id="modalInner"></div></div>
 
 <h2 class="section" id="ack">Acknowledgements &amp; attributions</h2>
 <section class="ack-section">
@@ -619,15 +553,6 @@ async function main() {
       ACCENT2, ACCENT,
       () => setSingleFilter('operations', 'Operates overseas'));
   }
-  renderMap(d);
-
-  State.R = await loadRows();
-  document.getElementById('loading').remove();
-  computeYearBounds();
-  initFilterBar();
-  wireTableControls();
-  loadCentroids();
-  applyFilters();
 }
 
 let postcodeCentroids = null;
@@ -1619,65 +1544,29 @@ function activeStateColor() {
 }
 function destroyIfExists(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
 
-/* Click-through from overview charts to the drilldown filter */
-function scrollToDrilldown() {
-  const el = document.getElementById('drilldown');
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+/* Click-through: Analysis page navigates to Discovery page with the filter
+   encoded in the URL hash. Discovery parses the hash on load. */
+function encodeFilterToken(f) {
+  if (typeof f.min === 'number' && typeof f.max === 'number')
+    return `${f.dim}:${f.min}-${f.max}`;
+  return `${f.dim}:${encodeURIComponent(f.value)}`;
 }
-function setSingleFilter(dim, value) {
-  const i = State.filters.findIndex(f => f.dim === dim);
-  if (i >= 0) {
-    State.filters[i].value = value;
-  } else if (State.filters.length < MAX_FILTERS) {
-    State.filters.push({ dim, value });
-  } else {
-    State.filters[State.filters.length - 1] = { dim, value };
-  }
-  renderFilterBar();
-  applyFilters();
-  scrollToDrilldown();
+function goToDiscover(filters) {
+  const hash = '#f=' + filters.map(encodeFilterToken).join(',');
+  location.href = 'discover.html' + hash;
 }
-
-// Apply multiple categorical filters in one go. Each `{dim, value}` replaces
-// an existing same-dim filter, else appends (respecting MAX_FILTERS).
-function setMultiFilter(items) {
-  for (const { dim, value } of items) {
-    const i = State.filters.findIndex(f => f.dim === dim);
-    if (i >= 0) State.filters[i].value = value;
-    else if (State.filters.length < MAX_FILTERS) State.filters.push({ dim, value });
-    else State.filters[State.filters.length - 1] = { dim, value };
-  }
-  renderFilterBar();
-  applyFilters();
-  scrollToDrilldown();
-}
-
-// Dual cooc click: set two filters of the same dim (charities declaring both).
+function setSingleFilter(dim, value) { goToDiscover([{ dim, value }]); }
+function setMultiFilter(items) { goToDiscover(items); }
 function setDualFilter(dim, valA, valB) {
-  State.filters = State.filters.filter(f => f.dim !== dim);
-  const slots = MAX_FILTERS - State.filters.length;
-  if (slots >= 2) State.filters.push({ dim, value: valA }, { dim, value: valB });
-  else if (slots === 1) State.filters.push({ dim, value: valA });
-  else State.filters[State.filters.length - 1] = { dim, value: valA };
-  renderFilterBar();
-  applyFilters();
-  scrollToDrilldown();
+  goToDiscover([{ dim, value: valA }, { dim, value: valB }]);
 }
 function setRangeFilter(dim, a, b) {
-  const [lo, hi] = dimBounds(dim);
-  let mn = Math.max(lo, Math.min(hi, a));
-  let mx = Math.max(lo, Math.min(hi, b));
-  if (mn > mx) [mn, mx] = [mx, mn];
-  const i = State.filters.findIndex(f => f.dim === dim);
-  if (i >= 0) { State.filters[i].min = mn; State.filters[i].max = mx; }
-  else if (State.filters.length < MAX_FILTERS) State.filters.push({ dim, min: mn, max: mx });
-  else State.filters[State.filters.length - 1] = { dim, min: mn, max: mx };
-  renderFilterBar();
-  applyFilters();
-  scrollToDrilldown();
+  if (a > b) [a, b] = [b, a];
+  goToDiscover([{ dim, min: a, max: b }]);
 }
 function setYearRange(a, b) { setRangeFilter('regYear', a, b); }
 function setEstRange(a, b) { setRangeFilter('estYear', a, b); }
+function scrollToDrilldown() {}  // no-op on Analysis page
 function attachPicker(chart, onPick) {
   if (!onPick) return;
   chart.options.onClick = (_evt, els) => {
