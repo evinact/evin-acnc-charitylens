@@ -11,10 +11,10 @@ postcodes_raw.csv
 !animal-protection/rows.json
 !homelessness/charities.csv
 !homelessness/rows.json
-!mt-isa/charities.csv
-!mt-isa/rows.json
-!rockhampton/charities.csv
-!rockhampton/rows.json
+!mt-isa-4825/charities.csv
+!mt-isa-4825/rows.json
+!rockhampton-4700/charities.csv
+!rockhampton-4700/rows.json
 __pycache__/
 *.pyc
 .DS_Store
