@@ -39,18 +39,65 @@ two thematic criteria filters).
 
 Each slice re-uses the three-page structure plus a landing index page.
 
-| Slice                    | Scope                                                           | Pipeline                       |
-| ------------------------ | --------------------------------------------------------------- | ------------------------------ |
-| `peakcare/`              | PeakCare member organisations (82 members → 66 matched, 93 entities) | `match.py` (fuzzy + domain)     |
-| `qatsicpp/`              | QATSICPP member organisations (41 members → 40 matched, 49 entities) | `match.py` (fuzzy + domain)     |
-| `animal-protection/`     | QLD, beneficiary `animals`, purpose `Preventing or relieving suffering of animals`, Australia-only (170) | `filter.py` (direct criteria)   |
-| `homelessness/`          | QLD, beneficiary `People at risk of homelessness`, purpose `Advancing social or public welfare`, Australia-only (837) | `filter.py` (direct criteria)   |
+| Slice                    | Kind      | Scope                                                           | Count |
+| ------------------------ | --------- | --------------------------------------------------------------- | -----:|
+| `peakcare/`              | org       | PeakCare member organisations (82 members matched by website domain + fuzzy name) | 93 entities |
+| `qatsicpp/`              | org       | QATSICPP member organisations (41 members matched)              | 49 entities |
+| `animal-protection/`     | theme     | QLD + beneficiary `animals` + purpose `Preventing or relieving suffering of animals` + Australia-only | 170 |
+| `homelessness/`          | theme     | QLD + beneficiary `People at risk of homelessness` + purpose `Advancing social or public welfare` + Australia-only | 837 |
+| `mt-isa-4825/`           | theme (regional) | Postcode within 200 km of 4825 (Mt Isa) via haversine over postcode centroids | 65 |
+| `rockhampton-4700/`      | theme (regional) | Postcode within 200 km of 4700 (Rockhampton)                         | 369 |
 
 Org-member slices show a co-branded header (org logo left + Evinact logo right)
 and list matched members with their ACNC match status on the landing page.
-Thematic slices show only the Evinact brand and list all charities meeting the
-criteria. All four slices share the full Analysis / Discovery / Extras page
-templates from the root, scoped to their subset.
+Thematic + regional slices show only the Evinact brand and list all charities
+meeting the criteria. All slices share the full Analysis / Discovery / Extras
+page templates from the root, scoped to their subset.
+
+### How a slice is defined
+
+Every slice is driven by a single `slice.json` manifest in its directory.
+Manifest kinds:
+
+```jsonc
+// kind: "org"
+{
+  "id": "peakcare",
+  "kind": "org",
+  "label": "PeakCare Members",
+  "brand": { "logo": "peakcare-logo.svg", "home_url": "...", "list_url": "..." },
+  "source": {
+    "members_file": "members.json",
+    "match": { "strategy": "domain_then_name", "threshold": 0.65 }
+  }
+}
+
+// kind: "theme" (categorical criteria, regional, or both)
+{
+  "id": "homelessness",
+  "kind": "theme",
+  "label": "QLD Homelessness",
+  "brand": {},
+  "criteria": {
+    "state": "QLD",
+    "beneficiaries": ["People_at_risk_of_homelessness"],
+    "purposes": ["Advancing_social_or_public_welfare"],
+    "operations": "australia_only",
+    // "postcodes": ["4825", "4824", ...],           // explicit list (optional)
+    // "postcode_radius": { "center": "4825", "km": 200 }  // haversine (optional)
+  }
+}
+```
+
+All matching + filtering logic lives in `lib/slice_build.py`. Entry points:
+
+- `python3 build_slice.py <id>` — build + validate one slice
+- `python3 build_all_slices.py` — auto-discover every `*/slice.json` and build
+
+Adding a new slice = `mkdir newslice`, write `slice.json`, drop a `members.json`
+(if `org`) or set `criteria` (if `theme`), copy an existing slice's HTML pages
+as a starting point. CI (`.github/workflows/refresh.yml`) picks it up with
+no workflow edit.
 
 ## Build
 
@@ -75,13 +122,11 @@ python3 build.py
 python3 build_postcodes.py   # fetches matthewproctor/australianpostcodes
 python3 build_countries.py   # fetches eesur/country-codes-lat-long
 
-# scoped slices — organisation-member
-(cd peakcare  && python3 match.py  && python3 ../build.py)
-(cd qatsicpp  && python3 match.py  && python3 ../build.py)
-
-# scoped slices — thematic
-(cd animal-protection && python3 filter.py && python3 ../build.py)
-(cd homelessness      && python3 filter.py && python3 ../build.py)
+# scoped slices (all kinds — discovered via slice.json manifests)
+python3 build_all_slices.py            # all slices
+# or one at a time:
+python3 build_slice.py peakcare
+python3 build_slice.py mt-isa-4825
 ```
 
 ## Serve
@@ -104,9 +149,10 @@ if the gzip stream API is unavailable.
 1. Fetch the ACNC CSV.
 2. `sha256sum` the fetched file; compare against `.data_hash`.
 3. If unchanged, no-op.
-4. If changed: rebuild the full register (`build.py`), then loop over each
-   scoped slice — organisation-member slices run `match.py` then `build.py`;
-   thematic slices run `filter.py` then `build.py`.
+4. If changed: rebuild the full register (`build.py`), then run
+   `build_all_slices.py` which auto-discovers every `*/slice.json` and
+   dispatches to the right pipeline (org match vs theme filter) via
+   `lib/slice_build.py`.
 5. Commit the artifacts (full + all four slices) and push. GitHub Pages
    serves from `main` so the site reflects the new snapshot within minutes.
 
@@ -125,19 +171,25 @@ country_centroids.json  ISO3 -> {name, lat, lon} lookup (243 entries, ~12 KB)
 concept.txt             Original brief
 history.json            Snapshot time series
 
-peakcare/               PeakCare members slice (member logo + co-brand)
+lib/slice_build.py      Shared slice-build library (match + filter + validate)
+build_slice.py          CLI: build + validate a single slice by id
+build_all_slices.py     Auto-discover + build every */slice.json
+
+peakcare/               PeakCare members slice (org, co-branded)
+  slice.json            Manifest (kind=org, brand, source)
+  members.json          Curated external list (name + url)
+  members_matched.json  Match output
   index.html            Members Index landing
   analysis.html / discover.html / extras.html   Same templates, scoped
-  members.json          Curated external list (name + url)
-  match.py              Domain + fuzzy-name matcher against the master CSV
-  members_matched.json  Match output
   charities.csv         Subset CSV (fed to build.py)
   data.json / rows.json / rows.json.gzdata / history.json
   peakcare-logo.svg     Member-org brand asset
 
-qatsicpp/               Same pattern as peakcare/
-animal-protection/      Theme slice: filter.py + theme_summary.json (no org logo)
-homelessness/           Same as animal-protection/
+qatsicpp/               Same shape as peakcare/
+animal-protection/      Theme slice (kind=theme): slice.json + theme_summary.json
+homelessness/           Same shape as animal-protection/
+mt-isa-4825/            Regional theme slice: slice.json uses postcode_radius
+rockhampton-4700/       Regional theme slice: postcode_radius 200 km of 4700
 
 .github/workflows/refresh.yml   Daily cron
 .gitignore              Ignores raw charities.csv (ships derived subsets)
