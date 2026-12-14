@@ -384,10 +384,18 @@ async function renderLocMap(d, states) {
   const INIT = { center: [-27, 134], zoom: 4 };
   const map = L.map('locMap', { zoomControl: true, attributionControl: true })
     .setView(INIT.center, INIT.zoom);
-  L.maplibreGL({
+  const basemap = L.maplibreGL({
     style: 'https://tiles.openfreemap.org/styles/dark',
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://openfreemap.org">OpenFreeMap</a>',
   }).addTo(map);
+  try {
+    const gl = basemap.getMaplibreMap && basemap.getMaplibreMap();
+    const install = () => gl && gl.on('styleimagemissing', e => {
+      if (!gl.hasImage(e.id)) gl.addImage(e.id, { width:1, height:1, data: new Uint8Array(4) });
+    });
+    if (gl && gl.isStyleLoaded()) install();
+    else if (gl) gl.once('load', install);
+  } catch (_) {}
   // reset control
   const ctl = L.control({ position: 'topleft' });
   ctl.onAdd = () => {

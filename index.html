@@ -841,12 +841,31 @@ function addResetControl(map, latlng, zoom) {
 }
 
 function addBasemap(map) {
-  return L.maplibreGL({
+  const layer = L.maplibreGL({
     style: 'https://tiles.openfreemap.org/styles/dark',
     attribution:
       '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · ' +
       '<a href="https://openfreemap.org">OpenFreeMap</a>',
   }).addTo(map);
+  suppressMissingSpriteImages(layer);
+  return layer;
+}
+
+// OpenFreeMap's GL style occasionally requests sprite images (e.g. "circle-11")
+// that aren't present, logging MapLibre errors. Register a transparent 1x1
+// placeholder so missing-image requests resolve quietly.
+function suppressMissingSpriteImages(layer) {
+  try {
+    const gl = layer.getMaplibreMap && layer.getMaplibreMap();
+    if (!gl) return;
+    const install = () => gl.on('styleimagemissing', e => {
+      if (!gl.hasImage(e.id)) {
+        gl.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) });
+      }
+    });
+    if (gl.isStyleLoaded()) install();
+    else gl.once('load', install);
+  } catch (_) { /* best-effort */ }
 }
 
 // ----- Overview map: static state choropleth + postcode bubbles by size bucket -----
