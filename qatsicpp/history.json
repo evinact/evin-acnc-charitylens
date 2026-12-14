@@ -33,6 +33,40 @@
         "VIC": 1
       },
       "total": 49
+    },
+    {
+      "built_at": "2026-12-14T08:09:35Z",
+      "has_website": 40,
+      "hpc": 3,
+      "overseas": 33,
+      "pbi": 38,
+      "purpose": {
+        "Culture": 11,
+        "Education": 9,
+        "Health": 13,
+        "Human rights": 2,
+        "Law/policy change": 2,
+        "Public benefit (other)": 5,
+        "Reconciliation": 6,
+        "Religion": 1,
+        "Security/safety": 2,
+        "Social welfare": 23
+      },
+      "size": {
+        "Large": 25,
+        "Medium": 6,
+        "Small": 9,
+        "Unknown": 9
+      },
+      "source_sha256": "a3084ebcbd5f87e8f1977a700db54958514083667ab67062f9cced8d49877ed7",
+      "state": {
+        "NSW": 2,
+        "Other/Unknown": 1,
+        "QLD": 44,
+        "SA": 1,
+        "VIC": 1
+      },
+      "total": 49
     }
   ]
 }

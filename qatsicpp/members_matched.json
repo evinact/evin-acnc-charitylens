@@ -161,6 +161,14 @@
       "member_url": "https://capeyorkpartnership.org.au"
     },
     {
+      "abn": "47298315697",
+      "charity_legal_name": "Kurbingui Youth Development Limited",
+      "domain": "kurbingui.org.au",
+      "match": "domain",
+      "member_name": "Kurbingui Youth and Family Development",
+      "member_url": "https://www.kurbingui.org.au"
+    },
+    {
       "abn": "26601820535",
       "charity_legal_name": "Cherbourg Regional Aboriginal and Islander Community Controlled Health Services Ltd",
       "domain": "craicchs.org",
@@ -175,14 +183,6 @@
       "match": "domain",
       "member_name": "Mununjali Housing and Development Company Ltd.",
       "member_url": "http://mununjali.com.au"
-    },
-    {
-      "abn": "47298315697",
-      "charity_legal_name": "Kurbingui Youth Development Limited",
-      "domain": "kurbingui.org.au",
-      "match": "domain",
-      "member_name": "Kurbingui Youth and Family Development",
-      "member_url": "https://www.kurbingui.org.au"
     },
     {
       "abn": "15065676717",

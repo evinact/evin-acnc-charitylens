@@ -1,5 +1,5 @@
 {
-  "count": 170,
+  "count": 158,
   "criteria": {
     "beneficiaries": [
       "animals"
@@ -146,14 +146,6 @@
       "size": "Medium",
       "town": "Charleville",
       "website": "www.aussiehelpers.org.au"
-    },
-    {
-      "abn": "46952609091",
-      "name": "Aussie Native Rescue Inc.",
-      "postcode": "4610",
-      "size": "Small",
-      "town": "Kingaroy",
-      "website": ""
     },
     {
       "abn": "54489707373",
@@ -308,6 +300,14 @@
       "website": "www.capricornanimalaid.org.au"
     },
     {
+      "abn": "98687905326",
+      "name": "CAPRICORN CAVES GEONATURE CONSERVATION FOUNDATION LTD",
+      "postcode": "4702",
+      "size": "Small",
+      "town": "The Caves",
+      "website": "www.geonature.org.au"
+    },
+    {
       "abn": "28709153342",
       "name": "Cavalier King Charles Spaniel Rescue Qld Inc",
       "postcode": "4213",
@@ -460,14 +460,6 @@
       "website": "foundhearts.com.au"
     },
     {
-      "abn": "73967710647",
-      "name": "Fraser Coast Cat Rescue Inc",
-      "postcode": "4655",
-      "size": "Small",
-      "town": "Point Vernon",
-      "website": "http://frasercoastcatrescue.wix.com/fccr"
-    },
-    {
       "abn": "55266508998",
       "name": "Fraser Coast Wildlife Sanctuary Inc",
       "postcode": "4650",
@@ -500,14 +492,6 @@
       "website": "https://www.frogsafe.org.au"
     },
     {
-      "abn": "53492547310",
-      "name": "Furry Friends Animal Rescue Qld Inc",
-      "postcode": "4221",
-      "size": "Small",
-      "town": "Elanora",
-      "website": "http://www.furryfriendsqld.org.au"
-    },
-    {
       "abn": "75209592824",
       "name": "Gladstone Animal Rescue Group Inc.",
       "postcode": "4680",
@@ -538,14 +522,6 @@
       "size": "Small",
       "town": "Ormeau",
       "website": "https://www.greys2ndchance.com.au/"
-    },
-    {
-      "abn": "50821518525",
-      "name": "gympie wildlife rescue inc.",
-      "postcode": "4570",
-      "size": "Small",
-      "town": "GYMPIE",
-      "website": "www.gympiewildliferescue.com.au"
     },
     {
       "abn": "33650210398",
@@ -652,14 +628,6 @@
       "website": "www.jimnafiretower.com"
     },
     {
-      "abn": "30517799668",
-      "name": "Junction Mountain Sanctuary Trust",
-      "postcode": "4674",
-      "size": "Small",
-      "town": "Rosedale",
-      "website": ""
-    },
-    {
       "abn": "41332697422",
       "name": "Kangaby Wildlife",
       "postcode": "4674",
@@ -700,14 +668,6 @@
       "website": "www.klaws.org.au"
     },
     {
-      "abn": "36443408793",
-      "name": "Korrorook Wildlife Rehabilitation and Conservation Centre of Northern Australia",
-      "postcode": "4870",
-      "size": "Small",
-      "town": "Aeroglen",
-      "website": "https://www.facebook.com/KorrorookWildlife"
-    },
-    {
       "abn": "73692592770",
       "name": "Labrador Retriever Rescue Australia",
       "postcode": "4311",
@@ -722,14 +682,6 @@
       "size": "Small",
       "town": "",
       "website": "https://ww.lasi.org.au"
-    },
-    {
-      "abn": "16471344885",
-      "name": "Life for Wildlife",
-      "postcode": "4520",
-      "size": "Small",
-      "town": "Yugar",
-      "website": "www.lifeforwildlife.org.au"
     },
     {
       "abn": "15643053552",
@@ -884,14 +836,6 @@
       "website": "http://www.pawprintscaninerescue.com"
     },
     {
-      "abn": "47612690089",
-      "name": "Pawprint Foundation Ltd",
-      "postcode": "4510",
-      "size": "Small",
-      "town": "UPPER CABOOLTURE",
-      "website": ""
-    },
-    {
       "abn": "56386415917",
       "name": "Pine Rivers Koala Care Association Inc",
       "postcode": "4500",
@@ -978,14 +922,6 @@
       "size": "Small",
       "town": "Jimboomba",
       "website": "https://retiredgreys.online"
-    },
-    {
-      "abn": "30181508810",
-      "name": "Rocky's Rescue",
-      "postcode": "4021",
-      "size": "Small",
-      "town": "Kippa-ring",
-      "website": "www.rockysrescuegp.com"
     },
     {
       "abn": "97212703053",
@@ -1196,14 +1132,6 @@
       "website": "https://tolgabathospital.org"
     },
     {
-      "abn": "17850259105",
-      "name": "Toowoomba Guinea Pig Rescue",
-      "postcode": "4350",
-      "size": "Small",
-      "town": "South Toowoomba",
-      "website": "toowoombaguineapigrescue.godaddysites.com"
-    },
-    {
       "abn": "63553376626",
       "name": "Touching Hearts Animal Rescue Inc",
       "postcode": "4655",
@@ -1218,14 +1146,6 @@
       "size": "Small",
       "town": "Douglas",
       "website": "https://www.facebook.com/people/TALE-Townsville-Against-Live-Export/100068734420477/"
-    },
-    {
-      "abn": "20441706393",
-      "name": "Townsville Bat and Wildlife Rescue Inc",
-      "postcode": "4181",
-      "size": "Small",
-      "town": "Derragun",
-      "website": ""
     },
     {
       "abn": "74637521576",
@@ -1258,14 +1178,6 @@
       "size": "Small",
       "town": "Boonooroo",
       "website": "www.turtlesintroublerescue.org.au"
-    },
-    {
-      "abn": "73236435718",
-      "name": "Warrego Wildlife Rescue Rehabilitation & Education Inc",
-      "postcode": "4467",
-      "size": "Small",
-      "town": "Mungallala",
-      "website": "warregowildlife.org.au"
     },
     {
       "abn": "60756762974",
@@ -1330,14 +1242,6 @@
       "size": "Small",
       "town": "Murphys Creek",
       "website": "www.wildliferescueeducation.org"
-    },
-    {
-      "abn": "45716396152",
-      "name": "Wildlife Rescue South Burnett Inc.",
-      "postcode": "4605",
-      "size": "Small",
-      "town": "Moondooner",
-      "website": ""
     },
     {
       "abn": "72640803482",

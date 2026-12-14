@@ -36,6 +36,43 @@
         "WA": 1
       },
       "total": 93
+    },
+    {
+      "built_at": "2026-12-14T08:09:29Z",
+      "has_website": 89,
+      "hpc": 1,
+      "overseas": 64,
+      "pbi": 82,
+      "purpose": {
+        "Culture": 4,
+        "Education": 6,
+        "Health": 13,
+        "Human rights": 5,
+        "Law/policy change": 2,
+        "Public benefit (other)": 17,
+        "Reconciliation": 6,
+        "Religion": 3,
+        "Security/safety": 4,
+        "Social welfare": 60
+      },
+      "size": {
+        "Large": 59,
+        "Medium": 6,
+        "Small": 22,
+        "Unknown": 6
+      },
+      "source_sha256": "d0e59944670aa84047c53e03ecb02c3c583f9bdcde351a63214ce9028407a94f",
+      "state": {
+        "NSW": 27,
+        "NT": 1,
+        "Other/Unknown": 4,
+        "QLD": 51,
+        "SA": 2,
+        "TAS": 1,
+        "VIC": 6,
+        "WA": 1
+      },
+      "total": 93
     }
   ]
 }

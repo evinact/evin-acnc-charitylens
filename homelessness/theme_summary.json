@@ -1,5 +1,5 @@
 {
-  "count": 837,
+  "count": 816,
   "criteria": {
     "beneficiaries": [
       "People_at_risk_of_homelessness"
@@ -76,14 +76,6 @@
       "website": "http://www.abilityenterprises.com.au"
     },
     {
-      "abn": "57050218568",
-      "name": "Abis Community Co-Op Society",
-      "postcode": "4812",
-      "size": "Small",
-      "town": "Gulliver",
-      "website": ""
-    },
-    {
       "abn": "70010113685",
       "name": "Aboriginal & Islanders Christian Community Centres Ltd",
       "postcode": "4121",
@@ -122,14 +114,6 @@
       "size": "Small",
       "town": "Robina",
       "website": "www.abundantstorehouse.org"
-    },
-    {
-      "abn": "40656890176",
-      "name": "ACCORD CARE COMMUNITY OUTREACH LTD.",
-      "postcode": "4114",
-      "size": "Small",
-      "town": "Logan Central",
-      "website": ""
     },
     {
       "abn": "43074257588",
@@ -183,7 +167,7 @@
       "abn": "84010124651",
       "name": "Aged And Disabled Persons Hostel And Welfare Association",
       "postcode": "4169",
-      "size": "Large",
+      "size": "Medium",
       "town": "East Brisbane",
       "website": "www.adphwa.org"
     },
@@ -193,14 +177,6 @@
       "postcode": "4870",
       "size": "Small",
       "town": "Bungalow",
-      "website": ""
-    },
-    {
-      "abn": "98098199832",
-      "name": "ALNGITH CORPORATION LIMITED",
-      "postcode": "4874",
-      "size": "Medium",
-      "town": "Evans Landing",
       "website": ""
     },
     {
@@ -313,7 +289,7 @@
       "postcode": "4870",
       "size": "Medium",
       "town": "Cairns North",
-      "website": "https://www.aspirecommunity.com.au"
+      "website": "https://www.field2future.com.au"
     },
     {
       "abn": "87693062903",
@@ -338,14 +314,6 @@
       "size": "Medium",
       "town": "Nambour",
       "website": "auslivingsupport.org.au"
-    },
-    {
-      "abn": "49661257709",
-      "name": "AUSSIE HOUSE RULES LTD",
-      "postcode": "4670",
-      "size": "",
-      "town": "Bargara",
-      "website": ""
     },
     {
       "abn": "39619682816",
@@ -516,14 +484,6 @@
       "website": "http://www.bambooprojects.org"
     },
     {
-      "abn": "63660370310",
-      "name": "BANA BUBU LTD",
-      "postcode": "4880",
-      "size": "",
-      "town": "Mareeba",
-      "website": ""
-    },
-    {
       "abn": "24873606625",
       "name": "Band Of Brothers Qld Inc",
       "postcode": "4019",
@@ -551,7 +511,7 @@
       "abn": "14732469366",
       "name": "Bayside Shelter Inc",
       "postcode": "4178",
-      "size": "",
+      "size": "Small",
       "town": "Wynnum",
       "website": "https://www.baysideshelter.org.au"
     },
@@ -678,9 +638,9 @@
     {
       "abn": "77665296506",
       "name": "BIRCH FOUNDATION LTD",
-      "postcode": "4217",
+      "postcode": "4215",
       "size": "Small",
-      "town": "Bundall",
+      "town": "Southport",
       "website": "https://www.birchfoundation.org.au"
     },
     {
@@ -706,14 +666,6 @@
       "size": "Small",
       "town": "FLINDERS VIEW",
       "website": "https://www.bgacorp.com.au"
-    },
-    {
-      "abn": "49435780164",
-      "name": "Boots For One and All Community Inc.",
-      "postcode": "4221",
-      "size": "Small",
-      "town": "Palm Beach",
-      "website": "www.bootsforoneandall.com.au"
     },
     {
       "abn": "74116939538",
@@ -1388,14 +1340,6 @@
       "website": "www.chl.org.au"
     },
     {
-      "abn": "54418832114",
-      "name": "COMMUNITY IMPACT ASSOCIATION INCORPORATED",
-      "postcode": "4507",
-      "size": "Small",
-      "town": "Bongaree",
-      "website": ""
-    },
-    {
       "abn": "51145751837",
       "name": "Community Learning Ltd",
       "postcode": "4034",
@@ -1498,14 +1442,6 @@
       "size": "Small",
       "town": "Nambour",
       "website": "www.corecapacityinc.au"
-    },
-    {
-      "abn": "68662710929",
-      "name": "CORE COMMUNITY FOUNDATION LTD",
-      "postcode": "4031",
-      "size": "",
-      "town": "Gordon Park",
-      "website": "https://coredisabilitynetwork.com.au/"
     },
     {
       "abn": "56851409976",
@@ -1713,7 +1649,7 @@
       "postcode": "4350",
       "size": "Small",
       "town": "East Toowoomba",
-      "website": "www.new.eastcreek.com.au"
+      "website": "www.eastcreek.com.au"
     },
     {
       "abn": "38649421956",
@@ -1794,14 +1730,6 @@
       "size": "Small",
       "town": "Withcott",
       "website": ""
-    },
-    {
-      "abn": "52612940780",
-      "name": "End All Domestic Violence Ltd",
-      "postcode": "4230",
-      "size": "Small",
-      "town": "Robina Town Centre",
-      "website": "www.endalldv.org.au"
     },
     {
       "abn": "52682218601",
@@ -1932,14 +1860,6 @@
       "website": "www.flexi.org.au"
     },
     {
-      "abn": "20372976824",
-      "name": "FNQ Emergency Services Association Inc",
-      "postcode": "4865",
-      "size": "",
-      "town": "Gordonvale",
-      "website": "www.fnqesa.org.au"
-    },
-    {
       "abn": "29450157531",
       "name": "Food Relief Capricorn Coast Inc",
       "postcode": "4703",
@@ -1975,7 +1895,7 @@
       "abn": "30326711872",
       "name": "FOSSUNG MULTICULTURAL AND EDUCATION SERVICES INC",
       "postcode": "4306",
-      "size": "",
+      "size": "Small",
       "town": "White Rock",
       "website": "https://www.fmaes.com.au/"
     },
@@ -2095,7 +2015,7 @@
       "abn": "99770318591",
       "name": "Global Soul",
       "postcode": "4870",
-      "size": "",
+      "size": "Small",
       "town": "Cairns North",
       "website": "https://www.globalsoul.org.au"
     },
@@ -2132,14 +2052,6 @@
       "website": ""
     },
     {
-      "abn": "99226917395",
-      "name": "Gold Coast Rainbow Communities Queensland Incorporated",
-      "postcode": "4221",
-      "size": "",
-      "town": "Palm Beach",
-      "website": "www.gcrainbowcommunities.com"
-    },
-    {
       "abn": "28233206511",
       "name": "Goobidi-Bamanga Community Advancement Cooperative Society Limited",
       "postcode": "4873",
@@ -2154,14 +2066,6 @@
       "size": "",
       "town": "Burleigh Heads",
       "website": ""
-    },
-    {
-      "abn": "75991044931",
-      "name": "Goodna Street Life Inc.",
-      "postcode": "4300",
-      "size": "Medium",
-      "town": "Goodna",
-      "website": "https://goodnastreetlife.org.au"
     },
     {
       "abn": "22687365546",
@@ -2186,6 +2090,14 @@
       "size": "Small",
       "town": "West End",
       "website": "https://www.groundedliving.org.au"
+    },
+    {
+      "abn": "12008485827",
+      "name": "GROW",
+      "postcode": "4121",
+      "size": "Large",
+      "town": "Holland Park",
+      "website": "www.grow.org.au"
     },
     {
       "abn": "72667414628",
@@ -2233,14 +2145,6 @@
       "postcode": "4163",
       "size": "Small",
       "town": "Cleveland",
-      "website": ""
-    },
-    {
-      "abn": "74659053380",
-      "name": "HASSLE FREE HAMPERS LIMITED",
-      "postcode": "4005",
-      "size": "",
-      "town": "New Farm",
       "website": ""
     },
     {
@@ -2356,6 +2260,14 @@
       "website": "http://hersolidground.org.au"
     },
     {
+      "abn": "17992708637",
+      "name": "Herd Together Inc",
+      "postcode": "4510",
+      "size": "Small",
+      "town": "Bellmere",
+      "website": "www.herdtogetherinc.org"
+    },
+    {
       "abn": "33665588367",
       "name": "HILLTOP CARING FOUNDATION LTD",
       "postcode": "4300",
@@ -2390,9 +2302,9 @@
     {
       "abn": "74684467141",
       "name": "HOMES FROM ANGELS PTY LTD",
-      "postcode": "4078",
+      "postcode": "4301",
       "size": "",
-      "town": "Forest Lake",
+      "town": "Redbank Plains",
       "website": "www.homesfromangels.com"
     },
     {
@@ -2708,16 +2620,16 @@
       "website": "www.iasaq.com.au"
     },
     {
-      "abn": "16934962674",
-      "name": "ISLAMIC SOCIETY OF ALGESTER INC",
-      "postcode": "4115",
-      "size": "",
-      "town": "Algester",
-      "website": "https://www.isoa.com.au/"
-    },
-    {
       "abn": "27304843699",
       "name": "Islamic Unity of Brisbane",
+      "postcode": "4127",
+      "size": "",
+      "town": "Springwood",
+      "website": ""
+    },
+    {
+      "abn": "20911381858",
+      "name": "IUB Charitable Trust",
       "postcode": "4127",
       "size": "",
       "town": "Springwood",
@@ -2745,6 +2657,14 @@
       "postcode": "4215",
       "size": "Small",
       "town": "Southport",
+      "website": ""
+    },
+    {
+      "abn": "51989856979",
+      "name": "Jewish Help in Need Society of Queensland",
+      "postcode": "4064",
+      "size": "Small",
+      "town": "Paddington",
       "website": ""
     },
     {
@@ -3012,14 +2932,6 @@
       "website": "https://libertywomensfoundation.org.au/"
     },
     {
-      "abn": "70668402819",
-      "name": "LIBERTY'S LIFE EMPOWERMENT PROJECT LTD.",
-      "postcode": "4740",
-      "size": "",
-      "town": "North Mackay",
-      "website": ""
-    },
-    {
       "abn": "90608488008",
       "name": "Life Care Mundubbera Ltd",
       "postcode": "4626",
@@ -3089,6 +3001,14 @@
       "postcode": "4870",
       "size": "",
       "town": "MANUNDA",
+      "website": ""
+    },
+    {
+      "abn": "12661206006",
+      "name": "LIGHTHOUSE COMMUNITY CONNECTIONS LTD",
+      "postcode": "4078",
+      "size": "",
+      "town": "Ellen Grove",
       "website": ""
     },
     {
@@ -3519,7 +3439,7 @@
       "abn": "20671319950",
       "name": "Mareeba Community Centre Inc.",
       "postcode": "4880",
-      "size": "Medium",
+      "size": "Large",
       "town": "Mareeba",
       "website": "www.mccinc.org.au"
     },
@@ -3553,7 +3473,7 @@
       "postcode": "4558",
       "size": "Medium",
       "town": "Cotton Tree",
-      "website": "maroochync.org.au"
+      "website": "www.maroochync.org.au"
     },
     {
       "abn": "13678368468",
@@ -3793,7 +3713,7 @@
       "postcode": "4216",
       "size": "",
       "town": "Biggera Waters",
-      "website": ""
+      "website": "https://www.mycommunityrescueinc.org.au"
     },
     {
       "abn": "87748731816",
@@ -3810,14 +3730,6 @@
       "size": "",
       "town": "Burpengary",
       "website": "https://www.nthreec.org/n3c-care"
-    },
-    {
-      "abn": "46688234773",
-      "name": "NAHV SPV NO. 1 LTD",
-      "postcode": "4064",
-      "size": "",
-      "town": "Milton",
-      "website": ""
     },
     {
       "abn": "57696242850",
@@ -4228,14 +4140,6 @@
       "website": "www.preciouslittlediamonds.com"
     },
     {
-      "abn": "30627530849",
-      "name": "Prestige Staffing Solutions Ltd",
-      "postcode": "4215",
-      "size": "Large",
-      "town": "Southport",
-      "website": "www.prestigestaffingsolutions.org.au"
-    },
-    {
       "abn": "45638867704",
       "name": "PROJECT DIGNITY LTD",
       "postcode": "4064",
@@ -4266,14 +4170,6 @@
       "size": "Large",
       "town": "Charters Towers City",
       "website": "http://www.prospect.org.au"
-    },
-    {
-      "abn": "50813249203",
-      "name": "PROSPERITY OF DEVELOPMENT INC.",
-      "postcode": "4119",
-      "size": "",
-      "town": "Underwood",
-      "website": "https://www.facebook.com/profile.php?id=100089057685752"
     },
     {
       "abn": "43753446272",
@@ -4340,14 +4236,6 @@
       "website": "https://qdfva.org.au/"
     },
     {
-      "abn": "97665958878",
-      "name": "QUEENSLAND HOUSING ASSISTANCE FUND LTD",
-      "postcode": "4504",
-      "size": "",
-      "town": "Narangba",
-      "website": "www.qhaf.org.au"
-    },
-    {
       "abn": "81312848643",
       "name": "Queensland Jewish Community Services Inc.",
       "postcode": "4053",
@@ -4366,9 +4254,9 @@
     {
       "abn": "30936945617",
       "name": "Queensland Sexual Assault Network Inc.",
-      "postcode": "4814",
+      "postcode": "4000",
       "size": "Small",
-      "town": "Aitkenvale",
+      "town": "Brisbane City",
       "website": "www.qsan.org.au"
     },
     {
@@ -4572,14 +4460,6 @@
       "website": "https://www.raq.org.au/"
     },
     {
-      "abn": "99633892958",
-      "name": "RESET SUPPORT SERVICE LIMITED",
-      "postcode": "4556",
-      "size": "Small",
-      "town": "Buderim",
-      "website": "www.resetsupportservice.org.au"
-    },
-    {
       "abn": "47552535661",
       "name": "Respect Inc",
       "postcode": "4006",
@@ -4722,14 +4602,6 @@
       "size": "Small",
       "town": "Moorooka",
       "website": "https://risewhichwayinc.com"
-    },
-    {
-      "abn": "79754585326",
-      "name": "ROADIES RETREAT INC",
-      "postcode": "4500",
-      "size": "Small",
-      "town": "Brendale",
-      "website": "https://www.facebook.com/Roadies-Retreat-103660874434886/?modal=admin_todo_tour"
     },
     {
       "abn": "48647866439",
@@ -5020,14 +4892,6 @@
       "website": "smartlivingsocietylimited.org/"
     },
     {
-      "abn": "70631611339",
-      "name": "SMBI CLT LIMITED",
-      "postcode": "4184",
-      "size": "Small",
-      "town": "Russell Island",
-      "website": "http://www.smbi-clt.org.au"
-    },
-    {
       "abn": "81460723539",
       "name": "Social Enterprise Loan Fund",
       "postcode": "4068",
@@ -5066,14 +4930,6 @@
       "size": "Small",
       "town": "Springwood",
       "website": ""
-    },
-    {
-      "abn": "73772484210",
-      "name": "Soul Soup Australia",
-      "postcode": "4215",
-      "size": "Small",
-      "town": "Labrador",
-      "website": "www.facebook.com/soulsoupaustralia"
     },
     {
       "abn": "32151395033",
@@ -5178,14 +5034,6 @@
       "size": "Small",
       "town": "Bunya",
       "website": "www.stationeryaid.org"
-    },
-    {
-      "abn": "21108338968",
-      "name": "Stead House",
-      "postcode": "4650",
-      "size": "Small",
-      "town": "Maryborough",
-      "website": ""
     },
     {
       "abn": "87372680578",
@@ -5396,14 +5244,6 @@
       "website": "www.theincrowd.com.au"
     },
     {
-      "abn": "73828010660",
-      "name": "The Accelerate Foundation",
-      "postcode": "4505",
-      "size": "Small",
-      "town": "Burpengary",
-      "website": ""
-    },
-    {
       "abn": "50682261392",
       "name": "THE AIM HIGHER ACADEMY LTD",
       "postcode": "4128",
@@ -5458,6 +5298,14 @@
       "size": "Medium",
       "town": "Goodna",
       "website": "www.tbssinc.com.au"
+    },
+    {
+      "abn": "47699686649",
+      "name": "THE BLANK CHEQUE MOVEMENT LTD",
+      "postcode": "4700",
+      "size": "",
+      "town": "Rockhampton City",
+      "website": "https://blankcheque.com.au/the-movement"
     },
     {
       "abn": "54216065828",
@@ -5556,6 +5404,14 @@
       "website": "www.homeassistservices.com.au"
     },
     {
+      "abn": "12685600873",
+      "name": "THE CUSTODIAN WAY FOUNDATION LTD",
+      "postcode": "4005",
+      "size": "Small",
+      "town": "New Farm",
+      "website": "https://www.thecustodianway.com/foundation/"
+    },
+    {
       "abn": "19078012576",
       "name": "The Dr Edward Koch Foundation Limited",
       "postcode": "4870",
@@ -5586,14 +5442,6 @@
       "size": "Small",
       "town": "Beaconsfield",
       "website": "www.theheldproject.org"
-    },
-    {
-      "abn": "63641317991",
-      "name": "The HELP Charity Ltd",
-      "postcode": "4220",
-      "size": "",
-      "town": "Burleigh Heads",
-      "website": "www.thehelpcharity.com"
     },
     {
       "abn": "66438348129",
@@ -5660,14 +5508,6 @@
       "website": "www.tomnet.org.au"
     },
     {
-      "abn": "49898196890",
-      "name": "The OzGeeOm Trust",
-      "postcode": "4152",
-      "size": "Small",
-      "town": "Carindale",
-      "website": "https://www.ozgeeom.org"
-    },
-    {
       "abn": "67663295761",
       "name": "THE PACKED WITH CARE FOUNDATION LIMITED",
       "postcode": "4300",
@@ -5681,7 +5521,7 @@
       "postcode": "4163",
       "size": "Small",
       "town": "Cleveland",
-      "website": "www.thepeoplesmission.com.au"
+      "website": "thepeoplesmission.com.au"
     },
     {
       "abn": "52171182035",
@@ -5810,14 +5650,6 @@
       "size": "Medium",
       "town": "Bundall",
       "website": ""
-    },
-    {
-      "abn": "26402810198",
-      "name": "The Trustee for Gold Coin Heroes Foundation",
-      "postcode": "4020",
-      "size": "Small",
-      "town": "Redcliffe",
-      "website": "https://www.facebook.com/Gold-Coin-Heroes-Foundation-103472744641624/"
     },
     {
       "abn": "85763061657",
@@ -6244,14 +6076,6 @@
       "website": "www.victorious.org.au"
     },
     {
-      "abn": "71651626087",
-      "name": "VICTORY 777 LTD",
-      "postcode": "4215",
-      "size": "Small",
-      "town": "Labrador",
-      "website": ""
-    },
-    {
       "abn": "15645954551",
       "name": "Village Community Services Inc.",
       "postcode": "4210",
@@ -6538,6 +6362,14 @@
       "size": "Small",
       "town": "Bridgeman Downs",
       "website": "blind.golf"
+    },
+    {
+      "abn": "50338047750",
+      "name": "World Homeless Institute Incorporated",
+      "postcode": "4163",
+      "size": "Small",
+      "town": "Cleveland",
+      "website": "http://everlived.com"
     },
     {
       "abn": "95154368804",
