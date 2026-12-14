@@ -1,0 +1,41 @@
+{
+  "entries": [
+    {
+      "built_at": "2026-12-14T03:51:42Z",
+      "has_website": 89,
+      "hpc": 1,
+      "overseas": 63,
+      "pbi": 82,
+      "purpose": {
+        "Culture": 4,
+        "Education": 6,
+        "Health": 13,
+        "Human rights": 5,
+        "Law/policy change": 2,
+        "Public benefit (other)": 17,
+        "Reconciliation": 6,
+        "Religion": 3,
+        "Security/safety": 4,
+        "Social welfare": 60
+      },
+      "size": {
+        "Large": 59,
+        "Medium": 6,
+        "Small": 22,
+        "Unknown": 6
+      },
+      "source_sha256": "3953b69cd72829cb23e6c8b4b6e4e391690db93c38a823f1af1ae85f0065c3e3",
+      "state": {
+        "NSW": 27,
+        "NT": 1,
+        "Other/Unknown": 4,
+        "QLD": 51,
+        "SA": 2,
+        "TAS": 1,
+        "VIC": 6,
+        "WA": 1
+      },
+      "total": 93
+    }
+  ]
+}

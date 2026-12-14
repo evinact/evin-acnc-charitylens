@@ -1,6 +1,10 @@
 charities.csv
 rows.json
 postcodes_raw.csv
+
+# PeakCare subset artifacts: ship the derived subset so the scoped site works.
+!peakcare/charities.csv
+!peakcare/rows.json
 __pycache__/
 *.pyc
 .DS_Store
