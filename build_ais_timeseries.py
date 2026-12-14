@@ -38,6 +38,54 @@ def build_header_map(fieldnames):
         return None
     return get
 
+def iter_rows_csv(path):
+    with path.open(newline='', encoding='utf-8-sig', errors='replace') as f:
+        r = csv.DictReader(f)
+        header = r.fieldnames or []
+        yield header
+        for row in r:
+            yield row
+
+def iter_rows_xlsx(path):
+    import openpyxl
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    ws = wb[wb.sheetnames[0]]
+    rows = ws.iter_rows(values_only=True)
+    header_raw = next(rows)
+    header = [('' if h is None else str(h)) for h in header_raw]
+    yield header
+    for row in rows:
+        if row is None: continue
+        if all(v is None for v in row): continue
+        rec = {}
+        for h, v in zip(header, row):
+            if v is None: rec[h] = ''
+            elif isinstance(v, (int, float)): rec[h] = str(v)
+            else: rec[h] = str(v)
+        yield rec
+
+def iter_rows_xls(path):
+    import xlrd
+    book = xlrd.open_workbook(path)
+    sh = book.sheet_by_index(0)
+    header = [str(sh.cell_value(0, c)) for c in range(sh.ncols)]
+    yield header
+    for r in range(1, sh.nrows):
+        rec = {}
+        for c, h in enumerate(header):
+            v = sh.cell_value(r, c)
+            if v == '': rec[h] = ''
+            elif isinstance(v, float) and v.is_integer(): rec[h] = str(int(v))
+            else: rec[h] = str(v)
+        yield rec
+
+def iter_rows(path):
+    ext = path.suffix.lower()
+    if ext == '.csv':   return iter_rows_csv(path)
+    if ext == '.xlsx':  return iter_rows_xlsx(path)
+    if ext == '.xls':   return iter_rows_xls(path)
+    raise ValueError(f'unsupported extension: {ext}')
+
 def summarise(year, path):
     out = {
         'year': year,
@@ -68,10 +116,10 @@ def summarise(year, path):
         'basic_religious': 0,
     }
 
-    with path.open(newline='', encoding='utf-8-sig', errors='replace') as f:
-        r = csv.DictReader(f)
-        get = build_header_map(r.fieldnames or [])
-        for row in r:
+    src = iter_rows(path)
+    header = next(src)
+    get = build_header_map(header)
+    for row in src:
             out['returns'] += 1
             size = (get(row, 'charity size') or 'Unknown').strip() or 'Unknown'
             out['by_size'][size] += 1
@@ -120,14 +168,27 @@ def summarise(year, path):
     return out
 
 def main():
-    years = []
-    for p in sorted(DATA_DIR.glob('ais*.csv')):
-        m = re.match(r'ais(\d{2})\.csv$', p.name)
+    # Prefer CSV over XLSX over XLS when multiple formats present for same year.
+    FORMAT_PRIORITY = {'.csv': 0, '.xlsx': 1, '.xls': 2}
+    candidates = {}
+    for p in DATA_DIR.iterdir():
+        m = re.match(r'ais(\d{2})\.(csv|xlsx|xls)$', p.name, re.IGNORECASE)
         if not m: continue
         yy = int(m.group(1))
         year = 2000 + yy if yy < 90 else 1900 + yy
+        ext = '.' + m.group(2).lower()
+        prev = candidates.get(year)
+        if prev is None or FORMAT_PRIORITY[ext] < FORMAT_PRIORITY[prev[1]]:
+            candidates[year] = (p, ext)
+
+    years = []
+    for year in sorted(candidates):
+        p, ext = candidates[year]
         print(f'processing {year} ({p.name})...', file=sys.stderr)
-        years.append(summarise(year, p))
+        try:
+            years.append(summarise(year, p))
+        except Exception as e:
+            print(f'  FAILED {year}: {e}', file=sys.stderr)
 
     years.sort(key=lambda y: y['year'])
     j = {'years': years}
