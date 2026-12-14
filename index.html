@@ -46,9 +46,8 @@
            background: linear-gradient(180deg, rgba(210,16,137,0.08) 0%, transparent 100%); }
   .brand { display: flex; flex-direction: column; align-items: flex-end;
            gap: 2px; margin-left: auto; }
-  .wordmark { font-weight: 800; font-size: 28px; letter-spacing: .04em;
-              color: var(--white); line-height: 1; }
-  .wordmark .i { color: var(--pink); }
+  .wordmark { display: inline-block; height: 32px; }
+  .wordmark img { display: block; height: 32px; width: auto; }
   .tagline { color: var(--pink); font-weight: 500; font-size: 14px;
              letter-spacing: .01em; }
   .tagline::after { content: "."; }
@@ -137,9 +136,9 @@
            border-top: 1px solid var(--grid); margin-top: 16px;
            display: flex; justify-content: space-between; align-items: center;
            flex-wrap: wrap; gap: 12px; }
-  footer .foot-brand { color: var(--white); font-weight: 700; letter-spacing: .04em; }
-  footer .foot-brand .i { color: var(--pink); }
-  footer .foot-brand .tag { color: var(--pink); font-weight: 500; margin-left: 10px; }
+  footer .foot-brand { display: inline-flex; align-items: center; gap: 14px; }
+  footer .foot-brand img { height: 24px; width: auto; display: block; }
+  footer .foot-brand .tag { color: var(--pink); font-weight: 500; font-size: 13px; }
   a { color: var(--accent); }
   a:hover { color: var(--white); }
 
@@ -213,7 +212,7 @@
        · <span id="refreshInfo">data refresh: pending</span></p>
   </div>
   <div class="brand">
-    <span class="wordmark">EV<span class="i">i</span>NACT</span>
+    <span class="wordmark"><img src="evinact-logo-light.svg" alt="EVINACT" width="180" height="32"></span>
     <span class="tagline">evidence into action</span>
   </div>
 </header>
@@ -441,7 +440,7 @@
 
 <footer>
   <span>Precomputed from the ACNC Register CSV. Built <span id="built"></span>.</span>
-  <span class="foot-brand">EV<span class="i">i</span>NACT<span class="tag">evidence into action.</span></span>
+  <span class="foot-brand"><img src="evinact-logo-light.svg" alt="EVINACT" width="135" height="24"><span class="tag">evidence into action.</span></span>
 </footer>
 
 <script>
