@@ -1,6 +1,7 @@
 charities.csv
 rows.json
 postcodes_raw.csv
+ais_data/
 
 # Scoped subset artifacts: ship the derived subsets so the scoped sites work.
 !peakcare/charities.csv
