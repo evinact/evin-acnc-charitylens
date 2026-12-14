@@ -7,6 +7,10 @@ postcodes_raw.csv
 !peakcare/rows.json
 !qatsicpp/charities.csv
 !qatsicpp/rows.json
+!animal-protection/charities.csv
+!animal-protection/rows.json
+!homelessness/charities.csv
+!homelessness/rows.json
 __pycache__/
 *.pyc
 .DS_Store

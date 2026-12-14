@@ -18,10 +18,12 @@
   header { padding: 20px 32px; border-bottom: 1px solid var(--grid);
            display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
            background: linear-gradient(180deg, rgba(210,16,137,0.08) 0%, transparent 100%); }
-  .brands { display: flex; align-items: center; gap: 24px; flex: 0 0 auto; }
-  .brands img.peak { height: 44px; width: auto; }
-  .brands .sep { width: 1px; height: 36px; background: var(--grid); }
-  .brands img.evin { height: 32px; width: auto; }
+  .brand { display: flex; flex-direction: column; align-items: flex-end;
+           gap: 2px; margin-left: auto; }
+  .wordmark { display: inline-block; height: 32px; }
+  .wordmark img { display: block; height: 32px; width: auto; }
+  .tagline { color: var(--pink); font-weight: 500; font-size: 14px; }
+  .tagline::after { content: "."; }
   .titles { flex: 1 1 auto; min-width: 280px; }
   h1 { margin: 0 0 4px; font-size: 22px; font-weight: 700; color: var(--white); }
   header p { margin: 0; color: var(--muted); font-size: 13px; }
@@ -76,16 +78,18 @@
 </head>
 <body>
 <header>
-  <div class="brands">
-    <img class="peak" src="peakcare-logo.svg" alt="PeakCare">
-    <span class="sep"></span>
-    <img class="evin" src="../evinact-logo-light.svg" alt="EVINACT">
-  </div>
+  <a href="index.html" class="peaklogo" style="flex: 0 0 auto">
+    <img src="peakcare-logo.svg" alt="PeakCare" style="height: 44px; width: auto; display: block">
+  </a>
   <div class="titles">
-    <h1>ACNC CharityLens — PeakCare Members</h1>
-    <p>Charity-register analytics scoped to PeakCare member organisations.
-      <a href="https://peakcare.org.au/members/" target="_blank">peakcare.org.au/members</a>
+    <h1>ACNC CharityLens — <span style="color:var(--pink)">PeakCare Members</span></h1>
+    <p>Charity-register analytics scoped to PeakCare member organisations
+      (<a href="https://peakcare.org.au/members/" target="_blank">peakcare.org.au/members</a>)
       · <a href="../index.html">Full register (all ~66,000)</a></p>
+  </div>
+  <div class="brand">
+    <span class="wordmark"><img src="../evinact-logo-light.svg" alt="EVINACT" width="180" height="32"></span>
+    <span class="tagline">evidence into action</span>
   </div>
 </header>
 

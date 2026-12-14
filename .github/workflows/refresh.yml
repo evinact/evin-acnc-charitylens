@@ -48,9 +48,17 @@ jobs:
       - name: Rebuild scoped slices
         if: steps.hash.outputs.changed == 'yes'
         run: |
+          # Organisation-member slices use match.py (fuzzy match of external list).
           for slice in peakcare qatsicpp; do
-            echo "::group::Rebuild $slice"
+            echo "::group::Rebuild $slice (match + build)"
             (cd "$slice" && python3 match.py && python3 ../build.py \
+              && ls -l data.json rows.json.gzdata history.json charities.csv)
+            echo "::endgroup::"
+          done
+          # Thematic slices use filter.py (direct criteria over master CSV).
+          for slice in animal-protection homelessness; do
+            echo "::group::Rebuild $slice (filter + build)"
+            (cd "$slice" && python3 filter.py && python3 ../build.py \
               && ls -l data.json rows.json.gzdata history.json charities.csv)
             echo "::endgroup::"
           done
@@ -64,7 +72,13 @@ jobs:
                   peakcare/data.json peakcare/rows.json.gzdata peakcare/history.json \
                   peakcare/charities.csv peakcare/members_matched.json \
                   qatsicpp/data.json qatsicpp/rows.json.gzdata qatsicpp/history.json \
-                  qatsicpp/charities.csv qatsicpp/members_matched.json
+                  qatsicpp/charities.csv qatsicpp/members_matched.json \
+                  animal-protection/data.json animal-protection/rows.json.gzdata \
+                  animal-protection/history.json animal-protection/charities.csv \
+                  animal-protection/theme_summary.json \
+                  homelessness/data.json homelessness/rows.json.gzdata \
+                  homelessness/history.json homelessness/charities.csv \
+                  homelessness/theme_summary.json
           if git diff --cached --quiet; then
             echo "Nothing to commit."
           else
