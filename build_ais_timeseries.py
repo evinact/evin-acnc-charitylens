@@ -23,16 +23,18 @@ def yn(s):
     if not s: return False
     return s.strip().lower().startswith('y')
 
+def _norm(s):
+    return re.sub(r'[\s_]+', ' ', (s or '').strip().lower())
+
 def build_header_map(fieldnames):
-    """Case-insensitive, whitespace-normalised header lookup."""
+    """Case-insensitive, whitespace-and-underscore-normalised header lookup."""
     m = {}
     for h in fieldnames:
         if h is None: continue
-        key = re.sub(r'\s+', ' ', h.strip().lower())
-        m[key] = h
+        m[_norm(h)] = h
     def get(row, *candidates):
         for c in candidates:
-            k = re.sub(r'\s+', ' ', c.strip().lower())
+            k = _norm(c)
             if k in m:
                 return row.get(m[k])
         return None
@@ -121,7 +123,10 @@ def summarise(year, path):
     get = build_header_map(header)
     for row in src:
             out['returns'] += 1
-            size = (get(row, 'charity size') or 'Unknown').strip() or 'Unknown'
+            raw_size = (get(row, 'charity size') or '').strip()
+            size = raw_size.title() if raw_size else 'Unknown'
+            if size not in ('Small','Medium','Large','Extra Large'):
+                size = 'Unknown'
             out['by_size'][size] += 1
             if yn(get(row, 'conducted activities')): out['conducted'] += 1
             if yn(get(row, 'charity report has a modification')): out['modifications'] += 1
@@ -138,7 +143,7 @@ def summarise(year, path):
 
             rev = num(get(row, 'total revenue', 'total gross income')) or 0.0
             exp = num(get(row, 'total expenses')) or 0.0
-            surplus = num(get(row, 'net surplus/deficit', 'net surplus / deficit'))
+            surplus = num(get(row, 'net surplus/deficit', 'net surplus / deficit', 'net surplus deficit'))
             if surplus is None: surplus = rev - exp
             if surplus > 0: out['surplus_pos'] += 1
             elif surplus < 0: out['surplus_neg'] += 1
@@ -147,7 +152,7 @@ def summarise(year, path):
             out['rev_total']    += rev
             out['exp_total']    += exp
             out['donations']    += num(get(row, 'donations and bequests')) or 0.0
-            out['govt']         += num(get(row, 'revenue from government')) or 0.0
+            out['govt']         += num(get(row, 'revenue from government', 'government grants')) or 0.0
             out['goods']        += num(get(row, 'revenue from goods and services')) or 0.0
             out['invest']       += num(get(row, 'revenue from investments')) or 0.0
             out['other_rev']    += num(get(row, 'all other revenue', 'other revenue')) or 0.0
