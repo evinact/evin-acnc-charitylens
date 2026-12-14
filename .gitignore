@@ -2,9 +2,11 @@ charities.csv
 rows.json
 postcodes_raw.csv
 
-# PeakCare subset artifacts: ship the derived subset so the scoped site works.
+# Scoped subset artifacts: ship the derived subsets so the scoped sites work.
 !peakcare/charities.csv
 !peakcare/rows.json
+!qatsicpp/charities.csv
+!qatsicpp/rows.json
 __pycache__/
 *.pyc
 .DS_Store

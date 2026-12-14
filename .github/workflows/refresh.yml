@@ -45,13 +45,15 @@ jobs:
           python3 build.py
           echo "${{ steps.hash.outputs.new }}" > .data_hash
 
-      - name: Rebuild PeakCare slice
+      - name: Rebuild scoped slices
         if: steps.hash.outputs.changed == 'yes'
         run: |
-          cd peakcare
-          python3 match.py
-          python3 ../build.py
-          ls -l data.json rows.json.gzdata history.json charities.csv
+          for slice in peakcare qatsicpp; do
+            echo "::group::Rebuild $slice"
+            (cd "$slice" && python3 match.py && python3 ../build.py \
+              && ls -l data.json rows.json.gzdata history.json charities.csv)
+            echo "::endgroup::"
+          done
 
       - name: Commit + push
         if: steps.hash.outputs.changed == 'yes'
@@ -60,11 +62,13 @@ jobs:
           git config user.name "badenh"
           git add data.json rows.json.gzdata history.json .data_hash \
                   peakcare/data.json peakcare/rows.json.gzdata peakcare/history.json \
-                  peakcare/charities.csv peakcare/members_matched.json
+                  peakcare/charities.csv peakcare/members_matched.json \
+                  qatsicpp/data.json qatsicpp/rows.json.gzdata qatsicpp/history.json \
+                  qatsicpp/charities.csv qatsicpp/members_matched.json
           if git diff --cached --quiet; then
             echo "Nothing to commit."
           else
             STAMP=$(date -u +%Y-%m-%d)
-            git commit -m "Refresh ACNC data ${STAMP} (incl. PeakCare slice)"
+            git commit -m "Refresh ACNC data ${STAMP} (incl. scoped slices)"
             git push
           fi

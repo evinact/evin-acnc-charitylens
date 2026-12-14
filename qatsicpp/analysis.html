@@ -1,0 +1,1745 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ACNC CharityLens — Analysis (QATSICPP Members)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23D21089'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-chart-matrix@2.0.1/dist/chartjs-chart-matrix.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+<style>
+  :root {
+    /* Evinact brand palette */
+    --pink: #D21089;
+    --pink-light: #FBD9E8;
+    --lime: #CBDB2A;
+    --sky: #33BBED;
+    --navy: #14244A;
+    --black: #000000;
+    --white: #FFFFFF;
+    --grey-light: #D9D9D9;
+
+    /* Dashboard tokens, derived from brand */
+    --bg: #000000;
+    --panel: #0d0d10;
+    --panel2: #16161a;
+    --fg: #f4f4f6;
+    --muted: #8f8f99;
+    --grid: #262630;
+    --accent: var(--pink);
+    --accent2: var(--lime);
+    --accent3: var(--sky);
+    --danger: #f06292;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0;
+         font-family: "Aptos", "Aptos Display", -apple-system, "Segoe UI Variable",
+                      "Segoe UI", system-ui, Roboto, Arial, sans-serif;
+         background:var(--bg); color:var(--fg); }
+  header { padding: 24px 32px; border-bottom:1px solid var(--grid);
+           display:flex; align-items:flex-end; gap: 24px; flex-wrap: wrap;
+           background: linear-gradient(180deg, rgba(210,16,137,0.08) 0%, transparent 100%); }
+  .brand { display: flex; flex-direction: column; align-items: flex-end;
+           gap: 2px; margin-left: auto; }
+  .wordmark { display: inline-block; height: 32px; }
+  .wordmark img { display: block; height: 32px; width: auto; }
+  .tagline { color: var(--pink); font-weight: 500; font-size: 14px;
+             letter-spacing: .01em; }
+  .tagline::after { content: "."; }
+  h1 { margin:0 0 4px; font-size:22px; font-weight:700; color: var(--white); }
+  header .titles { flex: 1 1 auto; min-width: 280px; order: 0; }
+  header p { margin:0; color:var(--muted); font-size:13px; }
+  h2.section { margin: 28px 32px 8px; font-size:13px; font-weight:700;
+               text-transform:uppercase; letter-spacing:.12em; color:var(--pink);
+               border-left: 3px solid var(--pink); padding-left: 10px;
+               scroll-margin-top: 16px; }
+  .intro { padding: 20px 32px 0; max-width: 1200px; }
+  .intro p { color: var(--fg); font-size: 14px; line-height: 1.55; margin: 0 0 14px; }
+  .toc { display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+         padding: 10px 14px; background: var(--panel); border: 1px solid var(--grid);
+         border-radius: 10px; font-size: 13px; }
+  .toc-label { color: var(--muted); font-size: 11px; text-transform: uppercase;
+               letter-spacing: .08em; margin-right: 4px; }
+  .toc a { color: var(--fg); text-decoration: none; padding: 4px 10px;
+           border-radius: 6px; border: 1px solid var(--grid); background: var(--panel2); }
+  .toc a:hover { background: var(--pink); border-color: var(--pink); color: var(--white); }
+  nav.mainnav { display: flex; gap: 10px; padding: 10px 32px;
+    background: var(--panel); border-bottom: 1px solid var(--grid); }
+  nav.mainnav a { color: var(--fg); padding: 6px 14px; border-radius: 6px;
+    border: 1px solid var(--grid); text-decoration: none; font-size: 13px;
+    font-weight: 500; letter-spacing: .03em; }
+  nav.mainnav a.on { background: var(--pink); color: var(--white); border-color: var(--pink); }
+  nav.mainnav a:not(.on):hover { border-color: var(--pink); color: var(--pink); }
+
+  /* Acknowledgements */
+  .ack-section { padding: 8px 32px 24px; }
+  .ack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+              gap: 16px; }
+  .ack-grid > div { background: var(--panel); border: 1px solid var(--grid);
+                    border-radius: 10px; padding: 16px; }
+  .ack-grid h3 { margin: 0 0 8px; font-size: 13px; color: var(--pink);
+                 text-transform: uppercase; letter-spacing: .08em; }
+  .ack-grid ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.55; }
+  .ack-grid li { margin-bottom: 6px; }
+  .ack-note { max-width: 980px; color: var(--muted); font-size: 12px;
+              margin: 14px 0 0; line-height: 1.55; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+          gap:12px; padding:0 32px; }
+  .kpi { background:var(--panel); border:1px solid var(--grid); border-radius:10px;
+         padding:14px 16px; }
+  .kpi .v { font-size:24px; font-weight:800; color: var(--white); line-height:1.1;}
+  .kpi .l { font-size:11px; color:var(--muted); text-transform:uppercase;
+            letter-spacing:.08em; margin-top: 4px; }
+  .grid { display:grid; grid-template-columns:repeat(12,1fr); gap:16px; padding:16px 32px; }
+  .card { background:var(--panel); border:1px solid var(--grid); border-radius:10px;
+          padding:16px; min-height: 320px; }
+  .card h3 { margin:0 0 4px; font-size:14px; font-weight:700;
+             color: var(--white); display:flex; align-items:center; gap: 10px; }
+  .tabs { margin-left: auto; display: inline-flex; border: 1px solid var(--grid);
+          border-radius: 6px; overflow: hidden; }
+  .tabs button { background: transparent; color: var(--muted); border: 0;
+                 padding: 3px 10px; font-size: 11px; font-weight: 600;
+                 letter-spacing: .05em; cursor: pointer;
+                 font-family: inherit; }
+  .tabs button:hover { color: var(--white); }
+  .tabs button.on { background: var(--pink); color: var(--white); }
+  .card .sub { color:var(--muted); font-size:12px; margin-bottom:10px; }
+  .span-3 { grid-column: span 3; }
+  .span-4 { grid-column: span 4; }
+  .span-6 { grid-column: span 6; }
+  .span-8 { grid-column: span 8; }
+  .span-12 { grid-column: span 12; }
+  .chart-wrap { position:relative; height:280px; }
+  .chart-wrap.tall { height: 420px; }
+  .chart-wrap.xtall { height: 520px; }
+  .chart-wrap.xxtall { height: 640px; }
+  .cooc-legend { display:flex; flex-wrap:wrap; gap:8px 14px;
+    align-items:center; margin-top: 10px; font-size: 11px; color: var(--muted); }
+  .cooc-legend .swatch { display:inline-block; width:12px; height:12px;
+    border-radius: 2px; margin-right: 4px; vertical-align: middle;
+    border: 1px solid #333; }
+  #map { height: 560px; border-radius:6px; }
+  .leaflet-control.map-reset a { font-size: 18px; line-height: 26px;
+    text-align: center; width: 30px; height: 30px; color: var(--black);
+    background: #fff; display: block; font-weight: 700; }
+  .leaflet-control.map-reset a:hover { background: var(--pink-light); }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--grid); }
+  th { color: var(--muted); font-weight:500; cursor: default; }
+  td.num { text-align:right; font-variant-numeric: tabular-nums; }
+  footer { padding: 24px 32px 48px; color:var(--muted); font-size:12px;
+           border-top: 1px solid var(--grid); margin-top: 16px;
+           display: flex; justify-content: space-between; align-items: center;
+           flex-wrap: wrap; gap: 12px; }
+  footer .foot-brand { display: inline-flex; align-items: center; gap: 14px; }
+  footer .foot-brand img { height: 24px; width: auto; display: block; }
+  footer .foot-brand .tag { color: var(--pink); font-weight: 500; font-size: 13px; }
+  a { color: var(--accent); }
+  a:hover { color: var(--white); }
+
+  /* Filter bar */
+  .filter-bar { padding: 0 32px 8px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;}
+  .chip { display:flex; align-items:center; gap:6px; background:var(--panel2);
+          border:1px solid var(--grid); border-radius:8px; padding:4px 6px; }
+  .chip select, .chip input { background:var(--panel); color:var(--fg);
+          border:1px solid var(--grid); border-radius:5px; padding:5px 8px;
+          font-size:13px; min-width: 140px; }
+  .chip input[type=number] { min-width: 70px; width: 72px; }
+  .chip .lbl { font-size: 12px; color: var(--muted); padding: 0 4px; }
+  .chip.range { gap: 4px; }
+  .chip .rm { background:none; border:0; color:var(--muted); font-size:16px;
+              cursor:pointer; padding:0 4px; }
+  .chip .rm:hover { color: var(--danger); }
+  .btn { background:var(--panel2); color:var(--fg); border:1px solid var(--grid);
+         border-radius:6px; padding:6px 12px; font-size:12px; cursor:pointer;
+         font-weight: 500; letter-spacing: .02em; }
+  .btn:hover { background: var(--pink); border-color: var(--pink); color: var(--white); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn:disabled:hover { background: var(--panel2); border-color: var(--grid); color: var(--fg); }
+  .crumb { color:var(--muted); font-size:12px; margin-left: 4px; }
+
+  /* Charity table */
+  .ct-controls { padding: 0 32px 8px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;}
+  .ct-controls input[type=search] { background:var(--panel); color:var(--fg);
+      border:1px solid var(--grid); border-radius:6px; padding:6px 10px;
+      font-size:13px; min-width: 240px; }
+  .ct-table { font-size:12px; width:100%; border-collapse:collapse; }
+  .ct-table th { position: sticky; top:0; background: var(--panel); z-index:1;
+      cursor:pointer; user-select:none; }
+  .ct-table th.sorted { color: var(--accent); }
+  .ct-table tbody tr { cursor: pointer; }
+  .ct-table tbody tr:hover { background: var(--panel2); }
+  .ct-wrap { background:var(--panel); border:1px solid var(--grid); border-radius:10px;
+      margin: 0 32px 16px; overflow:auto; max-height: 560px; }
+  .ct-page { padding: 8px 32px 24px; display:flex; gap:10px; align-items:center;
+      color:var(--muted); font-size:12px;}
+
+  /* Modal */
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:1000;
+      display:none; align-items: flex-start; justify-content: center; padding: 40px 16px;
+      overflow:auto; }
+  .modal-bg.show { display:flex; }
+  .modal { background:var(--panel); border:1px solid var(--grid); border-radius:10px;
+      padding:24px; width: min(900px, 100%); }
+  .modal h3 { margin:0 0 4px; font-size: 18px; }
+  .modal .close { float:right; background:none; border:0; color:var(--muted);
+      font-size:22px; cursor:pointer; }
+  .modal dl { display:grid; grid-template-columns: 180px 1fr; gap: 4px 12px;
+      margin: 12px 0 0; font-size:13px; }
+  .modal dt { color: var(--muted); }
+  .modal dd { margin:0; }
+  .badges { display:flex; flex-wrap:wrap; gap:6px; margin-top: 2px; }
+  .badge { background: var(--panel2); border:1px solid var(--grid); border-radius: 12px;
+      padding: 1px 8px; font-size:11px; }
+
+  @media (max-width: 1100px){
+    .span-3,.span-4,.span-6,.span-8{grid-column: span 12;}
+    .modal dl { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html" class="peaklogo" style="flex: 0 0 auto">
+    <img src="qatsicpp-logo.png" alt="QATSICPP" style="height: 44px; width: auto; display: block">
+  </a>
+  <div class="titles">
+    <h1>ACNC CharityLens — Analysis <span style="color:var(--pink)">for QATSICPP Members</span></h1>
+    <p>Scoped to QATSICPP member organisations
+      (<a href="https://qatsicpp.org.au/members/" target="_blank">qatsicpp.org.au/members</a>) ·
+       <span id="refreshInfo">data refresh: pending</span></p>
+  </div>
+  <div class="brand">
+    <span class="wordmark"><img src="../evinact-logo-light.svg" alt="EVINACT" width="180" height="32"></span>
+    <span class="tagline">evidence into action</span>
+  </div>
+</header>
+
+<nav class="mainnav">
+  <a href="index.html">Members</a>
+  <a href="analysis.html" class="on">Analysis</a>
+  <a href="discover.html">Discovery</a>
+  <a href="extras.html">Extras</a>
+  <a href="../index.html" style="margin-left:auto">↩ Full register</a>
+</nav>
+
+<section class="intro">
+  <p>
+    <b>Analysis</b> page — curated, prebaked views over the ~66,000 charities in the
+    ACNC register. Overview distributions, operating locations (states + overseas),
+    types / purpose / beneficiaries (incl. PBI + HPC endorsements), founding and
+    registration timelines, plus co-occurrence matrices. Clicking any bar, bubble,
+    line point or matrix cell jumps to <b>Discovery</b> with the matching filter
+    preloaded — use that page to explore combinations and reach individual charity
+    records. Exploratory and in-progress slices live on <b>Extras</b>.
+  </p>
+  <nav class="toc" aria-label="Contents">
+    <span class="toc-label">Jump to</span>
+    <a href="#overview">Overview</a>
+    <a href="#locations">Operating locations</a>
+    <a href="#purposes">Types, Purpose and Beneficiaries</a>
+    <a href="#founding">Founding &amp; registration</a>
+    <a href="#ack">Acknowledgements</a>
+  </nav>
+</section>
+
+<h2 class="section" id="overview">Overview</h2>
+<section class="kpis" id="kpis"></section>
+
+<section class="grid">
+  <!-- Overview: state + geo map + size -->
+  <div class="card span-4"><h3>Charities by state</h3>
+    <div class="sub">Registered office location — click a bar to drill down</div>
+    <div class="chart-wrap"><canvas id="stateChart"></canvas></div>
+  </div>
+  <div class="card span-8" style="grid-row: span 2"><h3>Geographic dispersal by postcode</h3>
+    <div class="sub">States shaded by total charities. Postcode bubbles sized by count.
+      Toggle size-band layers (Small / Medium / Large / Unknown) via the map's layer control.
+      Click a bubble to add a postcode filter.</div>
+    <div id="mapOverview" style="height: 640px; border-radius:6px"></div>
+  </div>
+  <div class="card span-4"><h3>Charity size</h3>
+    <div class="sub">ACNC size band by annual revenue
+      (Small &lt; $500k · Medium $500k–$3M · Large ≥ $3M; thresholds updated by ACNC in 2022).
+      Click a segment to drill down.</div>
+    <div class="chart-wrap"><canvas id="sizeChart"></canvas></div>
+  </div>
+</section>
+
+<h2 class="section" id="locations">Operating locations</h2>
+<section class="grid">
+  <!-- Row: left col = ops (top) + multi-state (bottom); right col = ops cooc (double height) -->
+  <div class="card span-6"><h3>Where charities operate</h3>
+    <div class="sub">States of operation — click a bar to drill down</div>
+    <div class="chart-wrap"><canvas id="opsChart"></canvas></div>
+  </div>
+  <div class="card span-6" style="grid-row: span 2"><h3>Operating-state co-occurrence</h3>
+    <div class="sub">How often a charity operates in both states. Diagonal = total.</div>
+    <div class="chart-wrap xxtall"><canvas id="opCoocChart"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>Multi-state reach</h3>
+    <div class="sub">Number of states a charity operates in</div>
+    <div class="chart-wrap"><canvas id="multiChart"></canvas></div>
+  </div>
+
+  <!-- Row: overseas map full width -->
+  <div class="card span-12"><h3>Overseas operations</h3>
+    <div class="sub">Country bubbles sized by count of Australian charities reporting operations there.
+      Based on <code>Operating_Countries</code> self-report (ISO3). Australia bubble omitted to let overseas detail show through.
+      Click a country bubble to filter the drill-down to overseas-operating charities.</div>
+    <div id="mapOverseas" style="height: 520px; border-radius:6px"></div>
+  </div>
+
+  <div class="card span-12"><h3>Overseas country co-occurrence (top 30)</h3>
+    <div class="sub">How often two overseas countries appear together on the same charity's
+      <code>Operating_Countries</code>. Top 30 by count. AUS excluded so cross-overseas pairs
+      are visible. Diagonal = total charities operating in that country.</div>
+    <div class="chart-wrap xxtall"><canvas id="countryCoocChart"></canvas></div>
+  </div>
+</section>
+
+
+<h2 class="section" id="purposes">Types, Purpose and Beneficiaries</h2>
+<section class="grid">
+  <!-- PBI endorsement -->
+  <div class="card span-6"><h3>PBI endorsement — count by state</h3>
+    <div class="sub">Public Benevolent Institution endorsements by registered-office state.</div>
+    <div class="chart-wrap"><canvas id="pbiState"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>PBI endorsement — rate by state</h3>
+    <div class="sub">% of each state's charities that are PBI endorsed.</div>
+    <div class="chart-wrap"><canvas id="pbiStatePct"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>PBI rate by purpose</h3>
+    <div class="sub">% of each purpose category that is PBI endorsed.</div>
+    <div class="chart-wrap tall"><canvas id="pbiPurpose"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>PBI rate by beneficiary</h3>
+    <div class="sub">% of each beneficiary category served by PBI-endorsed charities.</div>
+    <div class="chart-wrap xtall"><canvas id="pbiBeneficiary"></canvas></div>
+  </div>
+
+  <!-- HPC endorsement -->
+  <div class="card span-6"><h3>HPC endorsement — count by state</h3>
+    <div class="sub">Health Promotion Charity endorsements by state.</div>
+    <div class="chart-wrap"><canvas id="hpcState"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>HPC endorsement — rate by state</h3>
+    <div class="sub">% of each state's charities that are HPC endorsed.</div>
+    <div class="chart-wrap"><canvas id="hpcStatePct"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>HPC rate by purpose</h3>
+    <div class="sub">% of each purpose category that is HPC endorsed.</div>
+    <div class="chart-wrap tall"><canvas id="hpcPurpose"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>HPC rate by beneficiary</h3>
+    <div class="sub">% of each beneficiary category served by HPC-endorsed charities.</div>
+    <div class="chart-wrap xtall"><canvas id="hpcBeneficiary"></canvas></div>
+  </div>
+
+  <div class="card span-6"><h3>Charitable purposes</h3>
+    <div class="sub">Count of charities declaring each purpose — click a bar to drill down</div>
+    <div class="chart-wrap tall"><canvas id="purposeChart"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>Purpose co-occurrence</h3>
+    <div class="sub">How often two purposes appear together. Diagonal = total.</div>
+    <div class="chart-wrap tall"><canvas id="coocChart"></canvas></div>
+  </div>
+  <div class="card span-4"><h3>Beneficiaries served</h3>
+    <div class="sub">Count of charities declaring each beneficiary group — click a bar to drill down</div>
+    <div class="chart-wrap xxtall"><canvas id="beneficiaryChart"></canvas></div>
+  </div>
+  <div class="card span-8"><h3>Beneficiary co-occurrence</h3>
+    <div class="sub">How often two beneficiary groups appear together on the same charity. Diagonal = total. 29 × 29 matrix; colour bucketed by count band.</div>
+    <div class="chart-wrap xxtall"><canvas id="benCoocChart"></canvas></div>
+  </div>
+</section>
+
+<h2 class="section" id="founding">Founding &amp; registration</h2>
+<section class="grid">
+  <div class="card span-4"><h3>ACNC registrations per year</h3>
+    <div class="sub">From 2012 (ACNC commenced Dec 2012; 2012 bar = bulk transition) — click a point to drill down to that year</div>
+    <div class="chart-wrap tall"><canvas id="regYearChart"></canvas></div>
+  </div>
+  <div class="card span-8"><h3>Registrations per year — stacked by state</h3>
+    <div class="sub">Annual registrations composition (2013+) — click to drill down to that year</div>
+    <div class="chart-wrap tall"><canvas id="regStackChart"></canvas></div>
+  </div>
+  <div class="card span-4"><h3>Organisations established per year</h3>
+    <div class="sub">Self-reported date of establishment — pre-dates ACNC, goes back to 1900. Click a point to drill down to that year.</div>
+    <div class="chart-wrap tall"><canvas id="estYearChart"></canvas></div>
+  </div>
+  <div class="card span-8"><h3>Established per year — stacked by state</h3>
+    <div class="sub">Historical establishment composition (1950+) — click to drill down to that year</div>
+    <div class="chart-wrap tall"><canvas id="estStackChart"></canvas></div>
+  </div>
+</section>
+
+<!-- Avg responsible persons: hidden per user request. Markup retained for future re-enable.
+<section class="grid">
+  <div class="card span-12"><h3>Avg responsible persons</h3>
+    <div class="sub">Mean by state — click to drill down</div>
+    <div class="chart-wrap"><canvas id="rpChart"></canvas></div>
+  </div>
+</section>
+-->
+
+
+<h2 class="section" id="ack">Acknowledgements &amp; attributions</h2>
+<section class="ack-section">
+  <div class="ack-grid">
+    <div>
+      <h3>Data</h3>
+      <ul>
+        <li><a href="https://data.gov.au/data/dataset/acnc-register" target="_blank">ACNC Register of
+          Australian Charities</a> — Australian Charities and Not-for-profits Commission, via
+          data.gov.au. Licence: Creative Commons Attribution 3.0 Australia (CC BY 3.0 AU).</li>
+        <li><a href="https://github.com/matthewproctor/australianpostcodes" target="_blank">Australian
+          postcodes</a> — Matthew Proctor. Used for postcode → centroid lookup.</li>
+        <li><a href="https://github.com/eesur/country-codes-lat-long" target="_blank">Country
+          codes with lat/long</a> — eesur (MIT). Used for country centroids.</li>
+        <li><a href="https://github.com/rowanhogan/australian-states" target="_blank">Australian
+          states GeoJSON</a> — rowanhogan.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Software &amp; services</h3>
+      <ul>
+        <li><a href="https://www.chartjs.org/" target="_blank">Chart.js</a> +
+          <a href="https://github.com/kurkle/chartjs-chart-matrix" target="_blank">chartjs-chart-matrix</a>
+          for charts and heatmaps.</li>
+        <li><a href="https://leafletjs.com/" target="_blank">Leaflet</a> +
+          <a href="https://maplibre.org/" target="_blank">MapLibre GL</a> for maps.</li>
+        <li><a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> vector basemap,
+          built from <a href="https://www.openstreetmap.org/" target="_blank">OpenStreetMap</a> data.</li>
+        <li><a href="https://pages.github.com/" target="_blank">GitHub Pages</a> for hosting;
+          <a href="https://docs.github.com/actions" target="_blank">GitHub Actions</a> for the
+          daily data-refresh workflow.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="ack-note">This dashboard is provided for research and exploration. The
+    underlying data reflects the ACNC register at the last refresh timestamp shown in the
+    page header and may differ from the live register.</p>
+</section>
+
+<footer>
+  <span>Precomputed from the ACNC Register CSV. Built <span id="built"></span>.</span>
+  <span class="foot-brand"><img src="../evinact-logo-light.svg" alt="EVINACT" width="135" height="24"><span class="tag">evidence into action.</span></span>
+</footer>
+
+<script>
+Chart.defaults.color = '#8f8f99';
+Chart.defaults.borderColor = '#262630';
+Chart.defaults.font.family = '"Aptos","Aptos Display",-apple-system,"Segoe UI",system-ui,Roboto,Arial,sans-serif';
+// Evinact brand palette
+const PINK = '#D21089', LIME = '#CBDB2A', SKY = '#33BBED',
+      NAVY = '#14244A', PINK_LIGHT = '#FBD9E8', GREY = '#D9D9D9';
+const ACCENT = PINK, ACCENT2 = LIME, ACCENT3 = SKY;
+// Size palette: pink intensity ramp (ordinal) + grey for Unknown.
+// Deliberately kept out of STATE_COLORS so size slices don't collide with
+// state colours (e.g. Small vs QLD).
+const SIZE_COLORS = {
+  'Small':  '#FBD9E8',   // pink-light
+  'Medium': '#EC4FA0',   // mid pink
+  'Large':  '#8F0A60',   // deep pink
+  'Extra Large': '#4A0533', // reserved; no XL rows in dataset
+  'Unknown': '#6B6B70',  // neutral dark grey
+};
+const SIZE_BAND = {
+  'Small': 'Small (< $500k)',
+  'Medium': 'Medium ($500k–$3M)',
+  'Large': 'Large (≥ $3M)',
+  'Unknown': 'Unknown',
+};
+
+const charts = {};
+const State = {
+  data: null,       // data.json
+  R: null,          // rows.json (decoded)
+  filters: [],      // [{dim, value}, ...] up to 3
+  filtered: null,   // Int32Array of row indices (after filter)
+  sort: { key: 'name', dir: 1 },
+  search: '',
+  page: 0,
+  pageSize: 50,
+  townsView: 'top',     // 'top' | 'bot'
+  pcView: 'top',
+  yearBounds: null, // [lo, hi] reg year, for range chip bounds
+  estBounds: null,  // [lo, hi] established year, for range chip bounds
+};
+
+const MAX_FILTERS = 5;
+
+const DIMS = [
+  { key: 'state', label: 'State (reg office)' },
+  { key: 'size', label: 'Size' },
+  { key: 'purpose', label: 'Purpose' },
+  { key: 'beneficiary', label: 'Beneficiary' },
+  { key: 'operatesIn', label: 'Operates in state' },
+  { key: 'town', label: 'Town/City' },
+  { key: 'postcode', label: 'Postcode' },
+  { key: 'pbi', label: 'PBI endorsement' },
+  { key: 'hpc', label: 'HPC endorsement' },
+  { key: 'operations', label: 'Operations scope' },
+  { key: 'regYear', label: 'Registered year', type: 'range' },
+  { key: 'estYear', label: 'Established year', type: 'range' },
+];
+
+const DIM_RANGE_BOUNDS = { regYear: 'yearBounds', estYear: 'estBounds' };
+function isRangeDim(k) { return k in DIM_RANGE_BOUNDS; }
+function dimBounds(k) { return State[DIM_RANGE_BOUNDS[k]]; }
+function dimLabel(k) { return (DIMS.find(d => d.key === k) || {}).label || k; }
+function rangePresets(dim) {
+  if (!isRangeDim(dim)) return [];
+  const [lo, hi] = dimBounds(dim);
+  if (dim === 'regYear') return [
+    ['2012+ (all ACNC)', lo, hi],
+    ['2013+ (skip bulk)', Math.max(lo, 2013), hi],
+    ['Last 10y', Math.max(lo, hi - 9), hi],
+    ['Last 5y', Math.max(lo, hi - 4), hi],
+  ];
+  if (dim === 'estYear') return [
+    ['All (1900+)', Math.max(lo, 1900), hi],
+    ['Pre-1950', Math.max(lo, 1900), 1949],
+    ['1950–2000', 1950, 2000],
+    ['2000+', 2000, hi],
+  ];
+  return [];
+}
+
+async function main() {
+  const d = await fetch('data.json').then(r => r.json());
+  State.data = d;
+  document.getElementById('built').textContent = new Date().toISOString().slice(0,10);
+  const meta = d.meta || {};
+  if (meta.built_at) {
+    const dt = new Date(meta.built_at);
+    const ago = daysAgo(dt);
+    document.getElementById('refreshInfo').innerHTML =
+      `data refreshed <b>${dt.toISOString().slice(0,10)}</b> (${ago}) · ${d.total.toLocaleString()} charities`;
+  }
+  renderOverview(d);
+  const coocPick = (dim) => (x, y, isDiag) =>
+    isDiag ? setSingleFilter(dim, y) : setDualFilter(dim, x, y);
+  renderCooc('coocChart', d.purpose_matrix.labels, d.purpose_matrix.matrix, ACCENT2, ACCENT,
+    coocPick('purpose'));
+  renderCooc('opCoocChart', d.operates_matrix.labels, d.operates_matrix.matrix, ACCENT2, ACCENT,
+    coocPick('operatesIn'));
+  if (d.beneficiary_matrix) {
+    renderCoocBuckets('benCoocChart', d.beneficiary_matrix.labels, d.beneficiary_matrix.matrix,
+      coocPick('beneficiary'));
+  }
+  if (d.country_cooc_matrix && d.country_cooc_matrix.labels.length) {
+    // No 'country' dim yet; clicking any cell sets the overseas-ops filter so
+    // the drill-down narrows to charities with overseas operations.
+    renderCooc('countryCoocChart', d.country_cooc_matrix.labels, d.country_cooc_matrix.matrix,
+      ACCENT2, ACCENT,
+      () => setSingleFilter('operations', 'Operates overseas'));
+  }
+}
+
+let postcodeCentroids = null;
+async function loadCentroids() {
+  try {
+    postcodeCentroids = await fetch('../postcode_centroids.json').then(r => r.json());
+  } catch (_) { postcodeCentroids = {}; }
+}
+
+function renderBubbleMap(postcodeCounts) {
+  if (!geoBubbleLayer || !postcodeCentroids) return;
+  geoBubbleLayer.clearLayers();
+  const entries = [...postcodeCounts.entries()].filter(([pc]) => postcodeCentroids[pc]);
+  if (!entries.length) return;
+  const maxCount = Math.max(...entries.map(e => e[1]));
+  const maxR = 26, minR = 3;
+  entries.sort((a,b) => b[1] - a[1]);  // draw large first so small land on top for click
+  for (const [pc, n] of entries) {
+    const [lat, lon] = postcodeCentroids[pc];
+    const r = minR + (maxR - minR) * Math.sqrt(n / maxCount);
+    const m = L.circleMarker([lat, lon], {
+      radius: r,
+      color: '#ffffff',
+      weight: 1,
+      fillColor: '#D21089',
+      fillOpacity: 0.65,
+    });
+    m.bindTooltip(`<b>Postcode ${pc}</b><br>${n.toLocaleString()} charit${n === 1 ? 'y' : 'ies'}`,
+      { sticky: true });
+    m.on('click', () => setSingleFilter('postcode', pc));
+    geoBubbleLayer.addLayer(m);
+  }
+}
+
+function computeYearBounds() {
+  const yrs = Object.keys(State.data.registration_by_year).map(Number);
+  State.yearBounds = [Math.max(2012, Math.min(...yrs)), Math.max(...yrs)];
+  const ests = Object.keys(State.data.established_by_year).map(Number);
+  State.estBounds = [Math.min(...ests), Math.max(...ests)];
+}
+
+async function loadRows() {
+  try {
+    const res = await fetch('rows.json.gzdata');
+    if (res.ok && 'DecompressionStream' in window) {
+      const stream = res.body.pipeThrough(new DecompressionStream('gzip'));
+      const text = await new Response(stream).text();
+      return JSON.parse(text);
+    }
+  } catch (_) {}
+  return fetch('rows.json').then(r => r.json());
+}
+
+/* ---------- Overview ---------- */
+function renderOverview(d) {
+  const o = d.overall;
+  const kpis = [
+    ['Total charities', d.total.toLocaleString()],
+    ['With website', `${o.has_website.toLocaleString()} (${pct(o.has_website,d.total)})`],
+    ['PBI endorsed', `${o.pbi.toLocaleString()} (${pct(o.pbi,d.total)})`],
+    ['HPC endorsed', `${o.hpc.toLocaleString()} (${pct(o.hpc,d.total)})`],
+    ['Operating overseas', `${o.overseas.toLocaleString()} (${pct(o.overseas,d.total)})`],
+  ];
+  document.getElementById('kpis').innerHTML = renderKpis(kpis);
+
+  const stateOrder = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT','Other/Unknown'];
+  const stLabels = stateOrder.filter(s => o.state[s]);
+  bar('stateChart', stLabels, stLabels.map(s => o.state[s]),
+      stLabels.map(s => STATE_COLORS[s] || ACCENT),
+      label => setSingleFilter('state', label));
+
+  const ops = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT'];
+  bar('opsChart', ops, ops.map(s => o.operates[s] || 0),
+      ops.map(s => STATE_COLORS[s] || ACCENT2),
+      label => setSingleFilter('operatesIn', label));
+
+  const order = d.size_order;
+  const sLabels = order.filter(s => o.size[s]);
+  const sDisplay = sLabels.map(s => SIZE_BAND[s] || s);
+  doughnut('sizeChart', sDisplay, sLabels.map(s => o.size[s]),
+      (_lbl, _dsI, idx) => setSingleFilter('size', sLabels[idx]),
+      sLabels.map(s => SIZE_COLORS[s] || '#EC4FA0'));
+
+  const regYrs = Object.keys(d.registration_by_year).filter(y => +y >= 2012);
+  line('regYearChart', regYrs, regYrs.map(y => d.registration_by_year[y]),
+      label => { const y = +label; setYearRange(y, y); });
+
+  const estYrs = Object.keys(d.established_by_year).filter(y => +y >= 1900);
+  line('estYearChart', estYrs, estYrs.map(y => d.established_by_year[y]),
+      label => { const y = +label; setEstRange(y, y); });
+
+  stackedArea('regStackChart', d.registration_by_year_state, 2013,
+      label => { const y = +label; setYearRange(y, y); });
+  stackedArea('estStackChart', d.established_by_year_state, 1950,
+      label => { const y = +label; setEstRange(y, y); });
+
+  renderOverviewMap(d);
+  renderOverseasMap(d);
+
+  const pE = Object.entries(o.purpose).sort((a,b) => b[1]-a[1]);
+  hbar('purposeChart', pE.map(x=>x[0]), pE.map(x=>x[1]), ACCENT,
+      label => setSingleFilter('purpose', label));
+  const bE = Object.entries(o.beneficiary).sort((a,b) => b[1]-a[1]);
+  hbar('beneficiaryChart', bE.map(x=>x[0]), bE.map(x=>x[1]), ACCENT2,
+      label => setSingleFilter('beneficiary', label));
+
+  const ms = Object.keys(d.multistate_hist).sort((a,b)=>+a-+b);
+  bar('multiChart', ms.map(k => k==='0'?'0 (none)':k), ms.map(k => d.multistate_hist[k]), ACCENT);
+
+  // PBI + HPC endorsement charts (Types, Purpose and Beneficiaries)
+  const stateOrderE = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT'];
+  const stateColorsE = stateOrderE.map(s => STATE_COLORS[s] || ACCENT);
+  const pbiCounts = stateOrderE.map(s => d.facets.state[s]?.pbi || 0);
+  const hpcCounts = stateOrderE.map(s => d.facets.state[s]?.hpc || 0);
+  const pbiPct = stateOrderE.map(s => {
+    const f = d.facets.state[s]; return f && f.count ? 100*(f.pbi||0)/f.count : 0;
+  });
+  const hpcPct = stateOrderE.map(s => {
+    const f = d.facets.state[s]; return f && f.count ? 100*(f.hpc||0)/f.count : 0;
+  });
+  const pbiAnd = (dim) => (label) =>
+    setMultiFilter([{dim:'pbi', value:'Yes'}, {dim, value: label}]);
+  const hpcAnd = (dim) => (label) =>
+    setMultiFilter([{dim:'hpc', value:'Yes'}, {dim, value: label}]);
+
+  bar('pbiState', stateOrderE, pbiCounts, stateColorsE, pbiAnd('state'));
+  bar('pbiStatePct', stateOrderE, pbiPct, stateColorsE, pbiAnd('state'), { yUnit: '%', precision: 1 });
+  bar('hpcState', stateOrderE, hpcCounts, stateColorsE, hpcAnd('state'));
+  bar('hpcStatePct', stateOrderE, hpcPct, stateColorsE, hpcAnd('state'), { yUnit: '%', precision: 1 });
+
+  const purposeEntries = Object.entries(d.facets.purpose).sort((a,b) => b[1].count - a[1].count);
+  const purposeLabels = purposeEntries.map(x => x[0]);
+  const pbiByPurpose = purposeEntries.map(([_,v]) => v.count ? 100*(v.pbi||0)/v.count : 0);
+  const hpcByPurpose = purposeEntries.map(([_,v]) => v.count ? 100*(v.hpc||0)/v.count : 0);
+  hbar('pbiPurpose', purposeLabels, pbiByPurpose, ACCENT, pbiAnd('purpose'), { yUnit: '%', precision: 1 });
+  hbar('hpcPurpose', purposeLabels, hpcByPurpose, ACCENT3, hpcAnd('purpose'), { yUnit: '%', precision: 1 });
+
+  const benEntries = Object.entries(d.facets.beneficiary).sort((a,b) => b[1].count - a[1].count);
+  const benLabels = benEntries.map(x => x[0]);
+  const pbiByBen = benEntries.map(([_,v]) => v.count ? 100*(v.pbi||0)/v.count : 0);
+  const hpcByBen = benEntries.map(([_,v]) => v.count ? 100*(v.hpc||0)/v.count : 0);
+  hbar('pbiBeneficiary', benLabels, pbiByBen, ACCENT, pbiAnd('beneficiary'), { yUnit: '%', precision: 1 });
+  hbar('hpcBeneficiary', benLabels, hpcByBen, ACCENT3, hpcAnd('beneficiary'), { yUnit: '%', precision: 1 });
+  // rpChart + renderHistory omitted — markup commented in page source.
+}
+
+async function renderHistory() {
+  let hist;
+  try {
+    hist = await fetch('history.json').then(r => r.ok ? r.json() : null);
+  } catch { hist = null; }
+  if (!hist || !hist.entries || !hist.entries.length) {
+    document.getElementById('historyChart').replaceWith(
+      Object.assign(document.createElement('div'),
+        { style:'color:var(--muted);font-size:13px',
+          textContent:'No history yet — accumulates as the daily refresh workflow finds source updates.' }));
+    return;
+  }
+  const entries = hist.entries;
+  const labels = entries.map(e => e.built_at.slice(0, 10));
+  const totals = entries.map(e => e.total);
+  const stateOrder = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT','Other/Unknown'];
+  const stateDatasets = stateOrder.map(s => ({
+    label: s,
+    data: entries.map(e => (e.state && e.state[s]) || 0),
+    borderColor: STATE_COLORS[s],
+    backgroundColor: STATE_COLORS[s] + '20',
+    borderWidth: 1.5,
+    tension: 0.2,
+    pointRadius: entries.length < 30 ? 3 : 0,
+    hidden: true,
+  }));
+  destroyIfExists('historyChart');
+  charts['historyChart'] = new Chart(document.getElementById('historyChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Total charities',
+          data: totals,
+          borderColor: ACCENT,
+          backgroundColor: 'rgba(210,16,137,0.22)',
+          fill: true,
+          tension: 0.2,
+          pointRadius: entries.length < 30 ? 4 : 2,
+          borderWidth: 2,
+        },
+        ...stateDatasets,
+      ],
+    },
+    options: {
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+        tooltip: { callbacks: {
+          title: items => `Snapshot: ${items[0].label}`,
+        } },
+      },
+      scales: {
+        x: { grid:{display:false}, ticks:{font:{size:11}, maxTicksLimit: 12} },
+        y: { grid:{color:'#262630'}, ticks:{font:{size:11}} },
+      },
+    },
+  });
+}
+
+function renderCooc(canvasId, labels, mat, diagColor, offColor, onPick) {
+  const diagMax = Math.max(...mat.map((r,i) => r[i]));
+  const offVals = mat.flatMap((r,i) => r.map((v,j) => i===j?0:v)).filter(v => v > 0);
+  const offMax = offVals.length ? Math.max(...offVals) : 1;
+  const offMin = offVals.length ? Math.min(...offVals) : 1;
+  const logMin = Math.log(offMin), logMax = Math.log(offMax);
+  const logRange = logMax - logMin || 1;
+  const points = [];
+  for (let i=0;i<labels.length;i++)
+    for (let j=0;j<labels.length;j++)
+      points.push({ x: labels[j], y: labels[i], v: mat[i][j], isDiag: i===j });
+  const rgbOff = hexToRgb(offColor), rgbDiag = hexToRgb(diagColor);
+  destroyIfExists(canvasId);
+  charts[canvasId] = new Chart(document.getElementById(canvasId), {
+    type: 'matrix',
+    data: { datasets: [{
+      data: points,
+      backgroundColor: ctx => {
+        const v = ctx.raw.v;
+        if (ctx.raw.isDiag) {
+          // Solid lime for self-count — consistent across all cooc matrices
+          return 'rgba(203,219,42,1)';
+        }
+        if (v <= 0) return `rgba(${rgbOff},0.05)`;
+        const t = (Math.log(v) - logMin) / logRange;
+        return `rgba(${rgbOff},${0.1 + 0.85*t})`;
+      },
+      borderWidth: 0,
+      width: ({chart}) => (chart.chartArea||{}).width/labels.length - 2,
+      height: ({chart}) => (chart.chartArea||{}).height/labels.length - 2,
+    }]},
+    options: {
+      maintainAspectRatio: false,
+      scales: {
+        x: { type:'category', labels, ticks:{ autoSkip:false, maxRotation:60, minRotation:45, font:{size:10}} },
+        y: { type:'category', labels: labels.slice().reverse(), ticks:{ autoSkip:false, font:{size:10}} },
+      },
+      plugins: {
+        legend: { display:false },
+        tooltip: { callbacks: {
+          title: () => '',
+          label: ctx => `${ctx.raw.y} × ${ctx.raw.x}: ${ctx.raw.v.toLocaleString()}` } },
+      },
+      onClick: onPick ? (_evt, els, chart) => {
+        if (!els.length) return;
+        const p = chart.data.datasets[els[0].datasetIndex].data[els[0].index];
+        onPick(p.x, p.y, p.isDiag);
+      } : undefined,
+      onHover: onPick ? (evt, els) => {
+        const t = evt && evt.native && evt.native.target;
+        if (t) t.style.cursor = els.length ? 'pointer' : 'default';
+      } : undefined,
+    },
+  });
+}
+
+// Basemap: OpenFreeMap (free, no key, no watermark) via MapLibre GL vector tiles.
+// Previously used Carto; their raster endpoint is watermarked, and their vector
+// tier appears to watermark as well on this key tier.
+// Leaflet control: single-button reset to the map's initial view.
+function addResetControl(map, latlng, zoom) {
+  const ctl = L.control({ position: 'topleft' });
+  ctl.onAdd = () => {
+    const container = L.DomUtil.create('div', 'leaflet-bar leaflet-control map-reset');
+    const btn = L.DomUtil.create('a', '', container);
+    btn.href = '#';
+    btn.title = 'Reset map view';
+    btn.setAttribute('role', 'button');
+    btn.setAttribute('aria-label', 'Reset map view');
+    btn.innerHTML = '⟲';
+    L.DomEvent.on(btn, 'click', e => {
+      L.DomEvent.preventDefault(e); L.DomEvent.stopPropagation(e);
+      map.setView(latlng, zoom);
+    });
+    return container;
+  };
+  ctl.addTo(map);
+}
+
+function addBasemap(map) {
+  const layer = L.maplibreGL({
+    style: 'https://tiles.openfreemap.org/styles/dark',
+    attribution:
+      '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · ' +
+      '<a href="https://openfreemap.org">OpenFreeMap</a>',
+  }).addTo(map);
+  suppressMissingSpriteImages(layer);
+  return layer;
+}
+
+// OpenFreeMap's GL style occasionally requests sprite images (e.g. "circle-11")
+// that aren't present, logging MapLibre errors. Register a transparent 1x1
+// placeholder so missing-image requests resolve quietly.
+function suppressMissingSpriteImages(layer) {
+  try {
+    const gl = layer.getMaplibreMap && layer.getMaplibreMap();
+    if (!gl) return;
+    const install = () => gl.on('styleimagemissing', e => {
+      if (!gl.hasImage(e.id)) {
+        gl.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) });
+      }
+    });
+    if (gl.isStyleLoaded()) install();
+    else gl.once('load', install);
+  } catch (_) { /* best-effort */ }
+}
+
+// ----- Overview map: static state choropleth + postcode bubbles by size bucket -----
+async function renderOverviewMap(d) {
+  const INIT = { center: [-27, 134], zoom: 4 };
+  const map = L.map('mapOverview', { zoomControl: true, attributionControl: true })
+    .setView(INIT.center, INIT.zoom);
+  addBasemap(map);
+  addResetControl(map, INIT.center, INIT.zoom);
+
+  // State choropleth (shaded, muted) for context
+  const geo = await fetch('https://raw.githubusercontent.com/rowanhogan/australian-states/master/states.geojson').then(r=>r.json());
+  const NAME_TO_ABBR = {
+    'New South Wales':'NSW','Victoria':'VIC','Queensland':'QLD','South Australia':'SA',
+    'Western Australia':'WA','Tasmania':'TAS','Northern Territory':'NT',
+    'Australian Capital Territory':'ACT','Other Territories':'OTH',
+  };
+  const counts = d.overall.state;
+  const maxV = Math.max(...Object.values(counts));
+  const shade = v => `rgba(210,16,137,${0.08 + 0.3*(v/maxV)})`;
+  L.geoJSON(geo, {
+    style: f => ({ color: PINK, weight:1, opacity: 0.5,
+      fillColor: shade(counts[NAME_TO_ABBR[f.properties.STATE_NAME]] || 0), fillOpacity: 0.55 }),
+    onEachFeature: (f, layer) => {
+      const abbr = NAME_TO_ABBR[f.properties.STATE_NAME] || '?';
+      const v = counts[abbr] || 0;
+      layer.bindTooltip(`<b>${f.properties.STATE_NAME}</b><br>${v.toLocaleString()} charities`,
+        { sticky: true });
+    },
+  }).addTo(map);
+
+  // Postcode centroids needed; load lazily (may already be cached)
+  if (!postcodeCentroids) {
+    try { postcodeCentroids = await fetch('../postcode_centroids.json').then(r => r.json()); }
+    catch { postcodeCentroids = {}; }
+  }
+
+  // One layer per size bucket. Colour-coded to match the Charity size donut
+  // (pink intensity ramp, grey for Unknown) — kept distinct from STATE_COLORS.
+  const sizeColors = SIZE_COLORS;
+  const pbs = d.postcode_by_size || {};
+  const layers = {};
+  const order = d.size_order || Object.keys(pbs);
+  // Build per-bucket max for radius scaling (global max across any bucket).
+  let globalMax = 0;
+  for (const s of Object.keys(pbs))
+    for (const v of Object.values(pbs[s]))
+      if (v > globalMax) globalMax = v;
+  for (const s of order) {
+    const pcCounts = pbs[s];
+    if (!pcCounts) continue;
+    const lg = L.layerGroup();
+    const color = sizeColors[s] || PINK;
+    // Draw largest first so smallest bubbles sit on top for click.
+    const entries = Object.entries(pcCounts).filter(([pc]) => postcodeCentroids[pc])
+      .sort((a,b) => b[1] - a[1]);
+    const maxR = 22, minR = 2;
+    for (const [pc, n] of entries) {
+      const [lat, lon] = postcodeCentroids[pc];
+      const r = minR + (maxR - minR) * Math.sqrt(n / globalMax);
+      const m = L.circleMarker([lat, lon], {
+        radius: r, color: '#000', weight: 0.5, fillColor: color, fillOpacity: 0.65,
+      });
+      m.bindTooltip(
+        `<b>Postcode ${pc}</b><br>${n.toLocaleString()} ${s.toLowerCase()} charit${n===1?'y':'ies'}`,
+        { sticky: true });
+      m.on('click', () => setSingleFilter('postcode', pc));
+      lg.addLayer(m);
+    }
+    layers[`${s} (${entries.length.toLocaleString()} postcodes)`] = lg;
+    lg.addTo(map);  // all on by default
+  }
+  L.control.layers(null, layers, { collapsed: false, position: 'topright' }).addTo(map);
+}
+
+// ----- Overseas operations: world map with country bubbles -----
+async function renderOverseasMap(d) {
+  const counts = d.overseas_country_counts || {};
+  const entries = Object.entries(counts)
+    .filter(([code]) => code !== 'AUS')  // Australia skews the scale; omit bubble
+    .sort((a,b) => b[1] - a[1]);
+  if (!entries.length) return;
+  let centroids;
+  try { centroids = await fetch('../country_centroids.json').then(r => r.json()); }
+  catch { centroids = {}; }
+
+  const INIT = { center: [15, 30], zoom: 2 };
+  const map = L.map('mapOverseas', { zoomControl: true, worldCopyJump: true,
+    minZoom: 1, maxBounds: [[-85, -180], [85, 180]] })
+    .setView(INIT.center, INIT.zoom);
+  addBasemap(map);
+  addResetControl(map, INIT.center, INIT.zoom);
+
+  const plotted = entries.filter(([code]) => centroids[code]);
+  const maxN = Math.max(...plotted.map(e => e[1]));
+  const maxR = 32, minR = 3;
+  for (const [code, n] of plotted) {
+    const c = centroids[code];
+    const r = minR + (maxR - minR) * Math.sqrt(n / maxN);
+    const m = L.circleMarker([c.lat, c.lon], {
+      radius: r, color: '#000', weight: 0.5,
+      fillColor: '#D21089', fillOpacity: 0.7,
+    });
+    m.bindTooltip(`<b>${c.name}</b> (${code})<br>${n.toLocaleString()} Australian charit${n===1?'y':'ies'}`,
+      { sticky: true });
+    m.on('click', () => setSingleFilter('operations', 'Operates overseas'));
+    m.addTo(map);
+  }
+}
+
+// ----- Drill-down map: state polygons + filter-driven postcode bubbles -----
+let geoMap = null, geoBubbleLayer = null;
+// Discrete-bucket cooc (used for high-dimensional matrices where log-alpha
+// washes out). Fixed count bands, pink intensity ramp.
+function renderCoocBuckets(canvasId, labels, mat, onPick) {
+  // Bands tuned for beneficiary matrix counts (few k to ~30k range).
+  // Each entry: [upper exclusive, rgba]
+  const BANDS = [
+    [1,       'rgba(255,255,255,0.04)', '0'],
+    [100,     'rgba(210,16,137,0.10)',  '1–99'],
+    [500,     'rgba(210,16,137,0.22)',  '100–499'],
+    [2000,    'rgba(210,16,137,0.38)',  '500–1,999'],
+    [5000,    'rgba(210,16,137,0.55)',  '2,000–4,999'],
+    [10000,   'rgba(210,16,137,0.72)',  '5,000–9,999'],
+    [20000,   'rgba(210,16,137,0.88)',  '10,000–19,999'],
+    [Infinity,'rgba(143,10,96,0.95)',   '20,000+'],  // deep pink
+  ];
+  function bucket(v) {
+    for (const [cap, col] of BANDS) if (v < cap) return col;
+    return BANDS[BANDS.length - 1][1];
+  }
+  const diagMax = Math.max(...mat.map((r,i) => r[i]));
+  const points = [];
+  for (let i=0;i<labels.length;i++)
+    for (let j=0;j<labels.length;j++)
+      points.push({ x: labels[j], y: labels[i], v: mat[i][j], isDiag: i===j });
+  destroyIfExists(canvasId);
+  charts[canvasId] = new Chart(document.getElementById(canvasId), {
+    type: 'matrix',
+    data: { datasets: [{
+      data: points,
+      backgroundColor: ctx => {
+        const v = ctx.raw.v;
+        if (ctx.raw.isDiag) {
+          // Solid lime for self-count — consistent across all cooc matrices
+          return 'rgba(203,219,42,1)';
+        }
+        return bucket(v);
+      },
+      borderWidth: 0,
+      width: ({chart}) => (chart.chartArea||{}).width/labels.length - 2,
+      height: ({chart}) => (chart.chartArea||{}).height/labels.length - 2,
+    }]},
+    options: {
+      maintainAspectRatio: false,
+      scales: {
+        x: { type:'category', labels, ticks:{ autoSkip:false, maxRotation:70, minRotation:50, font:{size:10}} },
+        y: { type:'category', labels: labels.slice().reverse(), ticks:{ autoSkip:false, font:{size:10}} },
+      },
+      plugins: {
+        legend: { display:false },
+        tooltip: { callbacks: {
+          title: () => '',
+          label: ctx => `${ctx.raw.y} × ${ctx.raw.x}: ${ctx.raw.v.toLocaleString()}` } },
+        // Discrete legend overlay inside the card sub-text via DOM
+      },
+      onClick: onPick ? (_evt, els, chart) => {
+        if (!els.length) return;
+        const p = chart.data.datasets[els[0].datasetIndex].data[els[0].index];
+        onPick(p.x, p.y, p.isDiag);
+      } : undefined,
+      onHover: onPick ? (evt, els) => {
+        const t = evt && evt.native && evt.native.target;
+        if (t) t.style.cursor = els.length ? 'pointer' : 'default';
+      } : undefined,
+    },
+  });
+  // Build a swatch legend under the canvas once
+  const canvas = document.getElementById(canvasId);
+  const prev = canvas.parentElement.querySelector('.cooc-legend');
+  if (prev) prev.remove();
+  const legend = document.createElement('div');
+  legend.className = 'cooc-legend';
+  legend.innerHTML = BANDS.map(([_, col, lbl]) =>
+    `<span class="swatch" style="background:${col}"></span>${lbl}`).join('  ');
+  canvas.parentElement.appendChild(legend);
+}
+
+async function renderMap(d) {
+  const INIT = { center: [-27, 134], zoom: 4 };
+  geoMap = L.map('map', { zoomControl: true, attributionControl: true })
+    .setView(INIT.center, INIT.zoom);
+  addBasemap(geoMap);
+  addResetControl(geoMap, INIT.center, INIT.zoom);
+  const geo = await fetch('https://raw.githubusercontent.com/rowanhogan/australian-states/master/states.geojson').then(r=>r.json());
+  const NAME_TO_ABBR = {
+    'New South Wales':'NSW','Victoria':'VIC','Queensland':'QLD','South Australia':'SA',
+    'Western Australia':'WA','Tasmania':'TAS','Northern Territory':'NT',
+    'Australian Capital Territory':'ACT','Other Territories':'OTH',
+  };
+  const counts = d.overall.state;
+  // Fill each state polygon with its brand colour from STATE_COLORS so the
+  // map matches the stacked-by-state / per-state bar palette elsewhere.
+  // Semi-transparent so the pink bubble overlay still reads on top.
+  L.geoJSON(geo, {
+    style: f => {
+      const abbr = NAME_TO_ABBR[f.properties.STATE_NAME] || '';
+      const c = STATE_COLORS[abbr] || PINK;
+      return { color: c, weight: 1, opacity: 0.8,
+               fillColor: c, fillOpacity: 0.35 };
+    },
+    onEachFeature: (f, layer) => {
+      const abbr = NAME_TO_ABBR[f.properties.STATE_NAME] || '?';
+      const v = counts[abbr] || 0;
+      layer.bindTooltip(`<b>${f.properties.STATE_NAME}</b><br>${v.toLocaleString()} charities`,
+        { sticky: true });
+      layer.on('click', () => { if (abbr !== '?' && abbr !== 'OTH') setSingleFilter('state', abbr); });
+    },
+  }).addTo(geoMap);
+  geoBubbleLayer = L.layerGroup().addTo(geoMap);
+}
+
+/* ---------- Filter UI ---------- */
+function initFilterBar() {
+  State.filters = [{ dim: 'state', value: 'NSW' }];
+  renderFilterBar();
+}
+
+function dimValues(dim) {
+  const R = State.R;
+  switch (dim) {
+    case 'state': return R.states.slice();
+    case 'size': return R.sizes.slice();
+    case 'purpose': return R.purposes.slice();
+    case 'beneficiary': return R.beneficiaries.slice();
+    case 'operatesIn': return R.operatingStates.slice();
+    case 'town': {
+      const t = Object.entries(State.data.facets.town)
+        .sort((a,b) => b[1].count - a[1].count).map(x => x[0]);
+      return t;
+    }
+    case 'postcode': {
+      const p = Object.entries(State.data.facets.postcode)
+        .sort((a,b) => b[1].count - a[1].count).map(x => x[0]);
+      return p;
+    }
+    case 'pbi': return ['Yes', 'No'];
+    case 'hpc': return ['Yes', 'No'];
+    case 'operations': return ['Australia only', 'Operates overseas'];
+  }
+  return [];
+}
+
+function defaultFilterFor(dim) {
+  if (isRangeDim(dim)) {
+    const [lo, hi] = dimBounds(dim);
+    return { dim, min: lo, max: hi };
+  }
+  return { dim, value: dimValues(dim)[0] };
+}
+
+function renderFilterBar() {
+  const bar = document.getElementById('filterBar');
+  bar.innerHTML = '';
+  State.filters.forEach((f, idx) => {
+    const chip = document.createElement('div');
+    chip.className = 'chip' + (isRangeDim(f.dim) ? ' range' : '');
+
+    const dimSel = document.createElement('select');
+    DIMS.forEach(d => {
+      const o = document.createElement('option');
+      o.value = d.key; o.textContent = d.label;
+      if (d.key === f.dim) o.selected = true;
+      dimSel.appendChild(o);
+    });
+    dimSel.onchange = () => {
+      State.filters[idx] = defaultFilterFor(dimSel.value);
+      renderFilterBar(); applyFilters();
+    };
+    chip.append(dimSel);
+
+    if (isRangeDim(f.dim)) {
+      const [bmin, bmax] = dimBounds(f.dim);
+      const inFrom = document.createElement('input');
+      inFrom.type = 'number'; inFrom.min = bmin; inFrom.max = bmax;
+      inFrom.value = f.min; inFrom.step = 1;
+      const dash = document.createElement('span');
+      dash.className = 'lbl'; dash.textContent = '→';
+      const inTo = document.createElement('input');
+      inTo.type = 'number'; inTo.min = bmin; inTo.max = bmax;
+      inTo.value = f.max; inTo.step = 1;
+      function commit() {
+        let a = parseInt(inFrom.value, 10), b = parseInt(inTo.value, 10);
+        if (isNaN(a)) a = bmin; if (isNaN(b)) b = bmax;
+        a = Math.max(bmin, Math.min(bmax, a));
+        b = Math.max(bmin, Math.min(bmax, b));
+        if (a > b) [a, b] = [b, a];
+        f.min = a; f.max = b;
+        inFrom.value = a; inTo.value = b;
+        applyFilters();
+      }
+      inFrom.onchange = commit; inTo.onchange = commit;
+      chip.append(inFrom, dash, inTo);
+      rangePresets(f.dim).forEach(([lbl, a, b]) => {
+        const p = document.createElement('button');
+        p.className = 'btn'; p.textContent = lbl;
+        p.onclick = () => { f.min = a; f.max = b;
+          inFrom.value = a; inTo.value = b; applyFilters(); };
+        chip.append(p);
+      });
+    } else {
+      const valSel = document.createElement('select');
+      dimValues(f.dim).forEach(v => {
+        const o = document.createElement('option');
+        o.value = v; o.textContent = v;
+        if (v === f.value) o.selected = true;
+        valSel.appendChild(o);
+      });
+      valSel.onchange = () => {
+        State.filters[idx].value = valSel.value;
+        applyFilters();
+      };
+      chip.append(valSel);
+    }
+
+    const rm = document.createElement('button');
+    rm.className = 'rm'; rm.textContent = '×';
+    rm.title = 'Remove filter';
+    rm.onclick = () => { State.filters.splice(idx, 1); renderFilterBar(); applyFilters(); };
+    chip.append(rm);
+
+    bar.appendChild(chip);
+  });
+
+  const addBtn = document.createElement('button');
+  addBtn.className = 'btn'; addBtn.textContent = '+ Add filter';
+  addBtn.disabled = State.filters.length >= MAX_FILTERS;
+  addBtn.onclick = () => {
+    const used = new Set(State.filters.map(x => x.dim));
+    const next = DIMS.find(d => !used.has(d.key)) || DIMS[0];
+    State.filters.push(defaultFilterFor(next.key));
+    renderFilterBar(); applyFilters();
+  };
+
+  const clearBtn = document.createElement('button');
+  clearBtn.className = 'btn'; clearBtn.textContent = 'Clear all';
+  clearBtn.disabled = State.filters.length === 0;
+  clearBtn.onclick = () => {
+    State.filters = [];
+    renderFilterBar(); applyFilters();
+  };
+  bar.append(addBtn, clearBtn);
+
+  const crumb = document.createElement('span');
+  crumb.className = 'crumb'; crumb.id = 'filterCrumb';
+  bar.append(crumb);
+}
+
+/* ---------- Filter engine ---------- */
+function matchRow(row, filter) {
+  const [abn, name, stateI, sizeI, townI, pcI, pMask, bMask, oMask, flags, rp, web, ry, ey] = row;
+  const R = State.R;
+  switch (filter.dim) {
+    case 'state': return R.states[stateI] === filter.value;
+    case 'size': return R.sizes[sizeI] === filter.value;
+    case 'purpose': {
+      const i = R.purposes.indexOf(filter.value);
+      return i >= 0 && (pMask & (1 << i)) !== 0;
+    }
+    case 'beneficiary': {
+      const i = R.beneficiaries.indexOf(filter.value);
+      return i >= 0 && (bMask & (1 << i)) !== 0;
+    }
+    case 'operatesIn': {
+      const i = R.operatingStates.indexOf(filter.value);
+      return i >= 0 && (oMask & (1 << i)) !== 0;
+    }
+    case 'town': return townI >= 0 && R.towns[townI] === filter.value;
+    case 'postcode': return pcI >= 0 && R.postcodes[pcI] === filter.value;
+    case 'pbi': return ((flags & 1) !== 0) === (filter.value === 'Yes');
+    case 'hpc': return ((flags & 2) !== 0) === (filter.value === 'Yes');
+    case 'operations':
+      return filter.value === 'Operates overseas'
+        ? (flags & 8) !== 0 : (flags & 8) === 0;
+    case 'regYear': return ry >= filter.min && ry <= filter.max;
+    case 'estYear': return ey >= filter.min && ey <= filter.max;
+  }
+  return true;
+}
+
+function applyFilters() {
+  const rows = State.R.rows;
+  const fs = State.filters;
+  const idx = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    let ok = true;
+    for (let k = 0; k < fs.length; k++) {
+      if (!matchRow(r, fs[k])) { ok = false; break; }
+    }
+    if (ok) idx.push(i);
+  }
+  State.filtered = idx;
+  const crumb = document.getElementById('filterCrumb');
+  if (crumb) crumb.textContent =
+    `${idx.length.toLocaleString()} of ${State.data.total.toLocaleString()} (${pct(idx.length, State.data.total)})`;
+  renderDrill();
+  State.page = 0;
+  renderTable();
+}
+
+/* ---------- Aggregation ---------- */
+function aggregate(idxArr) {
+  const R = State.R;
+  const size = new Map(), state = new Map(), ops = new Map(),
+        town = new Map(), pc = new Map(), year = new Map(), estY = new Map();
+  const purpose = new Array(R.purposes.length).fill(0);
+  const ben = new Array(R.beneficiaries.length).fill(0);
+  let pbi=0, hpc=0, website=0, overseas=0, rp_sum=0, rp_n=0;
+  for (const i of idxArr) {
+    const row = R.rows[i];
+    const [abn, name, stI, sizeI, townI, pcI, pMask, bMask, oMask, flags, rp, web, ry, ey] = row;
+    inc(size, R.sizes[sizeI]); inc(state, R.states[stI]);
+    for (let j = 0; j < R.operatingStates.length; j++)
+      if (oMask & (1 << j)) inc(ops, R.operatingStates[j]);
+    for (let j = 0; j < R.purposes.length; j++)
+      if (pMask & (1 << j)) purpose[j]++;
+    for (let j = 0; j < R.beneficiaries.length; j++)
+      if (bMask & (1 << j)) ben[j]++;
+    if (townI >= 0) inc(town, R.towns[townI]);
+    if (pcI >= 0) inc(pc, R.postcodes[pcI]);
+    if (flags & 1) pbi++;
+    if (flags & 2) hpc++;
+    if (flags & 4) website++;
+    if (flags & 8) overseas++;
+    if (rp > 0) { rp_sum += rp; rp_n++; }
+    if (ry > 0) inc(year, ry);
+    if (ey > 0) inc(estY, ey);
+  }
+  return { size, state, ops, purpose, ben, town, pc, year, estY,
+    pbi, hpc, website, overseas,
+    rp_mean: rp_n ? rp_sum / rp_n : null };
+}
+function inc(m, k) { m.set(k, (m.get(k) || 0) + 1); }
+
+/* ---------- Drilldown render ---------- */
+function renderDrill() {
+  const idx = State.filtered;
+  const n = idx.length;
+  const R = State.R;
+  const agg = aggregate(idx);
+
+  document.getElementById('drillKpis').innerHTML = renderKpis([
+    ['Charities', n.toLocaleString()],
+    ['With website', `${agg.website.toLocaleString()} (${pct(agg.website,n)})`],
+    ['PBI', `${agg.pbi.toLocaleString()} (${pct(agg.pbi,n)})`],
+    ['HPC', `${agg.hpc.toLocaleString()} (${pct(agg.hpc,n)})`],
+    ['Overseas ops', `${agg.overseas.toLocaleString()} (${pct(agg.overseas,n)})`],
+  ]);
+
+  const sizeOrder = State.data.size_order;
+  const sLabels = sizeOrder.filter(s => agg.size.get(s));
+  doughnut('dSize', sLabels.map(s => SIZE_BAND[s] || s), sLabels.map(s => agg.size.get(s)),
+      (_lbl, _dsI, idx) => setSingleFilter('size', sLabels[idx]),
+      sLabels.map(s => SIZE_COLORS[s] || '#EC4FA0'));
+
+  const stateOrder = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT','Other/Unknown'];
+  const stL = stateOrder.filter(s => agg.state.get(s));
+  bar('dState', stL, stL.map(s => agg.state.get(s)),
+      stL.map(s => STATE_COLORS[s] || ACCENT));
+
+  const opsOrder = R.operatingStates;
+  bar('dOps', opsOrder, opsOrder.map(s => agg.ops.get(s) || 0),
+      opsOrder.map(s => STATE_COLORS[s] || ACCENT2));
+
+  const pEntries = R.purposes.map((l,i) => [l, agg.purpose[i]])
+    .filter(x => x[1]).sort((a,b) => b[1]-a[1]);
+  hbar('dPurpose', pEntries.map(x=>x[0]), pEntries.map(x=>x[1]), ACCENT);
+
+  const bEntries = R.beneficiaries.map((l,i) => [l, agg.ben[i]])
+    .filter(x => x[1]).sort((a,b) => b[1]-a[1]);
+  hbar('dBeneficiary', bEntries.map(x=>x[0]), bEntries.map(x=>x[1]), ACCENT2);
+
+  State.lastAgg = agg;
+  renderRankedTable('dTowns', agg.town, State.townsView, 'Town/City');
+  renderRankedTable('dPostcodes', agg.pc, State.pcView, 'Postcode');
+  renderBubbleMap(agg.pc);
+
+  // Reg year line within filtered set, across full year bounds
+  const [ymin, ymax] = State.yearBounds;
+  const yLabels = [], yData = [];
+  for (let y = ymin; y <= ymax; y++) { yLabels.push(String(y)); yData.push(agg.year.get(y) || 0); }
+  line('dRegYear', yLabels, yData, null, activeStateColor());
+
+  // Established year — bounded 1900+ for readability
+  const [emin, emax] = State.estBounds;
+  const eFrom = Math.max(1900, emin);
+  const eLabels = [], eData = [];
+  for (let y = eFrom; y <= emax; y++) { eLabels.push(String(y)); eData.push(agg.estY.get(y) || 0); }
+  line('dEstYear', eLabels, eData, null, activeStateColor());
+}
+
+/* ---------- Table + pagination ---------- */
+function wireTableControls() {
+  const search = document.getElementById('ctSearch');
+  search.oninput = () => { State.search = search.value.trim().toLowerCase();
+    State.page = 0; renderTable(); };
+  document.getElementById('pgPrev').onclick = () => { State.page=Math.max(0, State.page-1); renderTable(); };
+  document.getElementById('pgNext').onclick = () => { State.page++; renderTable(); };
+  document.querySelectorAll('.ct-table th[data-sort]').forEach(th => {
+    th.onclick = () => {
+      const k = th.dataset.sort;
+      if (State.sort.key === k) State.sort.dir *= -1;
+      else { State.sort.key = k; State.sort.dir = 1; }
+      renderTable();
+    };
+  });
+  document.getElementById('ctExport').onclick = exportCSV;
+  const modal = document.getElementById('modal');
+  modal.onclick = e => { if (e.target === modal) modal.classList.remove('show'); };
+}
+
+function tableRows() {
+  const R = State.R;
+  let idx = State.filtered;
+  if (State.search) {
+    const q = State.search;
+    const numeric = /^\d+$/.test(q);
+    idx = idx.filter(i => {
+      const r = R.rows[i];
+      if (numeric) {
+        if (r[0].startsWith(q)) return true;
+        if (r[5] >= 0 && R.postcodes[r[5]].startsWith(q)) return true;
+        return false;
+      }
+      if (r[1].toLowerCase().includes(q)) return true;
+      if (r[4] >= 0 && R.towns[r[4]].toLowerCase().includes(q)) return true;
+      return false;
+    });
+  }
+  const dir = State.sort.dir;
+  const key = State.sort.key;
+  idx = idx.slice().sort((a,b) => {
+    const ra = R.rows[a], rb = R.rows[b];
+    let va, vb;
+    switch (key) {
+      case 'name': va = ra[1]; vb = rb[1]; break;
+      case 'state': va = R.states[ra[2]]; vb = R.states[rb[2]]; break;
+      case 'size': va = ra[3]; vb = rb[3]; break;
+      case 'town': va = ra[4]>=0?R.towns[ra[4]]:''; vb = rb[4]>=0?R.towns[rb[4]]:''; break;
+      case 'postcode': va = ra[5]>=0?R.postcodes[ra[5]]:''; vb = rb[5]>=0?R.postcodes[rb[5]]:''; break;
+      case 'flags': va = ra[9]; vb = rb[9]; break;
+      case 'rp': va = ra[10]; vb = rb[10]; break;
+      default: va = ra[1]; vb = rb[1];
+    }
+    if (va < vb) return -dir;
+    if (va > vb) return dir;
+    return 0;
+  });
+  return idx;
+}
+
+function renderTable() {
+  const R = State.R;
+  const rows = tableRows();
+  const total = rows.length;
+  const pages = Math.max(1, Math.ceil(total / State.pageSize));
+  State.page = Math.min(State.page, pages - 1);
+  const start = State.page * State.pageSize;
+  const slice = rows.slice(start, start + State.pageSize);
+  const tb = document.querySelector('#ctTable tbody');
+  tb.innerHTML = slice.map(i => {
+    const r = R.rows[i];
+    const [abn, name, stI, sizeI, townI, pcI, pMask, bMask, oMask, flags, rp] = r;
+    const purposes = [];
+    for (let j = 0; j < R.purposes.length; j++)
+      if (pMask & (1 << j)) purposes.push(R.purposes[j]);
+    const badges = flagBadges(flags);
+    return `<tr data-i="${i}">
+      <td><b>${escapeHtml(name)}</b><br><span style="color:var(--muted);font-size:11px">ABN ${abn}</span></td>
+      <td>${R.states[stI]}</td>
+      <td>${R.sizes[sizeI]}</td>
+      <td>${townI>=0?escapeHtml(R.towns[townI]):''}</td>
+      <td>${pcI>=0?R.postcodes[pcI]:''}</td>
+      <td style="max-width:260px">${purposes.slice(0,3).map(p=>`<span class="badge">${escapeHtml(p)}</span>`).join(' ')}${purposes.length>3?` <span style="color:var(--muted)">+${purposes.length-3}</span>`:''}</td>
+      <td class="num">${badges}</td>
+      <td class="num">${rp>0?rp:''}</td>
+    </tr>`;
+  }).join('');
+  tb.querySelectorAll('tr').forEach(tr =>
+    tr.onclick = () => openDetail(+tr.dataset.i));
+  document.getElementById('ctCount').textContent =
+    `${total.toLocaleString()} matches` + (State.search ? ` (search: "${State.search}")` : '');
+  document.getElementById('pgInfo').textContent =
+    `Page ${State.page+1} of ${pages}` + (total ? ` · showing ${start+1}–${Math.min(start+State.pageSize, total)}` : '');
+  document.getElementById('pgPrev').disabled = State.page === 0;
+  document.getElementById('pgNext').disabled = State.page >= pages - 1;
+  document.querySelectorAll('.ct-table th[data-sort]').forEach(th => {
+    th.classList.toggle('sorted', th.dataset.sort === State.sort.key);
+    const arrow = State.sort.dir > 0 ? ' ▲' : ' ▼';
+    th.textContent = th.textContent.replace(/ [▲▼]$/, '');
+    if (th.dataset.sort === State.sort.key) th.textContent += arrow;
+  });
+}
+
+function flagBadges(flags) {
+  const parts = [];
+  if (flags & 1) parts.push('<span class="badge" title="Public Benevolent Institution">PBI</span>');
+  if (flags & 2) parts.push('<span class="badge" title="Health Promotion Charity">HPC</span>');
+  if (flags & 4) parts.push('<span class="badge" title="Has website">Web</span>');
+  if (flags & 8) parts.push('<span class="badge" title="Operates overseas">OS</span>');
+  return parts.join(' ');
+}
+
+function openDetail(i) {
+  const R = State.R;
+  const r = R.rows[i];
+  const [abn, name, stI, sizeI, townI, pcI, pMask, bMask, oMask, flags, rp, website] = r;
+  const purposes = [];
+  for (let j = 0; j < R.purposes.length; j++) if (pMask & (1 << j)) purposes.push(R.purposes[j]);
+  const bens = [];
+  for (let j = 0; j < R.beneficiaries.length; j++) if (bMask & (1 << j)) bens.push(R.beneficiaries[j]);
+  const ops = [];
+  for (let j = 0; j < R.operatingStates.length; j++) if (oMask & (1 << j)) ops.push(R.operatingStates[j]);
+  const inner = document.getElementById('modalInner');
+  const siteHref = website ? (website.startsWith('http') ? website : `http://${website}`) : null;
+  inner.innerHTML = `
+    <button class="close" onclick="document.getElementById('modal').classList.remove('show')">×</button>
+    <h3>${escapeHtml(name)}</h3>
+    <div style="color:var(--muted);font-size:13px">ABN ${abn} · ${R.states[stI]} · ${R.sizes[sizeI]}</div>
+    <dl>
+      <dt>Town/City</dt><dd>${townI>=0?escapeHtml(R.towns[townI]):'—'}</dd>
+      <dt>Postcode</dt><dd>${pcI>=0?R.postcodes[pcI]:'—'}</dd>
+      <dt>Responsible persons</dt><dd>${rp>0?rp:'—'}</dd>
+      <dt>Endorsements</dt><dd>${flagBadges(flags) || '—'}</dd>
+      <dt>Website</dt><dd>${siteHref ? `<a href="${escapeHtml(siteHref)}" target="_blank" rel="noopener">${escapeHtml(website)}</a>` : '—'}</dd>
+      <dt>Operates in</dt><dd class="badges">${ops.map(o=>`<span class="badge">${o}</span>`).join('') || '—'}</dd>
+      <dt>Purposes</dt><dd class="badges">${purposes.map(p=>`<span class="badge">${escapeHtml(p)}</span>`).join('') || '—'}</dd>
+      <dt>Beneficiaries</dt><dd class="badges">${bens.map(b=>`<span class="badge">${escapeHtml(b)}</span>`).join('') || '—'}</dd>
+      <dt>ACNC register</dt><dd><a href="https://www.acnc.gov.au/charity/charities?search=${encodeURIComponent(abn)}" target="_blank" rel="noopener">View on ACNC →</a></dd>
+    </dl>`;
+  document.getElementById('modal').classList.add('show');
+}
+
+function exportCSV() {
+  const R = State.R;
+  const rows = tableRows();
+  const header = ['ABN','Name','State','Size','Town','Postcode','Purposes','Beneficiaries','OperatesIn','PBI','HPC','Website','Overseas','RespPersons'];
+  const lines = [header.join(',')];
+  const q = s => '"' + String(s==null?'':s).replace(/"/g,'""') + '"';
+  for (const i of rows) {
+    const r = R.rows[i];
+    const [abn, name, stI, sizeI, townI, pcI, pMask, bMask, oMask, flags, rp, web] = r;
+    const purposes = []; for (let j=0;j<R.purposes.length;j++) if (pMask&(1<<j)) purposes.push(R.purposes[j]);
+    const bens = []; for (let j=0;j<R.beneficiaries.length;j++) if (bMask&(1<<j)) bens.push(R.beneficiaries[j]);
+    const ops = []; for (let j=0;j<R.operatingStates.length;j++) if (oMask&(1<<j)) ops.push(R.operatingStates[j]);
+    lines.push([abn, name, R.states[stI], R.sizes[sizeI],
+      townI>=0?R.towns[townI]:'', pcI>=0?R.postcodes[pcI]:'',
+      purposes.join('; '), bens.join('; '), ops.join('; '),
+      flags&1?'Y':'', flags&2?'Y':'', web||'', flags&8?'Y':'', rp>0?rp:''
+    ].map(q).join(','));
+  }
+  const blob = new Blob([lines.join('\n')], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'charities_filtered.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ---------- utilities ---------- */
+function pct(n, d) { return d ? (100*n/d).toFixed(1)+'%' : '—'; }
+function daysAgo(dt) {
+  const diff = (Date.now() - dt.getTime()) / 86400000;
+  if (diff < 1) return 'today';
+  if (diff < 2) return 'yesterday';
+  return `${Math.floor(diff)} days ago`;
+}
+function renderKpis(arr) {
+  return arr.map(([l,v]) =>
+    `<div class="kpi"><div class="v">${v}</div><div class="l">${escapeHtml(l)}</div></div>`).join('');
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function hexToRgb(h) { const n = parseInt(h.replace('#',''), 16);
+  return `${(n>>16)&255},${(n>>8)&255},${n&255}`; }
+function withAlpha(hex, a) { return `rgba(${hexToRgb(hex)},${a})`; }
+
+// Color the active-state filter if there is exactly one state-ish filter.
+function activeStateColor() {
+  const f = State.filters.find(x => x.dim === 'state' || x.dim === 'operatesIn');
+  if (f && STATE_COLORS[f.value]) return STATE_COLORS[f.value];
+  return ACCENT;
+}
+function destroyIfExists(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+/* Click-through: Analysis page navigates to Discovery page with the filter
+   encoded in the URL hash. Discovery parses the hash on load. */
+function encodeFilterToken(f) {
+  if (typeof f.min === 'number' && typeof f.max === 'number')
+    return `${f.dim}:${f.min}-${f.max}`;
+  return `${f.dim}:${encodeURIComponent(f.value)}`;
+}
+function goToDiscover(filters) {
+  const hash = '#f=' + filters.map(encodeFilterToken).join(',');
+  location.href = 'discover.html' + hash;
+}
+function setSingleFilter(dim, value) { goToDiscover([{ dim, value }]); }
+function setMultiFilter(items) { goToDiscover(items); }
+function setDualFilter(dim, valA, valB) {
+  goToDiscover([{ dim, value: valA }, { dim, value: valB }]);
+}
+function setRangeFilter(dim, a, b) {
+  if (a > b) [a, b] = [b, a];
+  goToDiscover([{ dim, min: a, max: b }]);
+}
+function setYearRange(a, b) { setRangeFilter('regYear', a, b); }
+function setEstRange(a, b) { setRangeFilter('estYear', a, b); }
+function scrollToDrilldown() {}  // no-op on Analysis page
+function attachPicker(chart, onPick) {
+  if (!onPick) return;
+  chart.options.onClick = (_evt, els) => {
+    if (!els.length) return;
+    const el = els[0];
+    const label = chart.data.labels[el.index];
+    onPick(label, el.datasetIndex, el.index);
+  };
+  chart.options.onHover = (evt, els) => {
+    const t = evt && evt.native && evt.native.target;
+    if (t) t.style.cursor = els.length ? 'pointer' : 'default';
+  };
+  chart.update('none');
+}
+function bar(id, labels, data, color, onPick, opts) {
+  opts = opts || {};
+  const yUnit = opts.yUnit || '';
+  const precision = opts.precision != null ? opts.precision : 0;
+  const fmt = v => `${(+v).toFixed(precision)}${yUnit}`;
+  destroyIfExists(id);
+  charts[id] = new Chart(document.getElementById(id), {
+    type:'bar',
+    data: { labels, datasets: [{ data, backgroundColor: color, borderRadius: 3 }]},
+    options: { maintainAspectRatio:false,
+      plugins:{ legend:{display:false},
+        tooltip: yUnit ? { callbacks: { label: ctx => ` ${fmt(ctx.parsed.y)}` } } : {} },
+      scales:{ x:{ grid:{display:false}, ticks:{font:{size:11}} },
+        y:{ grid:{color:'#262630'},
+            ticks: yUnit ? { font:{size:11}, callback: fmt } : { font:{size:11} } }}},
+  });
+  attachPicker(charts[id], onPick);
+}
+function hbar(id, labels, data, color, onPick, opts) {
+  opts = opts || {};
+  const yUnit = opts.yUnit || '';
+  const precision = opts.precision != null ? opts.precision : 0;
+  const fmt = v => `${(+v).toFixed(precision)}${yUnit}`;
+  destroyIfExists(id);
+  charts[id] = new Chart(document.getElementById(id), {
+    type:'bar',
+    data: { labels, datasets: [{ data, backgroundColor: color, borderRadius: 3 }]},
+    options: { indexAxis:'y', maintainAspectRatio:false,
+      plugins:{ legend:{display:false},
+        tooltip: yUnit ? { callbacks: { label: ctx => ` ${fmt(ctx.parsed.x)}` } } : {} },
+      scales:{ x:{ grid:{color:'#262630'},
+            ticks: yUnit ? { font:{size:11}, callback: fmt } : { font:{size:11} } },
+        y:{ grid:{display:false},
+            ticks:{ font:{size:11}, autoSkip:false, maxTicksLimit: 60 } }}},
+  });
+  attachPicker(charts[id], onPick);
+}
+function doughnut(id, labels, data, onPick, colors) {
+  destroyIfExists(id);
+  charts[id] = new Chart(document.getElementById(id), {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data, backgroundColor: colors || ['#EC4FA0'] }] },
+    options: { plugins: { legend: { position: 'bottom', labels:{boxWidth:10} } },
+      maintainAspectRatio: false },
+  });
+  attachPicker(charts[id], onPick);
+}
+// State colors rotate through the Evinact palette, largest states get
+// the hero brand colors.
+const STATE_COLORS = {
+  NSW: SKY,            // conventional NSW blue
+  VIC: NAVY,           // conventional VIC dark blue
+  QLD: PINK,           // conventional QLD red/maroon (closest in palette)
+  WA:  LIME,           // conventional WA gold/yellow (lime)
+  SA:  '#B33A3A',      // muted brick red (distinct from QLD pink, less vibrant)
+  TAS: '#006A4E',      // bottle green
+  ACT: '#1A6E95',      // sky-dark
+  NT:  '#9A9A9A',      // mid-grey neutral
+  'Other/Unknown': GREY,
+};
+
+function stackedArea(id, byYearState, fromYear, onPick) {
+  const years = Object.keys(byYearState).filter(y => +y >= fromYear)
+    .sort((a,b) => +a - +b);
+  const stateOrder = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT','Other/Unknown'];
+  const datasets = stateOrder.map(s => ({
+    label: s,
+    data: years.map(y => byYearState[y][s] || 0),
+    borderColor: STATE_COLORS[s],
+    backgroundColor: STATE_COLORS[s] + 'cc',
+    borderWidth: 1,
+    fill: true,
+    tension: 0.2,
+    pointRadius: 0,
+  }));
+  destroyIfExists(id);
+  charts[id] = new Chart(document.getElementById(id), {
+    type: 'line',
+    data: { labels: years, datasets },
+    options: {
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+        tooltip: { callbacks: {
+          footer: items => 'Total: ' +
+            items.reduce((s,i) => s + (i.parsed.y || 0), 0).toLocaleString() } },
+      },
+      scales: {
+        x: { grid:{display:false}, ticks:{font:{size:11}, maxTicksLimit: 15} },
+        y: { stacked: true, grid:{color:'#262630'}, ticks:{font:{size:11}} },
+      },
+    },
+  });
+  attachPicker(charts[id], onPick);
+}
+
+function line(id, labels, data, onPick, color) {
+  destroyIfExists(id);
+  const c = color || ACCENT;
+  charts[id] = new Chart(document.getElementById(id), {
+    type:'line',
+    data:{ labels, datasets:[{ data, borderColor: c, backgroundColor: withAlpha(c, 0.18),
+      fill:true, tension:.25, pointRadius:2 }]},
+    options:{ maintainAspectRatio:false, plugins:{legend:{display:false}},
+      scales:{ x:{grid:{display:false}, ticks:{font:{size:11}, maxTicksLimit:12}},
+        y:{grid:{color:'#262630'}, ticks:{font:{size:11}}}}},
+  });
+  attachPicker(charts[id], onPick);
+}
+function tbl(id, rows) {
+  const tb = document.querySelector(`#${id} tbody`);
+  tb.innerHTML = rows.map(([k,v]) =>
+    `<tr><td>${escapeHtml(k)}</td><td class="num">${v.toLocaleString()}</td></tr>`).join('');
+}
+
+// Rank a Map of {key: count}: top-20 by count, or bottom-20 (smallest counts,
+// ties broken alphabetically for stable display). Subtitle summarises scope.
+function renderRankedTable(id, m, view, label) {
+  const all = [...m.entries()];
+  const total = all.length;
+  let rows;
+  if (view === 'bot') {
+    rows = all.sort((a,b) => (a[1]-b[1]) || a[0].localeCompare(b[0])).slice(0, 20);
+  } else {
+    rows = all.sort((a,b) => (b[1]-a[1]) || a[0].localeCompare(b[0])).slice(0, 20);
+  }
+  tbl(id, rows);
+  const sub = document.getElementById(id + 'Sub');
+  if (sub) sub.textContent = total
+    ? `${view === 'bot' ? 'Bottom' : 'Top'} 20 of ${total.toLocaleString()} ${label.toLowerCase()}s in the current filter`
+    : `No ${label.toLowerCase()} rows in the current filter`;
+}
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.tabs button');
+  if (!btn) return;
+  const group = btn.parentElement;
+  const target = group.dataset.for;
+  const k = btn.dataset.k;
+  group.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+  if (target === 'dTowns') State.townsView = k;
+  else if (target === 'dPostcodes') State.pcView = k;
+  if (State.lastAgg) {
+    if (target === 'dTowns') renderRankedTable('dTowns', State.lastAgg.town, State.townsView, 'Town/City');
+    if (target === 'dPostcodes') renderRankedTable('dPostcodes', State.lastAgg.pc, State.pcView, 'Postcode');
+  }
+});
+
+main().catch(e => { document.body.insertAdjacentHTML('beforeend',
+  `<pre style="color:#f06292;padding:20px">${e.stack || e}</pre>`); });
+</script>
+</body>
+</html>
