@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ACNC CharityLens — Mt Isa 4825 &amp; Surrounds</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23D21089'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --pink: #D21089; --pink-light: #FBD9E8; --lime: #CBDB2A; --sky: #33BBED;
+    --navy: #14244A; --black: #000; --white: #FFF; --grey-light: #D9D9D9;
+    --bg: #000; --panel: #0d0d10; --panel2: #16161a;
+    --fg: #f4f4f6; --muted: #8f8f99; --grid: #262630;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Aptos","Aptos Display",-apple-system,"Segoe UI",system-ui,Roboto,Arial,sans-serif;
+         background: var(--bg); color: var(--fg); }
+  header { padding: 20px 32px; border-bottom: 1px solid var(--grid);
+           display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+           background: linear-gradient(180deg, rgba(210,16,137,0.08) 0%, transparent 100%); }
+  .titles { flex: 1 1 auto; min-width: 280px; }
+  h1 { margin: 0 0 4px; font-size: 22px; font-weight: 700; color: var(--white); }
+  h1 .theme { color: var(--pink); }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  a { color: var(--pink); }
+  a:hover { color: var(--white); }
+  .brand { display: flex; flex-direction: column; align-items: flex-end;
+           gap: 2px; margin-left: auto; }
+  .wordmark { display: inline-block; height: 32px; }
+  .wordmark img { display: block; height: 32px; width: auto; }
+  .tagline { color: var(--pink); font-weight: 500; font-size: 14px; }
+  .tagline::after { content: "."; }
+  nav.mainnav { display: flex; gap: 10px; padding: 10px 32px;
+    background: var(--panel); border-bottom: 1px solid var(--grid); }
+  nav.mainnav a { color: var(--fg); padding: 6px 14px; border-radius: 6px;
+    border: 1px solid var(--grid); text-decoration: none; font-size: 13px;
+    font-weight: 500; letter-spacing: .03em; }
+  nav.mainnav a.on { background: var(--pink); color: var(--white); border-color: var(--pink); }
+  nav.mainnav a:not(.on):hover { border-color: var(--pink); color: var(--pink); }
+  main { padding: 24px 32px; max-width: 1400px; }
+  h2 { font-size: 14px; font-weight: 700; color: var(--pink);
+       text-transform: uppercase; letter-spacing: .12em;
+       border-left: 3px solid var(--pink); padding-left: 10px; margin: 28px 0 10px; }
+  .intro { font-size: 14px; line-height: 1.55; max-width: 1000px; color: var(--fg); }
+  .intro p { margin: 0 0 12px; }
+  .crit { background: var(--panel); border: 1px solid var(--grid); border-radius: 8px;
+          padding: 10px 14px; margin: 10px 0 18px; font-size: 13px;
+          display: inline-flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+  .crit .lbl { color: var(--muted); font-size: 11px; text-transform: uppercase;
+               letter-spacing: .08em; margin-right: 6px; }
+  .crit .chip { background: var(--panel2); border: 1px solid var(--grid);
+                border-radius: 12px; padding: 2px 10px; font-size: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+           gap: 12px; margin: 16px 0 24px; max-width: 1000px; }
+  .kpi { background: var(--panel); border: 1px solid var(--grid); border-radius: 10px; padding: 14px 16px; }
+  .kpi .v { font-size: 24px; font-weight: 800; color: var(--white); line-height: 1.1; }
+  .kpi .l { font-size: 11px; color: var(--muted); text-transform: uppercase;
+            letter-spacing: .08em; margin-top: 4px; }
+  .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+           gap: 16px; margin: 12px 0 28px; max-width: 1200px; }
+  .links a.card { display: block; background: var(--panel); border: 1px solid var(--grid);
+          border-radius: 10px; padding: 16px; text-decoration: none; color: var(--fg); }
+  .links a.card:hover { border-color: var(--pink); }
+  .links h3 { margin: 0 0 6px; font-size: 15px; color: var(--white); }
+  .links p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--grid); }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px;
+          background: var(--panel2); border: 1px solid var(--grid); color: var(--muted); }
+  footer { padding: 24px 32px 48px; color: var(--muted); font-size: 12px;
+           border-top: 1px solid var(--grid); margin-top: 16px;
+           display: flex; justify-content: space-between; align-items: center;
+           flex-wrap: wrap; gap: 12px; }
+  footer .foot-brand { display: inline-flex; align-items: center; gap: 14px; }
+  footer .foot-brand img { height: 24px; width: auto; display: block; }
+  footer .foot-brand .tag { color: var(--pink); font-weight: 500; font-size: 13px; }
+  .filter-ctl { margin: 10px 0 8px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .filter-ctl input { background: var(--panel); color: var(--fg); border: 1px solid var(--grid);
+         border-radius: 6px; padding: 6px 10px; font-size: 13px; min-width: 240px;
+         font-family: inherit; }
+</style>
+</head>
+<body>
+<header>
+  <div class="titles">
+    <h1>ACNC CharityLens — <span class="theme">Mt Isa 4825 &amp; Surrounds</span></h1>
+    <p>Thematic slice of the ACNC register. Charities whose registered-office postcode is within ~200 km of Mt Isa (4825), that
+      serve the Mt Isa region. Theme slice — all purposes and beneficiaries included.
+      · <a href="../index.html">Full register (all ~66,000)</a></p>
+  </div>
+  <div class="brand">
+    <span class="wordmark"><img src="../evinact-logo-light.svg" alt="EVINACT" width="180" height="32"></span>
+    <span class="tagline">evidence into action</span>
+  </div>
+</header>
+
+<nav class="mainnav">
+  <a href="index.html" class="on">Charities</a>
+  <a href="analysis.html">Analysis</a>
+  <a href="discover.html">Discovery</a>
+  <a href="extras.html">Extras</a>
+  <a href="../index.html" style="margin-left:auto">↩ Full register</a>
+</nav>
+
+<main>
+  <section class="intro">
+    <p>This dashboard is a scoped slice of the full ACNC CharityLens, limited to Queensland
+      charities that explicitly declare <b>Mt Isa 4825 regional view</b> as their work. A charity is
+      included when all of the following are true in the ACNC master register:</p>
+  </section>
+
+  <div class="crit"><span class="lbl">Criteria</span><span class="chip">Postcode within 200 km of <b>4825 (Mt Isa)</b></span></div>
+
+  <h2>Snapshot</h2>
+  <section class="stats" id="statsKpis"></section>
+
+  <h2>Scoped views</h2>
+  <section class="links">
+    <a class="card" href="analysis.html">
+      <h3>Analysis →</h3>
+      <p>Prebaked overview, operating locations, purpose + beneficiary breakdown,
+        founding/registration timelines and co-occurrence matrices — scoped to the slice.</p>
+    </a>
+    <a class="card" href="discover.html">
+      <h3>Discovery →</h3>
+      <p>Interactive filter and drill-down over the slice; matching-charities table with
+        per-charity detail modal and ACNC register deep-link.</p>
+    </a>
+    <a class="card" href="extras.html">
+      <h3>Extras →</h3>
+      <p>Exploratory analyses — charity age, endorsement combos, cross-cuts,
+        per-postcode tables, responsible-persons distribution.</p>
+    </a>
+  </section>
+
+  <h2>Charities in this slice</h2>
+  <div class="filter-ctl">
+    <input type="search" id="memSearch" placeholder="Filter by name / town…">
+    <span class="badge" id="memCount"></span>
+  </div>
+  <table id="memTable">
+    <thead><tr>
+      <th>Charity</th>
+      <th>Town</th>
+      <th>Postcode</th>
+      <th>Size</th>
+      <th>Website</th>
+      <th>ABN</th>
+    </tr></thead>
+    <tbody></tbody>
+  </table>
+</main>
+
+<footer>
+  <span>Theme slice (QLD · Mt Isa &amp; Surrounds) · built from the ACNC Register of Australian charities.</span>
+  <span class="foot-brand">
+    <img src="../evinact-logo-light.svg" alt="EVINACT" width="135" height="24">
+    <span class="tag">evidence into action.</span>
+  </span>
+</footer>
+
+<script>
+async function main() {
+  const t = await fetch('theme_summary.json').then(r => r.json());
+  const members = t.members || [];
+
+  document.getElementById('statsKpis').innerHTML = [
+    ['Charities in slice', members.length.toLocaleString()],
+    ['With website', `${members.filter(m => m.website).length.toLocaleString()} (${pct(members.filter(m => m.website).length, members.length)})`],
+    ['Distinct postcodes', new Set(members.map(m => m.postcode).filter(Boolean)).size.toLocaleString()],
+    ['Distinct towns', new Set(members.map(m => m.town).filter(Boolean)).size.toLocaleString()],
+    ['Small-size entities', members.filter(m => m.size === 'Small').length.toLocaleString()],
+    ['Large-size entities', members.filter(m => m.size === 'Large').length.toLocaleString()],
+  ].map(([l, v]) =>
+    `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+
+  function render(filter) {
+    const q = (filter || '').toLowerCase();
+    const shown = members.filter(m => !q
+      || m.name.toLowerCase().includes(q)
+      || (m.town || '').toLowerCase().includes(q)
+      || (m.postcode || '').includes(q));
+    document.getElementById('memCount').textContent =
+      `${shown.length} of ${members.length}`;
+    const tb = document.querySelector('#memTable tbody');
+    tb.innerHTML = shown.map(m => `<tr>
+      <td><b>${esc(m.name)}</b></td>
+      <td>${esc(m.town || '')}</td>
+      <td>${esc(m.postcode || '')}</td>
+      <td>${esc(m.size || '')}</td>
+      <td>${m.website ? `<a href="${esc(prefix(m.website))}" target="_blank" rel="noopener">${esc(hostOf(m.website))}</a>` : ''}</td>
+      <td>${m.abn ? `<a href="https://www.acnc.gov.au/charity/charities?search=${encodeURIComponent(m.abn)}" target="_blank" rel="noopener">${m.abn}</a>` : ''}</td>
+    </tr>`).join('');
+  }
+
+  render('');
+  document.getElementById('memSearch').oninput = e => render(e.target.value);
+}
+
+function pct(n, d) { return d ? (100*n/d).toFixed(0) + '%' : '—'; }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function prefix(u) { return /^https?:\/\//i.test(u) ? u : 'http://' + u; }
+function hostOf(u) {
+  try { return new URL(prefix(u)).host.replace(/^www\./, ''); } catch { return u; }
+}
+
+main().catch(e => { document.body.insertAdjacentHTML('beforeend',
+  `<pre style="color:#f06292;padding:20px">${e.stack || e}</pre>`); });
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "id": "rockhampton",
+  "kind": "theme",
+  "label": "Rockhampton 4700 & Surrounds",
+  "brand": {},
+  "criteria": {
+    "postcode_radius": { "center": "4700", "km": 200 }
+  }
+}

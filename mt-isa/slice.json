@@ -1,0 +1,9 @@
+{
+  "id": "mt-isa",
+  "kind": "theme",
+  "label": "Mt Isa 4825 & Surrounds",
+  "brand": {},
+  "criteria": {
+    "postcode_radius": { "center": "4825", "km": 200 }
+  }
+}

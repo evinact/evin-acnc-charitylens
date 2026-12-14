@@ -1,0 +1,34 @@
+{
+  "entries": [
+    {
+      "built_at": "2026-12-14T05:32:00Z",
+      "has_website": 35,
+      "hpc": 1,
+      "overseas": 41,
+      "pbi": 17,
+      "purpose": {
+        "Animal welfare": 1,
+        "Culture": 15,
+        "Education": 18,
+        "Environment": 4,
+        "Health": 7,
+        "Public benefit (other)": 2,
+        "Reconciliation": 2,
+        "Religion": 14,
+        "Social welfare": 18
+      },
+      "size": {
+        "Large": 14,
+        "Medium": 12,
+        "Small": 20,
+        "Unknown": 19
+      },
+      "source_sha256": "d2245fe4465a79f0ba63a8274ea0c671abd7b2486bc880b1541af5a78a88fe73",
+      "state": {
+        "NT": 1,
+        "QLD": 64
+      },
+      "total": 65
+    }
+  ]
+}

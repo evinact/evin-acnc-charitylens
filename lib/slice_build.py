@@ -230,7 +230,36 @@ def _run_match(slice_dir: Path, mf: Manifest, master_csv: Path) -> int:
 
 # ---------------- 'theme' slice: criteria filter ----------------
 
-def _row_meets_theme(row: dict, criteria: dict) -> bool:
+def _haversine_km(lat1, lon1, lat2, lon2):
+    from math import asin, cos, radians, sin, sqrt
+    R = 6371.0088
+    dlat = radians(lat2 - lat1)
+    dlon = radians(lon2 - lon1)
+    a = sin(dlat / 2) ** 2 + cos(radians(lat1)) * cos(radians(lat2)) * sin(dlon / 2) ** 2
+    return 2 * R * asin(sqrt(a))
+
+
+def _resolve_postcode_set(criteria: dict, centroids_path: Path) -> set | None:
+    """Return a set of postcodes matching either `postcodes` list or
+    `postcode_radius: {center: '4825', km: 200}`. None = no postcode filter."""
+    pcs = criteria.get("postcodes")
+    radius = criteria.get("postcode_radius")
+    if not pcs and not radius:
+        return None
+    out = set(pcs or [])
+    if radius:
+        centroids = json.loads(centroids_path.read_text())
+        center = str(radius.get("center", "")).strip()
+        km = float(radius.get("km", 0))
+        if center in centroids and km > 0:
+            lat0, lon0 = centroids[center]
+            for pc, (lat, lon) in centroids.items():
+                if _haversine_km(lat0, lon0, lat, lon) <= km:
+                    out.add(pc)
+    return out
+
+
+def _row_meets_theme(row: dict, criteria: dict, pc_set: set | None) -> bool:
     st = criteria.get("state")
     if st and (row.get("State") or "").strip().upper() != st.upper():
         return False
@@ -247,17 +276,23 @@ def _row_meets_theme(row: dict, criteria: dict) -> bool:
     elif ops == "overseas":
         if is_australia_only(row):
             return False
+    if pc_set is not None:
+        pc = (row.get("Postcode") or "").strip()
+        if pc not in pc_set:
+            return False
     return True
 
 
 def _run_theme(slice_dir: Path, mf: Manifest, master_csv: Path) -> int:
     criteria = mf.criteria or {}
+    centroids_path = master_csv.parent / "postcode_centroids.json"
+    pc_set = _resolve_postcode_set(criteria, centroids_path)
     rows = []
     header_out = None
     for header, row in iter_rows(master_csv):
         if header_out is None:
             header_out = header
-        if _row_meets_theme(row, criteria):
+        if _row_meets_theme(row, criteria, pc_set):
             rows.append(row)
 
     out_csv = slice_dir / "charities.csv"

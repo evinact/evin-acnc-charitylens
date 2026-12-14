@@ -1,0 +1,38 @@
+{
+  "entries": [
+    {
+      "built_at": "2026-12-14T05:32:28Z",
+      "has_website": 249,
+      "hpc": 16,
+      "overseas": 285,
+      "pbi": 71,
+      "purpose": {
+        "Animal welfare": 12,
+        "Culture": 57,
+        "Education": 73,
+        "Environment": 25,
+        "Health": 49,
+        "Human rights": 4,
+        "Law/policy change": 2,
+        "Public benefit (other)": 36,
+        "Reconciliation": 14,
+        "Religion": 88,
+        "Security/safety": 13,
+        "Social welfare": 83
+      },
+      "size": {
+        "Large": 34,
+        "Medium": 55,
+        "Small": 236,
+        "Unknown": 44
+      },
+      "source_sha256": "e91a73c9cd1f4df631e61d0584423bbf3bfecb96bec2c83736ad7d9bd091cda8",
+      "state": {
+        "Other/Unknown": 3,
+        "QLD": 365,
+        "VIC": 1
+      },
+      "total": 369
+    }
+  ]
+}
