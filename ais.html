@@ -5,7 +5,12 @@
 <title>ACNC CharityLens — AIS 2024</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23D21089'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-matrix@2.0.1/dist/chartjs-chart-matrix.min.js"></script>
 <style>
   :root {
@@ -76,6 +81,10 @@
   .kpi .tile .val { color: var(--white); font-size: 22px; font-weight: 700; margin-top: 4px;
                     font-variant-numeric: tabular-nums; }
   .kpi .tile .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .leaflet-control.map-reset a { font-size: 18px; line-height: 26px;
+    text-align: center; width: 30px; height: 30px; color: var(--black);
+    background: #fff; display: block; font-weight: 700; }
+  .leaflet-control.map-reset a:hover { background: var(--pink-light); }
   .caveat { padding: 10px 14px; background: var(--panel2); border: 1px solid var(--grid);
             border-left: 3px solid var(--lime); border-radius: 6px; font-size: 12px;
             color: var(--muted); margin: 8px 32px 0; }
@@ -111,6 +120,8 @@
     <a href="#fund">Fundraising</a>
     <a href="#kmp">KMP</a>
     <a href="#tops">Top charities</a>
+    <a href="#programs">Programs</a>
+    <a href="#groups">Reporting groups</a>
   </nav>
 </section>
 
@@ -235,6 +246,59 @@
   <div class="card span-6"><h3>Top 20 by government revenue</h3>
     <div class="sub"></div>
     <div id="topGovt"></div>
+  </div>
+</section>
+
+<h2 class="section" id="programs">Programs (AIS 2024)</h2>
+<div class="kpi" id="pgKpi"></div>
+<section class="grid">
+  <div class="card span-12"><h3>Program locations (density)</h3>
+    <div class="sub">0.5° grid cells. Bubble radius ∝ √(programs in cell). Each program
+       can declare up to 10 operating locations.</div>
+    <div id="pgMap" style="height: 560px; border-radius:6px"></div>
+  </div>
+  <div class="card span-6"><h3>Top program classifications</h3>
+    <div class="sub">40 largest classification labels. <span id="pgClsTot"></span>
+       distinct classifications in total.</div>
+    <div class="chart-wrap xtall"><canvas id="pgCls"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>Program beneficiaries</h3>
+    <div class="sub">Programs serving each beneficiary group (overlapping — a program can tag many).</div>
+    <div class="chart-wrap xtall"><canvas id="pgBen"></canvas></div>
+  </div>
+  <div class="card span-4"><h3>Programs per charity</h3>
+    <div class="sub">How many programs each charity reports (cap 10+).</div>
+    <div class="chart-wrap tall"><canvas id="pgPerCharity"></canvas></div>
+  </div>
+  <div class="card span-4"><h3>Operating-location count per program</h3>
+    <div class="sub">Number of lat/long locations declared.</div>
+    <div class="chart-wrap tall"><canvas id="pgLocHist"></canvas></div>
+  </div>
+  <div class="card span-4"><h3>Overseas countries (top 40)</h3>
+    <div class="sub"><span id="pgCntTot"></span> distinct country tokens parsed from the
+       overseas-countries field; raw strings, not normalised.</div>
+    <div class="chart-wrap tall"><canvas id="pgCountry"></canvas></div>
+  </div>
+  <div class="card span-12"><h3>Top 20 charities by program count</h3>
+    <div class="sub">Charities reporting the most distinct programs in the 2024 AIS.</div>
+    <div id="pgTop"></div>
+  </div>
+</section>
+
+<h2 class="section" id="groups">Reporting groups (AIS 2024)</h2>
+<div class="kpi" id="grpKpi"></div>
+<section class="grid">
+  <div class="card span-6"><h3>Members per group</h3>
+    <div class="sub">Group size distribution. Most groups are small; long tail of multi-entity groups.</div>
+    <div class="chart-wrap tall"><canvas id="grpSize"></canvas></div>
+  </div>
+  <div class="card span-6"><h3>Group memberships by start year</h3>
+    <div class="sub">When members joined their ACNC approved reporting group.</div>
+    <div class="chart-wrap tall"><canvas id="grpYears"></canvas></div>
+  </div>
+  <div class="card span-12"><h3>Largest 25 reporting groups</h3>
+    <div class="sub">Click a row to expand member list. Closed memberships shown greyed.</div>
+    <div id="grpTable"></div>
   </div>
 </section>
 
@@ -400,6 +464,153 @@ async function main() {
   document.getElementById('topGovt').innerHTML = topTable(d.top_govt,
     ['Charity','Size','Govt revenue'],
     r => [charityLink(r.name, r.abn), r.size, '$'+fmtMoney(r.govt)]);
+
+  renderPrograms().catch(e => console.error('programs failed:', e));
+  renderGroups().catch(e => console.error('groups failed:', e));
+}
+
+async function renderPrograms() {
+  const p = await fetch('ais_programs.json').then(r => r.json());
+
+  const tiles = [
+    {lbl: 'Programs', val: p.total_programs.toLocaleString()},
+    {lbl: 'Charities w/ programs', val: p.distinct_charities.toLocaleString()},
+    {lbl: 'Avg programs / charity', val: (p.total_programs/p.distinct_charities).toFixed(1)},
+    {lbl: 'Operating online', val: p.operating_online.toLocaleString(),
+     sub: fmtPct(p.operating_online/p.total_programs)+' of programs'},
+    {lbl: 'Operating overseas', val: p.operating_overseas.toLocaleString(),
+     sub: fmtPct(p.operating_overseas/p.total_programs)},
+    {lbl: 'Distinct classifications', val: p.classification_total_distinct.toLocaleString()},
+    {lbl: 'Distinct countries', val: p.country_total_distinct.toLocaleString(),
+     sub: 'raw tokens, not normalised'},
+  ];
+  document.getElementById('pgKpi').innerHTML = tiles.map(t => `
+    <div class="tile"><div class="lbl">${escapeHtml(t.lbl)}</div>
+      <div class="val">${escapeHtml(t.val)}</div>
+      ${t.sub ? `<div class="sub">${escapeHtml(t.sub)}</div>` : ''}</div>`).join('');
+
+  document.getElementById('pgClsTot').textContent = p.classification_total_distinct.toLocaleString();
+  document.getElementById('pgCntTot').textContent = p.country_total_distinct.toLocaleString();
+
+  // Classification horizontal bar
+  const clsEntries = Object.entries(p.classification_counts);
+  bar('pgCls', clsEntries.map(x => x[0]), clsEntries.map(x => x[1]), PINK, {horizontal: true});
+
+  // Beneficiary horizontal bar
+  const benEntries = Object.entries(p.beneficiary_counts);
+  bar('pgBen', benEntries.map(x => x[0]), benEntries.map(x => x[1]), SKY, {horizontal: true});
+
+  // Programs per charity
+  bar('pgPerCharity',
+      Object.keys(p.programs_per_charity_hist),
+      Object.values(p.programs_per_charity_hist), LIME);
+
+  // Location-count hist
+  bar('pgLocHist',
+      Object.keys(p.location_count_hist),
+      Object.values(p.location_count_hist), NAVY);
+
+  // Country top-40 horizontal
+  const ctEntries = Object.entries(p.country_counts);
+  bar('pgCountry', ctEntries.map(x=>x[0]), ctEntries.map(x=>x[1]), PINK, {horizontal: true});
+
+  // Top charities
+  document.getElementById('pgTop').innerHTML = topTable(p.top_by_programs,
+    ['Charity','Programs'],
+    r => [charityLink(r.name, r.abn), r.count.toLocaleString()]);
+
+  // Map
+  renderProgramMap(p.grid_cells);
+}
+
+function renderProgramMap(cells) {
+  if (!cells || !cells.length) return;
+  const INIT = { center: [-27, 134], zoom: 4 };
+  const map = L.map('pgMap', { zoomControl: true, attributionControl: true })
+    .setView(INIT.center, INIT.zoom);
+  L.maplibreGL({
+    style: 'https://tiles.openfreemap.org/styles/dark',
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://openfreemap.org">OpenFreeMap</a>',
+  }).addTo(map);
+
+  const ctl = L.control({ position: 'topleft' });
+  ctl.onAdd = () => {
+    const c = L.DomUtil.create('div', 'leaflet-bar leaflet-control map-reset');
+    const b = L.DomUtil.create('a', '', c);
+    b.href = '#'; b.title = 'Reset map view'; b.innerHTML = '⟲';
+    L.DomEvent.on(b, 'click', e => { L.DomEvent.preventDefault(e); map.setView(INIT.center, INIT.zoom); });
+    return c;
+  };
+  ctl.addTo(map);
+
+  const maxN = Math.max(...cells.map(c => c[2]));
+  const minR = 2, maxR = 22;
+  for (const [lat, lon, n] of cells) {
+    const r = minR + (maxR - minR) * Math.sqrt(n / maxN);
+    L.circleMarker([lat, lon], {
+      radius: r, color: '#000', weight: 0.3,
+      fillColor: PINK, fillOpacity: 0.5,
+    }).bindTooltip(`${n.toLocaleString()} program location${n===1?'':'s'}<br>near ${lat.toFixed(1)}, ${lon.toFixed(1)}`,
+      { sticky: true }).addTo(map);
+  }
+}
+
+async function renderGroups() {
+  const g = await fetch('ais_groups.json').then(r => r.json());
+  const tiles = [
+    {lbl: 'Reporting groups', val: g.distinct_groups.toLocaleString()},
+    {lbl: 'Member memberships', val: g.total_rows.toLocaleString()},
+    {lbl: 'Distinct member ABNs', val: g.distinct_member_abns.toLocaleString()},
+    {lbl: 'Active memberships', val: g.active_memberships.toLocaleString(),
+     sub: fmtPct(g.active_memberships/g.total_rows)},
+    {lbl: 'Closed memberships', val: g.closed_memberships.toLocaleString(),
+     sub: fmtPct(g.closed_memberships/g.total_rows)},
+  ];
+  document.getElementById('grpKpi').innerHTML = tiles.map(t => `
+    <div class="tile"><div class="lbl">${escapeHtml(t.lbl)}</div>
+      <div class="val">${escapeHtml(t.val)}</div>
+      ${t.sub ? `<div class="sub">${escapeHtml(t.sub)}</div>` : ''}</div>`).join('');
+
+  bar('grpSize',
+      Object.keys(g.members_per_group_hist),
+      Object.values(g.members_per_group_hist), PINK);
+
+  bar('grpYears',
+      Object.keys(g.group_start_year_hist),
+      Object.values(g.group_start_year_hist), LIME);
+
+  // Expandable top-groups table
+  const html = `<table>
+    <thead><tr><th>Group</th><th class="num">Members</th></tr></thead>
+    <tbody>${g.top_groups.map((grp, i) => `
+      <tr class="grp-row" data-i="${i}" style="cursor:pointer">
+        <td>▸ ${escapeHtml(grp.group)}</td>
+        <td class="num">${grp.member_count.toLocaleString()}</td>
+      </tr>
+      <tr class="grp-detail" id="grp-detail-${i}" style="display:none">
+        <td colspan="2" style="padding:6px 16px 12px; background:var(--panel2)">
+          <table style="margin-top:4px"><thead><tr>
+            <th>Member</th><th>ABN</th><th class="num">Joined</th><th class="num">Status</th>
+          </tr></thead><tbody>${grp.members.map(m => `
+            <tr${m.closed ? ' style="color:var(--muted);opacity:.7"' : ''}>
+              <td>${charityLink(m.name, m.abn)}</td>
+              <td>${escapeHtml(m.abn || '—')}</td>
+              <td class="num">${m.start_year || '—'}</td>
+              <td class="num">${m.closed ? 'closed' : 'active'}</td>
+            </tr>`).join('')}</tbody></table>
+        </td>
+      </tr>`).join('')}</tbody></table>`;
+  const el = document.getElementById('grpTable');
+  el.innerHTML = html;
+  el.querySelectorAll('.grp-row').forEach(row => {
+    row.addEventListener('click', () => {
+      const i = row.getAttribute('data-i');
+      const det = document.getElementById(`grp-detail-${i}`);
+      const open = det.style.display !== 'none';
+      det.style.display = open ? 'none' : 'table-row';
+      row.firstElementChild.firstChild.nodeValue = (open ? '▸ ' : '▾ ');
+    });
+  });
 }
 
 function charityLink(name, abn) {
