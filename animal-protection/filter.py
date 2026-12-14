@@ -25,6 +25,7 @@ CRITERIA = {
     "State": "QLD",
     "animals": "Y",  # beneficiary
     "Preventing_or_relieving_suffering_of_animals": "Y",  # purpose
+    "Operations_Scope": "Australia only",  # no non-AUS country in Operating_Countries
 }
 
 
@@ -32,8 +33,19 @@ def is_y(v):
     return v and v.strip().upper() in ("Y", "YES", "TRUE", "1")
 
 
+def is_australia_only(row):
+    oc = (row.get("Operating_Countries") or "").strip()
+    if not oc:
+        return True
+    codes = {c.strip().upper() for c in oc.replace(";", ",").split(",") if c.strip()}
+    codes.discard("AUS")
+    return not codes
+
+
 def matches(row):
     if (row.get("State") or "").strip().upper() != CRITERIA["State"]:
+        return False
+    if not is_australia_only(row):
         return False
     return is_y(row.get("animals")) and is_y(row.get("Preventing_or_relieving_suffering_of_animals"))
 

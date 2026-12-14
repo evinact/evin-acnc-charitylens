@@ -1,6 +1,7 @@
 {
-  "count": 176,
+  "count": 170,
   "criteria": {
+    "Operations_Scope": "Australia only",
     "Preventing_or_relieving_suffering_of_animals": "Y",
     "State": "QLD",
     "animals": "Y"
@@ -400,14 +401,6 @@
       "website": "https://www.facebook.com/DhilumbarSanctuary/"
     },
     {
-      "abn": "36577964255",
-      "name": "Diwa Zambezi Inc",
-      "postcode": "4558",
-      "size": "Small",
-      "town": "Maroochydore Bc",
-      "website": "www.diwazambezi.com"
-    },
-    {
       "abn": "74915474496",
       "name": "Domestic Animal Rescue & Education Inc",
       "postcode": "4305",
@@ -510,14 +503,6 @@
       "size": "Small",
       "town": "Elanora",
       "website": "http://www.furryfriendsqld.org.au"
-    },
-    {
-      "abn": "76671578046",
-      "name": "GAIA VILLAGE LTD",
-      "postcode": "4703",
-      "size": "Small",
-      "town": "Yeppoon",
-      "website": "www.gaiavillage.co"
     },
     {
       "abn": "75209592824",
@@ -640,14 +625,6 @@
       "website": "www.iwag.com.au"
     },
     {
-      "abn": "57142987782",
-      "name": "International Anti Poaching Foundation Limited",
-      "postcode": "4122",
-      "size": "Small",
-      "town": "Mt Gravatt",
-      "website": "http://iapf.org"
-    },
-    {
       "abn": "68680091472",
       "name": "INTO LOVING HOMES FOUNDATION LTD",
       "postcode": "4272",
@@ -678,14 +655,6 @@
       "size": "Small",
       "town": "Rosedale",
       "website": ""
-    },
-    {
-      "abn": "97575046504",
-      "name": "K9Aid INC",
-      "postcode": "4220",
-      "size": "Small",
-      "town": "Burleigh Heads",
-      "website": "www.k9aid.org"
     },
     {
       "abn": "41332697422",
@@ -1120,14 +1089,6 @@
       "website": "www.krishnaculture.org"
     },
     {
-      "abn": "86517567579",
-      "name": "The Dziko Project",
-      "postcode": "4031",
-      "size": "Small",
-      "town": "Gordon Park",
-      "website": "https://www.thedzikoproject.org"
-    },
-    {
       "abn": "15291109027",
       "name": "The EJM Scott Charitable Foundation",
       "postcode": "4000",
@@ -1142,14 +1103,6 @@
       "size": "Small",
       "town": "Mount Cotton",
       "website": "http://www.thefoxresidence.com.au/"
-    },
-    {
-      "abn": "67631994995",
-      "name": "The Global Animal Welfare Fund Limited",
-      "postcode": "4227",
-      "size": "Small",
-      "town": "Varsity Lakes",
-      "website": "https://www.gawf.org.au"
     },
     {
       "abn": "80651078125",

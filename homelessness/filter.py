@@ -25,6 +25,7 @@ CRITERIA = {
     "State": "QLD",
     "People_at_risk_of_homelessness": "Y",
     "Advancing_social_or_public_welfare": "Y",
+    "Operations_Scope": "Australia only",  # no non-AUS country in Operating_Countries
 }
 
 
@@ -32,8 +33,19 @@ def is_y(v):
     return v and v.strip().upper() in ("Y", "YES", "TRUE", "1")
 
 
+def is_australia_only(row):
+    oc = (row.get("Operating_Countries") or "").strip()
+    if not oc:
+        return True
+    codes = {c.strip().upper() for c in oc.replace(";", ",").split(",") if c.strip()}
+    codes.discard("AUS")
+    return not codes
+
+
 def matches(row):
     if (row.get("State") or "").strip().upper() != CRITERIA["State"]:
+        return False
+    if not is_australia_only(row):
         return False
     return (is_y(row.get("People_at_risk_of_homelessness")) and
             is_y(row.get("Advancing_social_or_public_welfare")))

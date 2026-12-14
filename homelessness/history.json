@@ -31,6 +31,38 @@
         "QLD": 914
       },
       "total": 914
+    },
+    {
+      "built_at": "2026-12-14T04:52:19Z",
+      "has_website": 644,
+      "hpc": 17,
+      "overseas": 547,
+      "pbi": 544,
+      "purpose": {
+        "Animal welfare": 4,
+        "Culture": 81,
+        "Education": 104,
+        "Environment": 12,
+        "Health": 129,
+        "Human rights": 20,
+        "Law/policy change": 10,
+        "Public benefit (other)": 100,
+        "Reconciliation": 52,
+        "Religion": 43,
+        "Security/safety": 24,
+        "Social welfare": 837
+      },
+      "size": {
+        "Large": 124,
+        "Medium": 135,
+        "Small": 377,
+        "Unknown": 201
+      },
+      "source_sha256": "4f2463136fa43b2df59c6880b5ad4f0de21282282e04fc63955d8ba914931764",
+      "state": {
+        "QLD": 837
+      },
+      "total": 837
     }
   ]
 }
