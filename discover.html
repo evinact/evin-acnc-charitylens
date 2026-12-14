@@ -1034,14 +1034,14 @@ async function renderMap(d) {
 /* ---------- Filter UI ---------- */
 function initFilterBar() {
   // Only seed default if nothing was preloaded (hash parser or caller may have set filters).
-  if (!State.filters || !State.filters.length) State.filters = [{ dim: 'state', value: 'NSW' }];
+  if (!State.filters || !State.filters.length) State.filters = [{ dim: 'state', value: 'All' }];
   renderFilterBar();
 }
 
 function dimValues(dim) {
   const R = State.R;
   switch (dim) {
-    case 'state': return R.states.slice();
+    case 'state': return ['All'].concat(R.states.slice());
     case 'size': return R.sizes.slice();
     case 'purpose': return R.purposes.slice();
     case 'beneficiary': return R.beneficiaries.slice();
@@ -1173,7 +1173,7 @@ function matchRow(row, filter) {
   const [abn, name, stateI, sizeI, townI, pcI, pMask, bMask, oMask, flags, rp, web, ry, ey] = row;
   const R = State.R;
   switch (filter.dim) {
-    case 'state': return R.states[stateI] === filter.value;
+    case 'state': return filter.value === 'All' || R.states[stateI] === filter.value;
     case 'size': return R.sizes[sizeI] === filter.value;
     case 'purpose': {
       const i = R.purposes.indexOf(filter.value);
