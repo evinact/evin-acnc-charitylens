@@ -454,59 +454,10 @@ const SIZE_BAND = {
 };
 
 const charts = {};
-const State = {
-  data: null,       // data.json
-  R: null,          // rows.json (decoded)
-  filters: [],      // [{dim, value}, ...] up to 3
-  filtered: null,   // Int32Array of row indices (after filter)
-  sort: { key: 'name', dir: 1 },
-  search: '',
-  page: 0,
-  pageSize: 50,
-  townsView: 'top',     // 'top' | 'bot'
-  pcView: 'top',
-  yearBounds: null, // [lo, hi] reg year, for range chip bounds
-  estBounds: null,  // [lo, hi] established year, for range chip bounds
-};
+const State = { data: null };
 
-const MAX_FILTERS = 5;
 
-const DIMS = [
-  { key: 'state', label: 'State (reg office)' },
-  { key: 'size', label: 'Size' },
-  { key: 'purpose', label: 'Purpose' },
-  { key: 'beneficiary', label: 'Beneficiary' },
-  { key: 'operatesIn', label: 'Operates in state' },
-  { key: 'town', label: 'Town/City' },
-  { key: 'postcode', label: 'Postcode' },
-  { key: 'pbi', label: 'PBI endorsement' },
-  { key: 'hpc', label: 'HPC endorsement' },
-  { key: 'operations', label: 'Operations scope' },
-  { key: 'regYear', label: 'Registered year', type: 'range' },
-  { key: 'estYear', label: 'Established year', type: 'range' },
-];
 
-const DIM_RANGE_BOUNDS = { regYear: 'yearBounds', estYear: 'estBounds' };
-function isRangeDim(k) { return k in DIM_RANGE_BOUNDS; }
-function dimBounds(k) { return State[DIM_RANGE_BOUNDS[k]]; }
-function dimLabel(k) { return (DIMS.find(d => d.key === k) || {}).label || k; }
-function rangePresets(dim) {
-  if (!isRangeDim(dim)) return [];
-  const [lo, hi] = dimBounds(dim);
-  if (dim === 'regYear') return [
-    ['2012+ (all ACNC)', lo, hi],
-    ['2013+ (skip bulk)', Math.max(lo, 2013), hi],
-    ['Last 10y', Math.max(lo, hi - 9), hi],
-    ['Last 5y', Math.max(lo, hi - 4), hi],
-  ];
-  if (dim === 'estYear') return [
-    ['All (1900+)', Math.max(lo, 1900), hi],
-    ['Pre-1950', Math.max(lo, 1900), 1949],
-    ['1950–2000', 1950, 2000],
-    ['2000+', 2000, hi],
-  ];
-  return [];
-}
 
 async function main() {
   const d = await fetch('data.json').then(r => r.json());
@@ -539,56 +490,9 @@ async function main() {
   }
 }
 
-let postcodeCentroids = null;
-async function loadCentroids() {
-  try {
-    postcodeCentroids = await fetch('postcode_centroids.json').then(r => r.json());
-  } catch (_) { postcodeCentroids = {}; }
-}
 
-function renderBubbleMap(postcodeCounts) {
-  if (!geoBubbleLayer || !postcodeCentroids) return;
-  geoBubbleLayer.clearLayers();
-  const entries = [...postcodeCounts.entries()].filter(([pc]) => postcodeCentroids[pc]);
-  if (!entries.length) return;
-  const maxCount = Math.max(...entries.map(e => e[1]));
-  const maxR = 26, minR = 3;
-  entries.sort((a,b) => b[1] - a[1]);  // draw large first so small land on top for click
-  for (const [pc, n] of entries) {
-    const [lat, lon] = postcodeCentroids[pc];
-    const r = minR + (maxR - minR) * Math.sqrt(n / maxCount);
-    const m = L.circleMarker([lat, lon], {
-      radius: r,
-      color: '#ffffff',
-      weight: 1,
-      fillColor: '#D21089',
-      fillOpacity: 0.65,
-    });
-    m.bindTooltip(`<b>Postcode ${pc}</b><br>${n.toLocaleString()} charit${n === 1 ? 'y' : 'ies'}`,
-      { sticky: true });
-    m.on('click', () => setSingleFilter('postcode', pc));
-    geoBubbleLayer.addLayer(m);
-  }
-}
 
-function computeYearBounds() {
-  const yrs = Object.keys(State.data.registration_by_year).map(Number);
-  State.yearBounds = [Math.max(2012, Math.min(...yrs)), Math.max(...yrs)];
-  const ests = Object.keys(State.data.established_by_year).map(Number);
-  State.estBounds = [Math.min(...ests), Math.max(...ests)];
-}
 
-async function loadRows() {
-  try {
-    const res = await fetch('rows.json.gzdata');
-    if (res.ok && 'DecompressionStream' in window) {
-      const stream = res.body.pipeThrough(new DecompressionStream('gzip'));
-      const text = await new Response(stream).text();
-      return JSON.parse(text);
-    }
-  } catch (_) {}
-  return fetch('rows.json').then(r => r.json());
-}
 
 /* ---------- Overview ---------- */
 function renderOverview(d) {
@@ -683,67 +587,6 @@ function renderOverview(d) {
   // rpChart + renderHistory omitted — markup commented in page source.
 }
 
-async function renderHistory() {
-  let hist;
-  try {
-    hist = await fetch('history.json').then(r => r.ok ? r.json() : null);
-  } catch { hist = null; }
-  if (!hist || !hist.entries || !hist.entries.length) {
-    document.getElementById('historyChart').replaceWith(
-      Object.assign(document.createElement('div'),
-        { style:'color:var(--muted);font-size:13px',
-          textContent:'No history yet — accumulates as the daily refresh workflow finds source updates.' }));
-    return;
-  }
-  const entries = hist.entries;
-  const labels = entries.map(e => e.built_at.slice(0, 10));
-  const totals = entries.map(e => e.total);
-  const stateOrder = ['NSW','VIC','QLD','WA','SA','TAS','ACT','NT','Other/Unknown'];
-  const stateDatasets = stateOrder.map(s => ({
-    label: s,
-    data: entries.map(e => (e.state && e.state[s]) || 0),
-    borderColor: STATE_COLORS[s],
-    backgroundColor: STATE_COLORS[s] + '20',
-    borderWidth: 1.5,
-    tension: 0.2,
-    pointRadius: entries.length < 30 ? 3 : 0,
-    hidden: true,
-  }));
-  destroyIfExists('historyChart');
-  charts['historyChart'] = new Chart(document.getElementById('historyChart'), {
-    type: 'line',
-    data: {
-      labels,
-      datasets: [
-        {
-          label: 'Total charities',
-          data: totals,
-          borderColor: ACCENT,
-          backgroundColor: 'rgba(210,16,137,0.22)',
-          fill: true,
-          tension: 0.2,
-          pointRadius: entries.length < 30 ? 4 : 2,
-          borderWidth: 2,
-        },
-        ...stateDatasets,
-      ],
-    },
-    options: {
-      maintainAspectRatio: false,
-      interaction: { mode: 'index', intersect: false },
-      plugins: {
-        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
-        tooltip: { callbacks: {
-          title: items => `Snapshot: ${items[0].label}`,
-        } },
-      },
-      scales: {
-        x: { grid:{display:false}, ticks:{font:{size:11}, maxTicksLimit: 12} },
-        y: { grid:{color:'#262630'}, ticks:{font:{size:11}} },
-      },
-    },
-  });
-}
 
 function renderCooc(canvasId, labels, mat, diagColor, offColor, onPick) {
   const diagMax = Math.max(...mat.map((r,i) => r[i]));
@@ -961,7 +804,6 @@ async function renderOverseasMap(d) {
 }
 
 // ----- Drill-down map: state polygons + filter-driven postcode bubbles -----
-let geoMap = null, geoBubbleLayer = null;
 // Discrete-bucket cooc (used for high-dimensional matrices where log-alpha
 // washes out). Fixed count bands, pink intensity ramp.
 function renderCoocBuckets(canvasId, labels, mat, onPick) {
@@ -1038,262 +880,16 @@ function renderCoocBuckets(canvasId, labels, mat, onPick) {
   canvas.parentElement.appendChild(legend);
 }
 
-async function renderMap(d) {
-  const INIT = { center: [-27, 134], zoom: 4 };
-  geoMap = L.map('map', { zoomControl: true, attributionControl: true })
-    .setView(INIT.center, INIT.zoom);
-  addBasemap(geoMap);
-  addResetControl(geoMap, INIT.center, INIT.zoom);
-  const geo = await fetch('https://raw.githubusercontent.com/rowanhogan/australian-states/master/states.geojson').then(r=>r.json());
-  const NAME_TO_ABBR = {
-    'New South Wales':'NSW','Victoria':'VIC','Queensland':'QLD','South Australia':'SA',
-    'Western Australia':'WA','Tasmania':'TAS','Northern Territory':'NT',
-    'Australian Capital Territory':'ACT','Other Territories':'OTH',
-  };
-  const counts = d.overall.state;
-  // Fill each state polygon with its brand colour from STATE_COLORS so the
-  // map matches the stacked-by-state / per-state bar palette elsewhere.
-  // Semi-transparent so the pink bubble overlay still reads on top.
-  L.geoJSON(geo, {
-    style: f => {
-      const abbr = NAME_TO_ABBR[f.properties.STATE_NAME] || '';
-      const c = STATE_COLORS[abbr] || PINK;
-      return { color: c, weight: 1, opacity: 0.8,
-               fillColor: c, fillOpacity: 0.35 };
-    },
-    onEachFeature: (f, layer) => {
-      const abbr = NAME_TO_ABBR[f.properties.STATE_NAME] || '?';
-      const v = counts[abbr] || 0;
-      layer.bindTooltip(`<b>${f.properties.STATE_NAME}</b><br>${v.toLocaleString()} charities`,
-        { sticky: true });
-      layer.on('click', () => { if (abbr !== '?' && abbr !== 'OTH') setSingleFilter('state', abbr); });
-    },
-  }).addTo(geoMap);
-  geoBubbleLayer = L.layerGroup().addTo(geoMap);
-}
 
 /* ---------- Filter UI ---------- */
-function initFilterBar() {
-  State.filters = [{ dim: 'state', value: 'NSW' }];
-  renderFilterBar();
-}
 
-function dimValues(dim) {
-  const R = State.R;
-  switch (dim) {
-    case 'state': return R.states.slice();
-    case 'size': return R.sizes.slice();
-    case 'purpose': return R.purposes.slice();
-    case 'beneficiary': return R.beneficiaries.slice();
-    case 'operatesIn': return R.operatingStates.slice();
-    case 'town': {
-      const t = Object.entries(State.data.facets.town)
-        .sort((a,b) => b[1].count - a[1].count).map(x => x[0]);
-      return t;
-    }
-    case 'postcode': {
-      const p = Object.entries(State.data.facets.postcode)
-        .sort((a,b) => b[1].count - a[1].count).map(x => x[0]);
-      return p;
-    }
-    case 'pbi': return ['Yes', 'No'];
-    case 'hpc': return ['Yes', 'No'];
-    case 'operations': return ['Australia only', 'Operates overseas'];
-  }
-  return [];
-}
 
-function defaultFilterFor(dim) {
-  if (isRangeDim(dim)) {
-    const [lo, hi] = dimBounds(dim);
-    return { dim, min: lo, max: hi };
-  }
-  return { dim, value: dimValues(dim)[0] };
-}
 
-function renderFilterBar() {
-  const bar = document.getElementById('filterBar');
-  bar.innerHTML = '';
-  State.filters.forEach((f, idx) => {
-    const chip = document.createElement('div');
-    chip.className = 'chip' + (isRangeDim(f.dim) ? ' range' : '');
-
-    const dimSel = document.createElement('select');
-    DIMS.forEach(d => {
-      const o = document.createElement('option');
-      o.value = d.key; o.textContent = d.label;
-      if (d.key === f.dim) o.selected = true;
-      dimSel.appendChild(o);
-    });
-    dimSel.onchange = () => {
-      State.filters[idx] = defaultFilterFor(dimSel.value);
-      renderFilterBar(); applyFilters();
-    };
-    chip.append(dimSel);
-
-    if (isRangeDim(f.dim)) {
-      const [bmin, bmax] = dimBounds(f.dim);
-      const inFrom = document.createElement('input');
-      inFrom.type = 'number'; inFrom.min = bmin; inFrom.max = bmax;
-      inFrom.value = f.min; inFrom.step = 1;
-      const dash = document.createElement('span');
-      dash.className = 'lbl'; dash.textContent = '→';
-      const inTo = document.createElement('input');
-      inTo.type = 'number'; inTo.min = bmin; inTo.max = bmax;
-      inTo.value = f.max; inTo.step = 1;
-      function commit() {
-        let a = parseInt(inFrom.value, 10), b = parseInt(inTo.value, 10);
-        if (isNaN(a)) a = bmin; if (isNaN(b)) b = bmax;
-        a = Math.max(bmin, Math.min(bmax, a));
-        b = Math.max(bmin, Math.min(bmax, b));
-        if (a > b) [a, b] = [b, a];
-        f.min = a; f.max = b;
-        inFrom.value = a; inTo.value = b;
-        applyFilters();
-      }
-      inFrom.onchange = commit; inTo.onchange = commit;
-      chip.append(inFrom, dash, inTo);
-      rangePresets(f.dim).forEach(([lbl, a, b]) => {
-        const p = document.createElement('button');
-        p.className = 'btn'; p.textContent = lbl;
-        p.onclick = () => { f.min = a; f.max = b;
-          inFrom.value = a; inTo.value = b; applyFilters(); };
-        chip.append(p);
-      });
-    } else {
-      const valSel = document.createElement('select');
-      dimValues(f.dim).forEach(v => {
-        const o = document.createElement('option');
-        o.value = v; o.textContent = v;
-        if (v === f.value) o.selected = true;
-        valSel.appendChild(o);
-      });
-      valSel.onchange = () => {
-        State.filters[idx].value = valSel.value;
-        applyFilters();
-      };
-      chip.append(valSel);
-    }
-
-    const rm = document.createElement('button');
-    rm.className = 'rm'; rm.textContent = '×';
-    rm.title = 'Remove filter';
-    rm.onclick = () => { State.filters.splice(idx, 1); renderFilterBar(); applyFilters(); };
-    chip.append(rm);
-
-    bar.appendChild(chip);
-  });
-
-  const addBtn = document.createElement('button');
-  addBtn.className = 'btn'; addBtn.textContent = '+ Add filter';
-  addBtn.disabled = State.filters.length >= MAX_FILTERS;
-  addBtn.onclick = () => {
-    const used = new Set(State.filters.map(x => x.dim));
-    const next = DIMS.find(d => !used.has(d.key)) || DIMS[0];
-    State.filters.push(defaultFilterFor(next.key));
-    renderFilterBar(); applyFilters();
-  };
-
-  const clearBtn = document.createElement('button');
-  clearBtn.className = 'btn'; clearBtn.textContent = 'Clear all';
-  clearBtn.disabled = State.filters.length === 0;
-  clearBtn.onclick = () => {
-    State.filters = [];
-    renderFilterBar(); applyFilters();
-  };
-  bar.append(addBtn, clearBtn);
-
-  const crumb = document.createElement('span');
-  crumb.className = 'crumb'; crumb.id = 'filterCrumb';
-  bar.append(crumb);
-}
 
 /* ---------- Filter engine ---------- */
-function matchRow(row, filter) {
-  const [abn, name, stateI, sizeI, townI, pcI, pMask, bMask, oMask, flags, rp, web, ry, ey] = row;
-  const R = State.R;
-  switch (filter.dim) {
-    case 'state': return R.states[stateI] === filter.value;
-    case 'size': return R.sizes[sizeI] === filter.value;
-    case 'purpose': {
-      const i = R.purposes.indexOf(filter.value);
-      return i >= 0 && (pMask & (1 << i)) !== 0;
-    }
-    case 'beneficiary': {
-      const i = R.beneficiaries.indexOf(filter.value);
-      return i >= 0 && (bMask & (1 << i)) !== 0;
-    }
-    case 'operatesIn': {
-      const i = R.operatingStates.indexOf(filter.value);
-      return i >= 0 && (oMask & (1 << i)) !== 0;
-    }
-    case 'town': return townI >= 0 && R.towns[townI] === filter.value;
-    case 'postcode': return pcI >= 0 && R.postcodes[pcI] === filter.value;
-    case 'pbi': return ((flags & 1) !== 0) === (filter.value === 'Yes');
-    case 'hpc': return ((flags & 2) !== 0) === (filter.value === 'Yes');
-    case 'operations':
-      return filter.value === 'Operates overseas'
-        ? (flags & 8) !== 0 : (flags & 8) === 0;
-    case 'regYear': return ry >= filter.min && ry <= filter.max;
-    case 'estYear': return ey >= filter.min && ey <= filter.max;
-  }
-  return true;
-}
 
-function applyFilters() {
-  const rows = State.R.rows;
-  const fs = State.filters;
-  const idx = [];
-  for (let i = 0; i < rows.length; i++) {
-    const r = rows[i];
-    let ok = true;
-    for (let k = 0; k < fs.length; k++) {
-      if (!matchRow(r, fs[k])) { ok = false; break; }
-    }
-    if (ok) idx.push(i);
-  }
-  State.filtered = idx;
-  const crumb = document.getElementById('filterCrumb');
-  if (crumb) crumb.textContent =
-    `${idx.length.toLocaleString()} of ${State.data.total.toLocaleString()} (${pct(idx.length, State.data.total)})`;
-  renderDrill();
-  State.page = 0;
-  renderTable();
-}
 
 /* ---------- Aggregation ---------- */
-function aggregate(idxArr) {
-  const R = State.R;
-  const size = new Map(), state = new Map(), ops = new Map(),
-        town = new Map(), pc = new Map(), year = new Map(), estY = new Map();
-  const purpose = new Array(R.purposes.length).fill(0);
-  const ben = new Array(R.beneficiaries.length).fill(0);
-  let pbi=0, hpc=0, website=0, overseas=0, rp_sum=0, rp_n=0;
-  for (const i of idxArr) {
-    const row = R.rows[i];
-    const [abn, name, stI, sizeI, townI, pcI, pMask, bMask, oMask, flags, rp, web, ry, ey] = row;
-    inc(size, R.sizes[sizeI]); inc(state, R.states[stI]);
-    for (let j = 0; j < R.operatingStates.length; j++)
-      if (oMask & (1 << j)) inc(ops, R.operatingStates[j]);
-    for (let j = 0; j < R.purposes.length; j++)
-      if (pMask & (1 << j)) purpose[j]++;
-    for (let j = 0; j < R.beneficiaries.length; j++)
-      if (bMask & (1 << j)) ben[j]++;
-    if (townI >= 0) inc(town, R.towns[townI]);
-    if (pcI >= 0) inc(pc, R.postcodes[pcI]);
-    if (flags & 1) pbi++;
-    if (flags & 2) hpc++;
-    if (flags & 4) website++;
-    if (flags & 8) overseas++;
-    if (rp > 0) { rp_sum += rp; rp_n++; }
-    if (ry > 0) inc(year, ry);
-    if (ey > 0) inc(estY, ey);
-  }
-  return { size, state, ops, purpose, ben, town, pc, year, estY,
-    pbi, hpc, website, overseas,
-    rp_mean: rp_n ? rp_sum / rp_n : null };
-}
-function inc(m, k) { m.set(k, (m.get(k) || 0) + 1); }
 
 /* ---------- Drilldown render ---------- */
 function renderDrill() {
@@ -1353,171 +949,11 @@ function renderDrill() {
 }
 
 /* ---------- Table + pagination ---------- */
-function wireTableControls() {
-  const search = document.getElementById('ctSearch');
-  search.oninput = () => { State.search = search.value.trim().toLowerCase();
-    State.page = 0; renderTable(); };
-  document.getElementById('pgPrev').onclick = () => { State.page=Math.max(0, State.page-1); renderTable(); };
-  document.getElementById('pgNext').onclick = () => { State.page++; renderTable(); };
-  document.querySelectorAll('.ct-table th[data-sort]').forEach(th => {
-    th.onclick = () => {
-      const k = th.dataset.sort;
-      if (State.sort.key === k) State.sort.dir *= -1;
-      else { State.sort.key = k; State.sort.dir = 1; }
-      renderTable();
-    };
-  });
-  document.getElementById('ctExport').onclick = exportCSV;
-  const modal = document.getElementById('modal');
-  modal.onclick = e => { if (e.target === modal) modal.classList.remove('show'); };
-}
 
-function tableRows() {
-  const R = State.R;
-  let idx = State.filtered;
-  if (State.search) {
-    const q = State.search;
-    const numeric = /^\d+$/.test(q);
-    idx = idx.filter(i => {
-      const r = R.rows[i];
-      if (numeric) {
-        if (r[0].startsWith(q)) return true;
-        if (r[5] >= 0 && R.postcodes[r[5]].startsWith(q)) return true;
-        return false;
-      }
-      if (r[1].toLowerCase().includes(q)) return true;
-      if (r[4] >= 0 && R.towns[r[4]].toLowerCase().includes(q)) return true;
-      return false;
-    });
-  }
-  const dir = State.sort.dir;
-  const key = State.sort.key;
-  idx = idx.slice().sort((a,b) => {
-    const ra = R.rows[a], rb = R.rows[b];
-    let va, vb;
-    switch (key) {
-      case 'name': va = ra[1]; vb = rb[1]; break;
-      case 'state': va = R.states[ra[2]]; vb = R.states[rb[2]]; break;
-      case 'size': va = ra[3]; vb = rb[3]; break;
-      case 'town': va = ra[4]>=0?R.towns[ra[4]]:''; vb = rb[4]>=0?R.towns[rb[4]]:''; break;
-      case 'postcode': va = ra[5]>=0?R.postcodes[ra[5]]:''; vb = rb[5]>=0?R.postcodes[rb[5]]:''; break;
-      case 'flags': va = ra[9]; vb = rb[9]; break;
-      case 'rp': va = ra[10]; vb = rb[10]; break;
-      default: va = ra[1]; vb = rb[1];
-    }
-    if (va < vb) return -dir;
-    if (va > vb) return dir;
-    return 0;
-  });
-  return idx;
-}
 
-function renderTable() {
-  const R = State.R;
-  const rows = tableRows();
-  const total = rows.length;
-  const pages = Math.max(1, Math.ceil(total / State.pageSize));
-  State.page = Math.min(State.page, pages - 1);
-  const start = State.page * State.pageSize;
-  const slice = rows.slice(start, start + State.pageSize);
-  const tb = document.querySelector('#ctTable tbody');
-  tb.innerHTML = slice.map(i => {
-    const r = R.rows[i];
-    const [abn, name, stI, sizeI, townI, pcI, pMask, bMask, oMask, flags, rp] = r;
-    const purposes = [];
-    for (let j = 0; j < R.purposes.length; j++)
-      if (pMask & (1 << j)) purposes.push(R.purposes[j]);
-    const badges = flagBadges(flags);
-    return `<tr data-i="${i}">
-      <td><b>${escapeHtml(name)}</b><br><span style="color:var(--muted);font-size:11px">ABN ${abn}</span></td>
-      <td>${R.states[stI]}</td>
-      <td>${R.sizes[sizeI]}</td>
-      <td>${townI>=0?escapeHtml(R.towns[townI]):''}</td>
-      <td>${pcI>=0?R.postcodes[pcI]:''}</td>
-      <td style="max-width:260px">${purposes.slice(0,3).map(p=>`<span class="badge">${escapeHtml(p)}</span>`).join(' ')}${purposes.length>3?` <span style="color:var(--muted)">+${purposes.length-3}</span>`:''}</td>
-      <td class="num">${badges}</td>
-      <td class="num">${rp>0?rp:''}</td>
-    </tr>`;
-  }).join('');
-  tb.querySelectorAll('tr').forEach(tr =>
-    tr.onclick = () => openDetail(+tr.dataset.i));
-  document.getElementById('ctCount').textContent =
-    `${total.toLocaleString()} matches` + (State.search ? ` (search: "${State.search}")` : '');
-  document.getElementById('pgInfo').textContent =
-    `Page ${State.page+1} of ${pages}` + (total ? ` · showing ${start+1}–${Math.min(start+State.pageSize, total)}` : '');
-  document.getElementById('pgPrev').disabled = State.page === 0;
-  document.getElementById('pgNext').disabled = State.page >= pages - 1;
-  document.querySelectorAll('.ct-table th[data-sort]').forEach(th => {
-    th.classList.toggle('sorted', th.dataset.sort === State.sort.key);
-    const arrow = State.sort.dir > 0 ? ' ▲' : ' ▼';
-    th.textContent = th.textContent.replace(/ [▲▼]$/, '');
-    if (th.dataset.sort === State.sort.key) th.textContent += arrow;
-  });
-}
 
-function flagBadges(flags) {
-  const parts = [];
-  if (flags & 1) parts.push('<span class="badge" title="Public Benevolent Institution">PBI</span>');
-  if (flags & 2) parts.push('<span class="badge" title="Health Promotion Charity">HPC</span>');
-  if (flags & 4) parts.push('<span class="badge" title="Has website">Web</span>');
-  if (flags & 8) parts.push('<span class="badge" title="Operates overseas">OS</span>');
-  return parts.join(' ');
-}
 
-function openDetail(i) {
-  const R = State.R;
-  const r = R.rows[i];
-  const [abn, name, stI, sizeI, townI, pcI, pMask, bMask, oMask, flags, rp, website] = r;
-  const purposes = [];
-  for (let j = 0; j < R.purposes.length; j++) if (pMask & (1 << j)) purposes.push(R.purposes[j]);
-  const bens = [];
-  for (let j = 0; j < R.beneficiaries.length; j++) if (bMask & (1 << j)) bens.push(R.beneficiaries[j]);
-  const ops = [];
-  for (let j = 0; j < R.operatingStates.length; j++) if (oMask & (1 << j)) ops.push(R.operatingStates[j]);
-  const inner = document.getElementById('modalInner');
-  const siteHref = website ? (website.startsWith('http') ? website : `http://${website}`) : null;
-  inner.innerHTML = `
-    <button class="close" onclick="document.getElementById('modal').classList.remove('show')">×</button>
-    <h3>${escapeHtml(name)}</h3>
-    <div style="color:var(--muted);font-size:13px">ABN ${abn} · ${R.states[stI]} · ${R.sizes[sizeI]}</div>
-    <dl>
-      <dt>Town/City</dt><dd>${townI>=0?escapeHtml(R.towns[townI]):'—'}</dd>
-      <dt>Postcode</dt><dd>${pcI>=0?R.postcodes[pcI]:'—'}</dd>
-      <dt>Responsible persons</dt><dd>${rp>0?rp:'—'}</dd>
-      <dt>Endorsements</dt><dd>${flagBadges(flags) || '—'}</dd>
-      <dt>Website</dt><dd>${siteHref ? `<a href="${escapeHtml(siteHref)}" target="_blank" rel="noopener">${escapeHtml(website)}</a>` : '—'}</dd>
-      <dt>Operates in</dt><dd class="badges">${ops.map(o=>`<span class="badge">${o}</span>`).join('') || '—'}</dd>
-      <dt>Purposes</dt><dd class="badges">${purposes.map(p=>`<span class="badge">${escapeHtml(p)}</span>`).join('') || '—'}</dd>
-      <dt>Beneficiaries</dt><dd class="badges">${bens.map(b=>`<span class="badge">${escapeHtml(b)}</span>`).join('') || '—'}</dd>
-      <dt>ACNC register</dt><dd><a href="https://www.acnc.gov.au/charity/charities?search=${encodeURIComponent(abn)}" target="_blank" rel="noopener">View on ACNC →</a></dd>
-    </dl>`;
-  document.getElementById('modal').classList.add('show');
-}
 
-function exportCSV() {
-  const R = State.R;
-  const rows = tableRows();
-  const header = ['ABN','Name','State','Size','Town','Postcode','Purposes','Beneficiaries','OperatesIn','PBI','HPC','Website','Overseas','RespPersons'];
-  const lines = [header.join(',')];
-  const q = s => '"' + String(s==null?'':s).replace(/"/g,'""') + '"';
-  for (const i of rows) {
-    const r = R.rows[i];
-    const [abn, name, stI, sizeI, townI, pcI, pMask, bMask, oMask, flags, rp, web] = r;
-    const purposes = []; for (let j=0;j<R.purposes.length;j++) if (pMask&(1<<j)) purposes.push(R.purposes[j]);
-    const bens = []; for (let j=0;j<R.beneficiaries.length;j++) if (bMask&(1<<j)) bens.push(R.beneficiaries[j]);
-    const ops = []; for (let j=0;j<R.operatingStates.length;j++) if (oMask&(1<<j)) ops.push(R.operatingStates[j]);
-    lines.push([abn, name, R.states[stI], R.sizes[sizeI],
-      townI>=0?R.towns[townI]:'', pcI>=0?R.postcodes[pcI]:'',
-      purposes.join('; '), bens.join('; '), ops.join('; '),
-      flags&1?'Y':'', flags&2?'Y':'', web||'', flags&8?'Y':'', rp>0?rp:''
-    ].map(q).join(','));
-  }
-  const blob = new Blob([lines.join('\n')], {type:'text/csv;charset=utf-8'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = 'charities_filtered.csv'; a.click();
-  URL.revokeObjectURL(url);
-}
 
 /* ---------- utilities ---------- */
 function pct(n, d) { return d ? (100*n/d).toFixed(1)+'%' : '—'; }
@@ -1540,11 +976,6 @@ function hexToRgb(h) { const n = parseInt(h.replace('#',''), 16);
 function withAlpha(hex, a) { return `rgba(${hexToRgb(hex)},${a})`; }
 
 // Color the active-state filter if there is exactly one state-ish filter.
-function activeStateColor() {
-  const f = State.filters.find(x => x.dim === 'state' || x.dim === 'operatesIn');
-  if (f && STATE_COLORS[f.value]) return STATE_COLORS[f.value];
-  return ACCENT;
-}
 function destroyIfExists(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
 
 /* Click-through: Analysis page navigates to Discovery page with the filter
@@ -1569,7 +1000,7 @@ function setRangeFilter(dim, a, b) {
 }
 function setYearRange(a, b) { setRangeFilter('regYear', a, b); }
 function setEstRange(a, b) { setRangeFilter('estYear', a, b); }
-function scrollToDrilldown() {}  // no-op on Analysis page
+// no-op on Analysis page
 function attachPicker(chart, onPick) {
   if (!onPick) return;
   chart.options.onClick = (_evt, els) => {
@@ -1694,44 +1125,9 @@ function line(id, labels, data, onPick, color) {
   });
   attachPicker(charts[id], onPick);
 }
-function tbl(id, rows) {
-  const tb = document.querySelector(`#${id} tbody`);
-  tb.innerHTML = rows.map(([k,v]) =>
-    `<tr><td>${escapeHtml(k)}</td><td class="num">${v.toLocaleString()}</td></tr>`).join('');
-}
 
 // Rank a Map of {key: count}: top-20 by count, or bottom-20 (smallest counts,
 // ties broken alphabetically for stable display). Subtitle summarises scope.
-function renderRankedTable(id, m, view, label) {
-  const all = [...m.entries()];
-  const total = all.length;
-  let rows;
-  if (view === 'bot') {
-    rows = all.sort((a,b) => (a[1]-b[1]) || a[0].localeCompare(b[0])).slice(0, 20);
-  } else {
-    rows = all.sort((a,b) => (b[1]-a[1]) || a[0].localeCompare(b[0])).slice(0, 20);
-  }
-  tbl(id, rows);
-  const sub = document.getElementById(id + 'Sub');
-  if (sub) sub.textContent = total
-    ? `${view === 'bot' ? 'Bottom' : 'Top'} 20 of ${total.toLocaleString()} ${label.toLowerCase()}s in the current filter`
-    : `No ${label.toLowerCase()} rows in the current filter`;
-}
-
-document.addEventListener('click', e => {
-  const btn = e.target.closest('.tabs button');
-  if (!btn) return;
-  const group = btn.parentElement;
-  const target = group.dataset.for;
-  const k = btn.dataset.k;
-  group.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
-  if (target === 'dTowns') State.townsView = k;
-  else if (target === 'dPostcodes') State.pcView = k;
-  if (State.lastAgg) {
-    if (target === 'dTowns') renderRankedTable('dTowns', State.lastAgg.town, State.townsView, 'Town/City');
-    if (target === 'dPostcodes') renderRankedTable('dPostcodes', State.lastAgg.pc, State.pcView, 'Postcode');
-  }
-});
 
 main().catch(e => { document.body.insertAdjacentHTML('beforeend',
   `<pre style="color:#f06292;padding:20px">${e.stack || e}</pre>`); });
