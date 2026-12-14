@@ -1,0 +1,12 @@
+{
+  "id": "homelessness",
+  "kind": "theme",
+  "label": "QLD Homelessness",
+  "brand": {},
+  "criteria": {
+    "state": "QLD",
+    "beneficiaries": ["People_at_risk_of_homelessness"],
+    "purposes": ["Advancing_social_or_public_welfare"],
+    "operations": "australia_only"
+  }
+}

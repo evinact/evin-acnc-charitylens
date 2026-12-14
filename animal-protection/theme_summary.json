@@ -1,12 +1,15 @@
 {
   "count": 170,
   "criteria": {
-    "Operations_Scope": "Australia only",
-    "Preventing_or_relieving_suffering_of_animals": "Y",
-    "State": "QLD",
-    "animals": "Y"
+    "beneficiaries": [
+      "animals"
+    ],
+    "operations": "australia_only",
+    "purposes": [
+      "Preventing_or_relieving_suffering_of_animals"
+    ],
+    "state": "QLD"
   },
-  "criteria_description": "Queensland charities with beneficiary group 'animals' AND purpose 'Preventing or relieving suffering of animals'",
   "members": [
     {
       "abn": "91859253094",
@@ -1369,5 +1372,5 @@
       "website": ""
     }
   ],
-  "theme": "Animal Protection"
+  "theme": "QLD Animal Protection"
 }

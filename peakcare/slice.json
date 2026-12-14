@@ -1,0 +1,14 @@
+{
+  "id": "peakcare",
+  "kind": "org",
+  "label": "PeakCare Members",
+  "brand": {
+    "logo": "peakcare-logo.svg",
+    "home_url": "https://peakcare.org.au",
+    "list_url": "https://peakcare.org.au/members/"
+  },
+  "source": {
+    "members_file": "members.json",
+    "match": { "strategy": "domain_then_name", "threshold": 0.65 }
+  }
+}

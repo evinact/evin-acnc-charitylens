@@ -1,12 +1,15 @@
 {
   "count": 837,
   "criteria": {
-    "Advancing_social_or_public_welfare": "Y",
-    "Operations_Scope": "Australia only",
-    "People_at_risk_of_homelessness": "Y",
-    "State": "QLD"
+    "beneficiaries": [
+      "People_at_risk_of_homelessness"
+    ],
+    "operations": "australia_only",
+    "purposes": [
+      "Advancing_social_or_public_welfare"
+    ],
+    "state": "QLD"
   },
-  "criteria_description": "Queensland charities serving beneficiary group 'People at risk of homelessness' AND advancing social or public welfare",
   "members": [
     {
       "abn": "72751533814",
@@ -6705,5 +6708,5 @@
       "website": "paulazubo@hotmail.com"
     }
   ],
-  "theme": "Homelessness"
+  "theme": "QLD Homelessness"
 }

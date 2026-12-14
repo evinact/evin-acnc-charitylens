@@ -48,20 +48,10 @@ jobs:
       - name: Rebuild scoped slices
         if: steps.hash.outputs.changed == 'yes'
         run: |
-          # Organisation-member slices use match.py (fuzzy match of external list).
-          for slice in peakcare qatsicpp; do
-            echo "::group::Rebuild $slice (match + build)"
-            (cd "$slice" && python3 match.py && python3 ../build.py \
-              && ls -l data.json rows.json.gzdata history.json charities.csv)
-            echo "::endgroup::"
-          done
-          # Thematic slices use filter.py (direct criteria over master CSV).
-          for slice in animal-protection homelessness; do
-            echo "::group::Rebuild $slice (filter + build)"
-            (cd "$slice" && python3 filter.py && python3 ../build.py \
-              && ls -l data.json rows.json.gzdata history.json charities.csv)
-            echo "::endgroup::"
-          done
+          # Auto-discovers every subdir with slice.json and runs match / filter
+          # + build.py per the manifest 'kind'. Adding a slice = drop a dir with
+          # slice.json — no workflow edit needed.
+          python3 build_all_slices.py
 
       - name: Commit + push
         if: steps.hash.outputs.changed == 'yes'

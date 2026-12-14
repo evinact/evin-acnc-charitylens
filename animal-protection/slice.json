@@ -1,0 +1,12 @@
+{
+  "id": "animal-protection",
+  "kind": "theme",
+  "label": "QLD Animal Protection",
+  "brand": {},
+  "criteria": {
+    "state": "QLD",
+    "beneficiaries": ["animals"],
+    "purposes": ["Preventing_or_relieving_suffering_of_animals"],
+    "operations": "australia_only"
+  }
+}
