@@ -886,7 +886,7 @@ function stacked100Bar(id, labels, series) {
 function charityLink(name, abn) {
   const safeName = escapeHtml(name || '(unnamed)');
   if (!abn) return safeName;
-  const url = `https://www.acnc.gov.au/charity/charities?search_api_fulltext=${encodeURIComponent(abn)}`;
+  const url = `https://www.acnc.gov.au/charity/charities?search=${encodeURIComponent(abn)}`;
   return `${safeName} <a href="${url}" target="_blank" rel="noopener" title="View on ACNC" class="acnc-ext">↗</a>`;
 }
 

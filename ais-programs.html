@@ -188,7 +188,7 @@ function fmtPct(v) { return (v*100).toFixed(1)+'%'; }
 function charityLink(name, abn) {
   const safe = escapeHtml(name || '(unnamed)');
   if (!abn) return safe;
-  const url = `https://www.acnc.gov.au/charity/charities?search_api_fulltext=${encodeURIComponent(abn)}`;
+  const url = `https://www.acnc.gov.au/charity/charities?search=${encodeURIComponent(abn)}`;
   return `${safe} <a href="${url}" target="_blank" rel="noopener" title="View on ACNC" class="acnc-ext">↗</a>`;
 }
 function destroyChart(id) {
