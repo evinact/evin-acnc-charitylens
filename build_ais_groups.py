@@ -47,15 +47,19 @@ def build_year(year, path, out_path):
         if all((v is None or v == '') for v in row.values()): continue
         total += 1
         group = get(row, 'ACNC Group', 'Group name', 'ACNC group name',
-                         'Group Name', 'Group')
+                         'Group Name', 'Group',
+                         'Name of ACNC approved group')
         if group is None: continue
         group = str(group).strip()
         if not group: continue
         abn = get(row, 'Group member ABN', 'Member ABN', 'ABN', 'Member_ABN')
         name = get(row, 'Group member - Legal name', 'Member legal name',
-                        'Member name', 'Legal name', 'Charity_Name', 'Member Name')
-        start = get(row, 'Group Start Date', 'Start date', 'Start of group')
-        end = get(row, 'Group End Date', 'End date', 'Date left group')
+                        'Member name', 'Legal name', 'Charity_Name', 'Member Name',
+                        'Charity legal name', 'Charity Name')
+        start = get(row, 'Group Start Date', 'Start date', 'Start of group',
+                         'Date charity started reporting as a group')
+        end = get(row, 'Group End Date', 'End date', 'Date left group',
+                       'Date charity ended reporting as a group')
 
         abn_s = str(abn).strip() if abn is not None else ''
         name_s = str(name).strip() if name is not None else ''
