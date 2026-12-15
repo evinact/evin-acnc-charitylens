@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ACNC CharityLens — AIS 2024</title>
+<title>ACNC CharityLens — AIS</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23D21089'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -88,17 +88,39 @@
   .caveat { padding: 10px 14px; background: var(--panel2); border: 1px solid var(--grid);
             border-left: 3px solid var(--lime); border-radius: 6px; font-size: 12px;
             color: var(--muted); margin: 8px 32px 0; }
+  .controls { display:flex; flex-wrap:wrap; align-items:center; gap:14px 20px;
+              padding: 10px 14px; background: var(--panel); border: 1px solid var(--grid);
+              border-radius: 10px; margin: 8px 32px 0; font-size: 12px; }
+  .controls .lbl { color: var(--muted); font-size: 11px; text-transform: uppercase;
+                   letter-spacing: .08em; margin-right: 6px; }
+  .controls select { background: var(--panel2); color: var(--fg);
+                     border: 1px solid var(--grid); border-radius: 6px;
+                     padding: 4px 8px; font: inherit; }
+  .chip-group { display:inline-flex; gap: 4px; align-items: center; }
+  .chip { cursor: pointer; padding: 4px 10px; border-radius: 999px;
+          border: 1px solid var(--grid); background: var(--panel2);
+          color: var(--fg); font-size: 12px; user-select: none; }
+  .chip:hover { border-color: var(--pink); color: var(--pink); }
+  .chip.on { background: var(--pink); border-color: var(--pink); color: var(--white); }
+  .controls .status { margin-left:auto; color: var(--muted); font-size: 11px; }
+  .controls button.reset { background: var(--panel2); color: var(--fg);
+                           border: 1px solid var(--grid); border-radius: 6px;
+                           padding: 4px 10px; font: inherit; cursor: pointer; }
+  .controls button.reset:hover { border-color: var(--pink); color: var(--pink); }
+  .not-current-year-note { font-style: italic; color: var(--muted); }
+  .filter-note { display:inline-block; margin-left:8px; padding: 2px 8px;
+                 background: var(--pink); color: var(--white); border-radius:4px;
+                 font-size: 10px; text-transform: uppercase; letter-spacing: .08em;
+                 vertical-align: middle; }
   @media (max-width: 1100px) { .span-4, .span-6, .span-8 { grid-column: span 12; } }
 </style>
 </head>
 <body>
 <header>
   <div class="titles">
-    <h1>ACNC CharityLens — AIS 2024</h1>
-    <p>Annual Information Statement analyses — financials, staffing,
-       international activity, fundraising, KMP. Detail sections use the 2024 release;
-       the <a href="#trends">Trends</a> section compares six years (2019–2024).
-       Source: <a href="https://data.gov.au/data/organization/acnc">data.gov.au ACNC AIS datasets</a>.</p>
+    <h1>ACNC CharityLens — AIS</h1>
+    <p>Annual Information Statement — 2014–2024 ·
+      <a href="https://data.gov.au/data/organization/acnc" target="_blank">source: data.gov.au ACNC AIS datasets</a></p>
   </div>
   <div class="brand">
     <span class="wordmark"><img src="evinact-logo-light.svg" alt="EVINACT" width="180" height="32"></span>
@@ -138,6 +160,37 @@
 </div>
 
 <h2 class="section" id="kpi">Headline KPIs</h2>
+<div class="controls" id="controls">
+  <div><span class="lbl">Year</span>
+    <select id="yearSel"></select></div>
+  <div class="chip-group" data-group="size">
+    <span class="lbl">Size</span>
+    <span class="chip on" data-val="">All</span>
+    <span class="chip" data-val="Small">Small</span>
+    <span class="chip" data-val="Medium">Medium</span>
+    <span class="chip" data-val="Large">Large</span>
+  </div>
+  <div class="chip-group" data-group="intl">
+    <span class="lbl">Intl</span>
+    <span class="chip on" data-val="">All</span>
+    <span class="chip" data-val="y">Any</span>
+    <span class="chip" data-val="n">None</span>
+  </div>
+  <div class="chip-group" data-group="mod">
+    <span class="lbl">Report</span>
+    <span class="chip on" data-val="">All</span>
+    <span class="chip" data-val="y">Modified</span>
+    <span class="chip" data-val="n">Clean</span>
+  </div>
+  <div class="chip-group" data-group="kmp">
+    <span class="lbl">KMP</span>
+    <span class="chip on" data-val="">All</span>
+    <span class="chip" data-val="y">Reported</span>
+    <span class="chip" data-val="n">None</span>
+  </div>
+  <button class="reset" id="resetFilters">Reset filters</button>
+  <span class="status" id="filterStatus"></span>
+</div>
 <div class="kpi" id="kpiTiles"></div>
 
 <h2 class="section" id="trends">Trends — multi-year AIS</h2>
@@ -382,13 +435,254 @@ function fmtMoney(v) {
 }
 function fmtPct(v) { return (v*100).toFixed(1)+'%'; }
 
-async function main() {
-  const d = await fetch('ais.json').then(r => r.json());
+const DETAIL_FIELDS = ['sz','fl','rev','exp','govt','don','goods','inv','oth',
+                       'emp','ast','lib','ft','pt','cas','vol','kmpN','kmpP','name','abn'];
+const AVAILABLE_YEARS = [2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024];
+const DETAIL_YEARS = new Set(AVAILABLE_YEARS); // every year has detail
+const state = {
+  year: 2024,
+  fullData: null,
+  detailData: null,
+  filters: { size: '', intl: '', mod: '', kmp: '' },
+};
+const chartRegistry = {};
 
+function destroyChart(id) {
+  const c = Chart.getChart(id);
+  if (c) c.destroy();
+}
+
+async function main() {
+  setupControls();
+  await loadYear(state.year);
+  renderTrends().catch(e => console.error('trends failed:', e));
+  renderPrograms().catch(e => console.error('programs failed:', e));
+  renderGroups().catch(e => console.error('groups failed:', e));
+}
+
+function setupControls() {
+  const sel = document.getElementById('yearSel');
+  sel.innerHTML = AVAILABLE_YEARS.slice().reverse()
+    .map(y => `<option value="${y}"${y===state.year?' selected':''}>${y}</option>`).join('');
+  sel.addEventListener('change', async e => {
+    await loadYear(+e.target.value);
+  });
+  document.querySelectorAll('.chip-group').forEach(group => {
+    const dim = group.dataset.group;
+    group.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        group.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+        chip.classList.add('on');
+        state.filters[dim] = chip.dataset.val;
+        applyFilters();
+      });
+    });
+  });
+  document.getElementById('resetFilters').addEventListener('click', () => {
+    state.filters = { size: '', intl: '', mod: '', kmp: '' };
+    document.querySelectorAll('.chip-group').forEach(group => {
+      group.querySelectorAll('.chip').forEach((c,i) => c.classList.toggle('on', i === 0));
+    });
+    applyFilters();
+  });
+}
+
+async function loadYear(year) {
+  state.year = year;
+  state.detailData = null;
+  const yy = String(year % 100).padStart(2,'0');
+  state.fullData = await fetch(`ais_full_${yy}.json`).then(r => r.json());
+  // Reset filters UI/state on year switch
+  state.filters = { size: '', intl: '', mod: '', kmp: '' };
+  document.querySelectorAll('.chip-group').forEach(group => {
+    group.querySelectorAll('.chip').forEach((c,i) => c.classList.toggle('on', i === 0));
+  });
+  updateFilterStatus(state.fullData.total_returns, state.fullData.total_returns, false);
+  renderDetail(state.fullData);
+  updateYearDependentSections();
+}
+
+function updateYearDependentSections() {
+  // Programs + Groups are 2024-only — fade them when viewing another year.
+  const pgSect = document.querySelector('h2#programs');
+  const grpSect = document.querySelector('h2#groups');
+  const notable = state.year !== 2024;
+  [pgSect, grpSect].forEach(h => {
+    if (!h) return;
+    h.querySelector('.filter-note')?.remove();
+    if (notable) {
+      const note = document.createElement('span');
+      note.className = 'filter-note';
+      note.textContent = `2024 only — not available for ${state.year}`;
+      h.appendChild(note);
+    }
+  });
+}
+
+async function applyFilters() {
+  const active = Object.values(state.filters).some(v => v);
+  if (!active) {
+    updateFilterStatus(state.fullData.total_returns, state.fullData.total_returns, false);
+    renderDetail(state.fullData);
+    return;
+  }
+  if (!state.detailData) {
+    const yy = String(state.year % 100).padStart(2,'0');
+    try {
+      state.detailData = await fetch(`ais_detail_${yy}.json`).then(r => r.ok ? r.json() : null);
+    } catch (e) { state.detailData = null; }
+    if (!state.detailData) {
+      updateFilterStatus(0, state.fullData.total_returns, true, 'detail not available for this year');
+      return;
+    }
+  }
+  const recomputed = recompute(state.detailData, state.filters);
+  updateFilterStatus(recomputed.total_returns, state.fullData.total_returns, true);
+  renderDetail(recomputed);
+}
+
+function updateFilterStatus(shown, total, filtered, msg) {
+  const s = document.getElementById('filterStatus');
+  if (msg) { s.textContent = msg; return; }
+  s.textContent = filtered
+    ? `Showing ${shown.toLocaleString()} of ${total.toLocaleString()} ${state.year} returns (filtered)`
+    : `Showing all ${total.toLocaleString()} ${state.year} returns`;
+}
+
+function recompute(detail, filters) {
+  const idx = {};
+  (detail.fields || DETAIL_FIELDS).forEach((k,i) => idx[k] = i);
+  const sizes = detail.sizes || SIZE_ORDER;
+  const rows = detail.rows.filter(r => {
+    const sz = sizes[r[idx.sz]];
+    const fl = r[idx.fl];
+    if (filters.size && filters.size !== sz) return false;
+    if (filters.intl === 'y' && !(fl & 1)) return false;
+    if (filters.intl === 'n' && (fl & 1)) return false;
+    if (filters.mod === 'y' && !(fl & 2)) return false;
+    if (filters.mod === 'n' && (fl & 2)) return false;
+    if (filters.kmp === 'y' && !(fl & 4)) return false;
+    if (filters.kmp === 'n' && (fl & 4)) return false;
+    return true;
+  });
+  const REV_BUCKETS = [
+    ['<$10k', 0, 1e4],['$10k–$50k', 1e4, 5e4],['$50k–$250k', 5e4, 2.5e5],
+    ['$250k–$1M', 2.5e5, 1e6],['$1M–$5M', 1e6, 5e6],['$5M–$25M', 5e6, 2.5e7],
+    ['$25M–$100M', 2.5e7, 1e8],['$100M+', 1e8, Infinity],
+  ];
+  const PCT_BINS = [[0,10],[10,25],[25,50],[50,75],[75,100],[100,100.0001]];
+  const binLabels = PCT_BINS.map(([a,b]) => `${a}–${b<=100?b:100}%`);
+  const d = {
+    year: state.year, total_returns: rows.length, is_filtered: true,
+    by_size: Object.fromEntries(SIZE_ORDER.map(s => [s,0])),
+    conducted_activities: 0, modifications: 0,
+    international_any: 0, international_overseas_ops: 0, international_transfers: 0,
+    related_party: 0, online_fundraising: 0,
+    kmp_yes: 0, kmp_count_total: 0, kmp_pay_total: 0,
+    basic_religious: 0, incorporated_assoc: 0, fin_report_type: {},
+    rev_total: 0, exp_total: 0,
+    surplus_pos_count: 0, surplus_neg_count: 0, surplus_zero_count: 0,
+    rev_mix: {'Government':0,'Donations & bequests':0,'Goods & services':0,'Investments':0,'Other revenue':0},
+    exp_mix: {'Employee expenses':0,'Interest':0,'Grants (AU)':0,'Grants (Overseas)':0,'Other expenses':0},
+    other_income: 0, assets_total: 0, liab_total: 0,
+    staff: {full_time:0, part_time:0, casual:0, volunteers:0, fte_total:0},
+    rev_bucket: Object.fromEntries(REV_BUCKETS.map(b=>[b[0],0])),
+    rev_bucket_by_size: Object.fromEntries(SIZE_ORDER.map(s =>
+      [s, Object.fromEntries(REV_BUCKETS.map(b=>[b[0],0]))])),
+    govt_share_hist: Object.fromEntries(binLabels.map(l=>[l,0])),
+    donation_share_hist: Object.fromEntries(binLabels.map(l=>[l,0])),
+    emp_share_hist: Object.fromEntries(binLabels.map(l=>[l,0])),
+    fundraising_states_hist: {}, fundraising_by_state: {},
+    kmp_count_hist: {},
+    top_revenue: [], top_employees: [], top_donations: [], top_govt: [], top_kmp_pay: [],
+  };
+  const pctBin = v => {
+    for (const [a,b] of PCT_BINS) if (v >= a && v < b) return `${a}–${b<=100?b:100}%`;
+    return null;
+  };
+  const revBucketOf = v => {
+    for (const [lbl,lo,hi] of REV_BUCKETS) if (v >= lo && v < hi) return lbl;
+    return null;
+  };
+  // top-N trackers
+  const pushTop = (arr, entry, cap=20) => {
+    arr.push(entry); arr.sort((a,b) => b.v - a.v);
+    if (arr.length > cap) arr.length = cap;
+  };
+  const tops = { rev: [], emp: [], don: [], govt: [], kmp: [] };
+
+  for (const r of rows) {
+    const sz = sizes[r[idx.sz]];
+    const fl = r[idx.fl];
+    d.by_size[sz] = (d.by_size[sz]||0) + 1;
+    const rev = r[idx.rev], exp = r[idx.exp], govt = r[idx.govt], don = r[idx.don];
+    const goods = r[idx.goods], inv = r[idx.inv], oth = r[idx.oth];
+    const emp = r[idx.emp], ast = r[idx.ast], lib = r[idx.lib];
+    const ft = r[idx.ft], pt = r[idx.pt], cas = r[idx.cas], vol = r[idx.vol];
+    const kmpN = r[idx.kmpN], kmpP = r[idx.kmpP];
+    const name = r[idx.name], abn = r[idx.abn];
+
+    if (fl & 1) d.international_any++;
+    if (fl & 2) d.modifications++;
+    if (fl & 4) d.kmp_yes++;
+    if (fl & 8) d.related_party++;
+    if (fl & 16) d.conducted_activities++;
+    if (fl & 32) d.online_fundraising++;
+    if (fl & 64) d.basic_religious++;
+    if (fl & 128) d.incorporated_assoc++;
+    if (fl & 256) d.international_overseas_ops++;
+    if (fl & 512) d.international_transfers++;
+
+    d.rev_total += rev; d.exp_total += exp;
+    d.rev_mix['Government'] += govt;
+    d.rev_mix['Donations & bequests'] += don;
+    d.rev_mix['Goods & services'] += goods;
+    d.rev_mix['Investments'] += inv;
+    d.rev_mix['Other revenue'] += oth;
+    d.exp_mix['Employee expenses'] += emp;
+    d.assets_total += ast; d.liab_total += lib;
+
+    const surplus = rev - exp;
+    if (surplus > 0) d.surplus_pos_count++;
+    else if (surplus < 0) d.surplus_neg_count++;
+    else d.surplus_zero_count++;
+
+    if (rev > 0) {
+      const b = revBucketOf(rev);
+      if (b) { d.rev_bucket[b]++; d.rev_bucket_by_size[sz][b]++; }
+      const gs = pctBin(100 * govt / rev); if (gs) d.govt_share_hist[gs]++;
+      const ds = pctBin(100 * don / rev);  if (ds) d.donation_share_hist[ds]++;
+      const es = pctBin(Math.min(100 * emp / rev, 100)); if (es) d.emp_share_hist[es]++;
+    }
+
+    d.staff.full_time += ft; d.staff.part_time += pt;
+    d.staff.casual += cas; d.staff.volunteers += vol;
+
+    if (fl & 4) {
+      d.kmp_count_total += kmpN;
+      d.kmp_pay_total += kmpP;
+      const bkt = kmpN <= 20 ? String(kmpN) : '20+';
+      d.kmp_count_hist[bkt] = (d.kmp_count_hist[bkt]||0) + 1;
+      if (kmpP > 0) pushTop(tops.kmp, {v: kmpP, name, abn, kmpN, size: sz});
+    }
+    if (rev > 0) pushTop(tops.rev, {v: rev, name, abn, size: sz});
+    if (emp > 0) pushTop(tops.emp, {v: emp, name, abn, size: sz});
+    if (don > 0) pushTop(tops.don, {v: don, name, abn, size: sz});
+    if (govt > 0) pushTop(tops.govt, {v: govt, name, abn, size: sz});
+  }
+  d.top_revenue   = tops.rev.map(t => ({rev: t.v, name: t.name, abn: t.abn, size: t.size}));
+  d.top_employees = tops.emp.map(t => ({emp: t.v, name: t.name, abn: t.abn, size: t.size}));
+  d.top_donations = tops.don.map(t => ({don: t.v, name: t.name, abn: t.abn, size: t.size}));
+  d.top_govt      = tops.govt.map(t => ({govt: t.v, name: t.name, abn: t.abn, size: t.size}));
+  d.top_kmp_pay   = tops.kmp.map(t => ({pay: t.v, name: t.name, abn: t.abn, kmp_n: t.kmpN, size: t.size}));
+  return d;
+}
+
+function renderDetail(d) {
   // KPI tiles
   const tiles = [
     {lbl: 'AIS returns', val: d.total_returns.toLocaleString(),
-     sub: `${d.year} reporting year`},
+     sub: `${d.year} reporting year${d.is_filtered ? ' · filtered' : ''}`},
     {lbl: 'Total revenue', val: '$'+fmtMoney(d.rev_total)},
     {lbl: 'Total expenses', val: '$'+fmtMoney(d.exp_total)},
     {lbl: 'Net surplus', val: '$'+fmtMoney(d.rev_total - d.exp_total)},
@@ -397,33 +691,30 @@ async function main() {
     {lbl: 'FT employees', val: d.staff.full_time.toLocaleString()},
     {lbl: 'Volunteers', val: d.staff.volunteers.toLocaleString()},
     {lbl: 'International', val: d.international_any.toLocaleString(),
-     sub: fmtPct(d.international_any/d.total_returns)+' of returns'},
+     sub: fmtPct((d.international_any||0)/(d.total_returns||1))+' of returns'},
     {lbl: 'Related-party txns', val: d.related_party.toLocaleString(),
-     sub: fmtPct(d.related_party/d.total_returns)},
+     sub: fmtPct((d.related_party||0)/(d.total_returns||1))},
     {lbl: 'Report modifications', val: d.modifications.toLocaleString(),
-     sub: fmtPct(d.modifications/d.total_returns)},
+     sub: fmtPct((d.modifications||0)/(d.total_returns||1))},
     {lbl: 'Reports KMP', val: d.kmp_yes.toLocaleString(),
-     sub: `${d.kmp_count_total.toLocaleString()} total KMP`},
+     sub: `${(d.kmp_count_total||0).toLocaleString()} total KMP`},
   ];
   document.getElementById('kpiTiles').innerHTML = tiles.map(t => `
     <div class="tile"><div class="lbl">${escapeHtml(t.lbl)}</div>
       <div class="val">${escapeHtml(t.val)}</div>
       ${t.sub ? `<div class="sub">${escapeHtml(t.sub)}</div>` : ''}</div>`).join('');
 
-  // Revenue mix donut
   donut('revMix', Object.keys(d.rev_mix), Object.values(d.rev_mix),
         {money: true, palette: PALETTE});
 
-  // Revenue bucket distribution
   const revBucketLabels = Object.keys(d.rev_bucket);
   bar('revBucket', revBucketLabels, Object.values(d.rev_bucket), PINK);
 
-  // Revenue bucket by size (100% stacked by size tier)
-  const sizesWithData = SIZE_ORDER.filter(s => Object.values(d.rev_bucket_by_size[s]||{}).reduce((a,b)=>a+b,0) > 0);
+  const sizesWithData = SIZE_ORDER.filter(s =>
+    Object.values(d.rev_bucket_by_size[s]||{}).reduce((a,b)=>a+b,0) > 0);
   stacked100('revBucketBySize', sizesWithData,
     revBucketLabels.map((rb, i) => ({
-      label: rb,
-      color: PALETTE[i % PALETTE.length],
+      label: rb, color: PALETTE[i % PALETTE.length],
       data: sizesWithData.map(s => {
         const row = d.rev_bucket_by_size[s] || {};
         const total = Object.values(row).reduce((a,b)=>a+b,0);
@@ -431,37 +722,33 @@ async function main() {
       }),
     })));
 
-  // Govt / donation / emp share histograms
   bar('govtShare', Object.keys(d.govt_share_hist), Object.values(d.govt_share_hist), SKY);
   bar('donShare', Object.keys(d.donation_share_hist), Object.values(d.donation_share_hist), PINK);
   bar('empShare', Object.keys(d.emp_share_hist), Object.values(d.emp_share_hist), LIME);
 
-  // Expense mix donut
   donut('expMix', Object.keys(d.exp_mix), Object.values(d.exp_mix),
         {money: true, palette: PALETTE});
 
-  // Surplus donut
   donut('surplusDonut',
     ['Surplus','Deficit','Zero'],
     [d.surplus_pos_count, d.surplus_neg_count, d.surplus_zero_count],
     {palette: [LIME, PINK, GREY]});
 
-  // Report-quality flags
   const flags = [
-    ['Conducted activities', d.conducted_activities],
-    ['International activity', d.international_any],
-    ['Related-party txns', d.related_party],
-    ['Report has modification', d.modifications],
-    ['Online fundraising', d.online_fundraising],
-    ['Basic religious charity', d.basic_religious],
-    ['Incorporated association', d.incorporated_assoc],
-    ['KMP reported', d.kmp_yes],
+    ['Conducted activities', d.conducted_activities||0],
+    ['International activity', d.international_any||0],
+    ['Related-party txns', d.related_party||0],
+    ['Report has modification', d.modifications||0],
+    ['Online fundraising', d.online_fundraising||0],
+    ['Basic religious charity', d.basic_religious||0],
+    ['Incorporated association', d.incorporated_assoc||0],
+    ['KMP reported', d.kmp_yes||0],
   ];
-  const flagPct = flags.map(([k,v]) => 100 * v / d.total_returns);
+  const denom = d.total_returns || 1;
+  const flagPct = flags.map(([k,v]) => 100 * v / denom);
   bar('flagsBar', flags.map(x=>x[0]), flagPct, PINK,
       { yUnit: '%', precision: 1, horizontal: true });
 
-  // Staff donut
   donut('staffDonut',
     ['Full-time','Part-time','Casual','Volunteers'],
     [d.staff.full_time, d.staff.part_time, d.staff.casual, d.staff.volunteers],
@@ -475,30 +762,25 @@ async function main() {
         <tr><td>Part-time</td><td class="num">${d.staff.part_time.toLocaleString()}</td></tr>
         <tr><td>Casual</td><td class="num">${d.staff.casual.toLocaleString()}</td></tr>
         <tr><td>Volunteers</td><td class="num">${d.staff.volunteers.toLocaleString()}</td></tr>
-        <tr><td>Total FTE (reported)</td><td class="num">${Math.round(d.staff.fte_total).toLocaleString()}</td></tr>
+        <tr><td>Total FTE (reported)</td><td class="num">${Math.round(d.staff.fte_total||0).toLocaleString()}</td></tr>
       </tbody>
     </table>`;
 
-  // Intl flags bar
   bar('intlBar',
     ['Any international activity','Operating overseas','Transferring goods/services'],
-    [d.international_any, d.international_overseas_ops, d.international_transfers],
+    [d.international_any||0, d.international_overseas_ops||0, d.international_transfers||0],
     PINK);
 
-  // Fundraising
   bar('fundState', Object.keys(d.fundraising_by_state), Object.values(d.fundraising_by_state), SKY);
   bar('fundHist', Object.keys(d.fundraising_states_hist), Object.values(d.fundraising_states_hist), PINK);
 
-  // KMP count hist (drop zero-count buckets)
   const kmpEntries = Object.entries(d.kmp_count_hist).filter(([,v])=>v>0);
   bar('kmpHist', kmpEntries.map(x=>x[0]), kmpEntries.map(x=>x[1]), LIME);
 
-  // KMP top
   document.getElementById('kmpTop').innerHTML = topTable(d.top_kmp_pay,
     ['Charity','KMP #','Total paid'],
     r => [charityLink(r.name, r.abn), r.kmp_n.toLocaleString(), '$'+fmtMoney(r.pay)]);
 
-  // Top tables
   document.getElementById('topRev').innerHTML = topTable(d.top_revenue,
     ['Charity','Size','Revenue'],
     r => [charityLink(r.name, r.abn), r.size, '$'+fmtMoney(r.rev)]);
@@ -511,10 +793,6 @@ async function main() {
   document.getElementById('topGovt').innerHTML = topTable(d.top_govt,
     ['Charity','Size','Govt revenue'],
     r => [charityLink(r.name, r.abn), r.size, '$'+fmtMoney(r.govt)]);
-
-  renderTrends().catch(e => console.error('trends failed:', e));
-  renderPrograms().catch(e => console.error('programs failed:', e));
-  renderGroups().catch(e => console.error('groups failed:', e));
 }
 
 async function renderTrends() {
@@ -587,6 +865,7 @@ async function renderTrends() {
 
 function lineChart(id, labels, series, opts = {}) {
   const yUnit = opts.yUnit || '';
+  destroyChart(id);
   new Chart(document.getElementById(id), {
     type: 'line',
     data: {
@@ -619,6 +898,7 @@ function lineChart(id, labels, series, opts = {}) {
 
 function stackedBar(id, labels, series, opts = {}) {
   const yUnit = opts.yUnit || '';
+  destroyChart(id);
   new Chart(document.getElementById(id), {
     type: 'bar',
     data: {
@@ -646,6 +926,7 @@ function stackedBar(id, labels, series, opts = {}) {
 }
 
 function stacked100Bar(id, labels, series) {
+  destroyChart(id);
   new Chart(document.getElementById(id), {
     type: 'bar',
     data: {
@@ -837,6 +1118,7 @@ function bar(id, labels, data, color, opts = {}) {
   const yUnit = opts.yUnit || '';
   const precision = opts.precision != null ? opts.precision : 0;
   const horizontal = !!opts.horizontal;
+  destroyChart(id);
   new Chart(document.getElementById(id), {
     type: 'bar',
     data: { labels, datasets: [{ data, backgroundColor: color, borderRadius: 3 }]},
@@ -865,6 +1147,7 @@ function bar(id, labels, data, color, opts = {}) {
 function donut(id, labels, data, opts = {}) {
   const palette = opts.palette || PALETTE;
   const money = !!opts.money;
+  destroyChart(id);
   new Chart(document.getElementById(id), {
     type: 'doughnut',
     data: { labels, datasets: [{ data, backgroundColor: palette }] },
@@ -886,6 +1169,7 @@ function donut(id, labels, data, opts = {}) {
 }
 
 function stacked100(id, labels, series, opts = {}) {
+  destroyChart(id);
   new Chart(document.getElementById(id), {
     type: 'bar',
     data: {
