@@ -290,7 +290,7 @@ function render() {
     <thead><tr><th>Group</th><th class="num">Members</th></tr></thead>
     <tbody>${topGroups.map((grp, i) => `
       <tr class="grp-row" data-i="${i}" style="cursor:pointer">
-        <td>▸ ${escapeHtml(grp.group)}</td>
+        <td>▸ ${escapeHtml(grp.group)} <a class="acnc-ext" href="https://www.acnc.gov.au/charity/charities?search=${encodeURIComponent(grp.group)}" target="_blank" rel="noopener" title="Search ACNC" onclick="event.stopPropagation()">↗</a></td>
         <td class="num">${(grp.filtered_count ?? grp.member_count).toLocaleString()}${filters.status ? ` / ${grp.member_count.toLocaleString()}` : ''}</td>
       </tr>
       <tr class="grp-detail" id="grp-detail-${i}" style="display:none">
