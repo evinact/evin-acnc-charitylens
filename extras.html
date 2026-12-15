@@ -118,7 +118,7 @@
     <a href="#endorse">Endorsement combos</a>
     <a href="#cross">Cross-cuts</a>
     <a href="#loc">Location (per-state postcodes)</a>
-    <a href="#rp">Responsible persons</a>
+    <a href="people.html">Responsible persons →</a>
     <a href="#history">Register history</a>
   </nav>
 </section>
@@ -184,14 +184,6 @@
     <div id="locMap" style="height: 560px; border-radius:6px"></div>
   </div>
   <!-- per-state table cards populated by JS -->
-</section>
-
-<h2 class="section" id="rp">Responsible persons</h2>
-<section class="grid">
-  <div class="card span-12"><h3>Distribution — number of responsible persons</h3>
-    <div class="sub">Charity count by self-reported board/responsible-person size. Tail capped at 50+ for readability.</div>
-    <div class="chart-wrap tall"><canvas id="rpDist"></canvas></div>
-  </div>
 </section>
 
 <h2 class="section" id="history">Register history</h2>
@@ -360,19 +352,6 @@ async function main() {
   } catch (e) { console.error('Location tables failed:', e); }
   try { renderLocMap(d, stateObjs); }
   catch (e) { console.error('Location map failed:', e); }
-
-  // Responsible-persons distribution (cap tail at 50+)
-  const rpSource = d.rp_distribution || {};
-  const rpLabels = [];
-  const rpVals = [];
-  let tail = 0;
-  for (let i = 1; i <= 50; i++) {
-    rpLabels.push(String(i));
-    rpVals.push(rpSource[String(i)] || rpSource[i] || 0);
-  }
-  for (const k in rpSource) if (+k > 50) tail += rpSource[k];
-  if (tail) { rpLabels.push('50+'); rpVals.push(tail); }
-  bar('rpDist', rpLabels, rpVals, PINK);
 
   renderHistory();
 }
