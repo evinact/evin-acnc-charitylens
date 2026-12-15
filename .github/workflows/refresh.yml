@@ -19,9 +19,40 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Fetch ACNC CSV
+        # data.gov.au returns 5xx under load during their re-index windows.
+        # Retry hard on transient failures; validate the payload size + header
+        # so an HTML error page doesn't get accepted as CSV.
         run: |
-          curl -sL --retry 3 --fail -o charities.csv \
-            "https://data.gov.au/data/dataset/b050b242-4487-4306-abf5-07ca073e5594/resource/8fb32972-24e9-4c95-885e-7140be51be8a/download/datadotgov_main.csv"
+          URL="https://data.gov.au/data/dataset/b050b242-4487-4306-abf5-07ca073e5594/resource/8fb32972-24e9-4c95-885e-7140be51be8a/download/datadotgov_main.csv"
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+          ok=
+          for attempt in 1 2 3 4 5 6 7 8; do
+            echo "::group::attempt $attempt"
+            if curl -sSL --fail --retry 3 --retry-delay 15 --retry-all-errors \
+                --max-time 600 --connect-timeout 30 \
+                -A "$UA" -H 'Accept: text/csv,*/*' \
+                -o charities.csv "$URL"; then
+              sz=$(stat -c%s charities.csv 2>/dev/null || stat -f%z charities.csv)
+              head=$(head -c 4 charities.csv)
+              # ACNC CSV always starts with "ABN,". HTML error pages start
+              # with "<htm" or similar.
+              if [ "$sz" -gt 5000000 ] && [ "$head" = "ABN," ]; then
+                echo "ok ($sz bytes)"
+                ok=1
+                echo "::endgroup::"
+                break
+              fi
+              echo "payload looks wrong (size=$sz, head=$head)"
+            else
+              echo "curl failed (exit $?)"
+            fi
+            echo "::endgroup::"
+            sleep 60
+          done
+          if [ -z "$ok" ]; then
+            echo "::error::data.gov.au download failed after 8 attempts"
+            exit 22
+          fi
           ls -l charities.csv
 
       - name: Compute hash + detect change
