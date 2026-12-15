@@ -14,7 +14,7 @@
 <style>
   :root {
     --pink: #D21089; --pink-light: #FBD9E8; --lime: #CBDB2A; --sky: #33BBED;
-    --navy: #14244A; --black: #000; --white: #FFF; --grey-light: #D9D9D9;
+    --navy: #14244A; --black: #000; --white: #FFF;
     --bg: #000; --panel: #0d0d10; --panel2: #16161a;
     --fg: #f4f4f6; --muted: #8f8f99; --grid: #262630;
   }
@@ -27,31 +27,22 @@
   .titles { flex: 1 1 auto; min-width: 280px; }
   h1 { margin: 0 0 4px; font-size: 22px; font-weight: 700; color: var(--white); }
   header p { margin: 0; color: var(--muted); font-size: 13px; }
-  a { color: var(--pink); }
-  a:hover { color: var(--white); }
-  .brand { display: flex; flex-direction: column; align-items: flex-end;
-           gap: 2px; margin-left: auto; }
-  .wordmark { display: inline-block; height: 32px; }
+  a { color: var(--pink); } a:hover { color: var(--white); }
+  .brand { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-left: auto; }
   .wordmark img { display: block; height: 32px; width: auto; }
-  .tagline { color: var(--pink); font-weight: 500; font-size: 14px; }
-  .tagline::after { content: "."; }
+  .tagline { color: var(--pink); font-weight: 500; font-size: 14px; } .tagline::after { content: "."; }
   h2.section { margin: 28px 32px 8px; font-size: 13px; font-weight: 700;
                text-transform: uppercase; letter-spacing: .12em; color: var(--pink);
                border-left: 3px solid var(--pink); padding-left: 10px; scroll-margin-top: 16px; }
-  .intro { padding: 20px 32px 0; max-width: 1200px; font-size: 14px; line-height: 1.55; }
-  .intro p { margin: 0 0 14px; }
   .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; padding: 16px 32px; }
   .card { background: var(--panel); border: 1px solid var(--grid); border-radius: 10px;
           padding: 16px; min-height: 320px; }
   .card h3 { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--white); }
   .card .sub { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
-  .span-4 { grid-column: span 4; }
-  .span-6 { grid-column: span 6; }
-  .span-8 { grid-column: span 8; }
-  .span-12 { grid-column: span 12; }
+  .span-4 { grid-column: span 4; } .span-6 { grid-column: span 6; }
+  .span-8 { grid-column: span 8; } .span-12 { grid-column: span 12; }
   .chart-wrap { position: relative; height: 320px; }
-  .chart-wrap.tall { height: 460px; }
-  .chart-wrap.xtall { height: 560px; }
+  .chart-wrap.tall { height: 460px; } .chart-wrap.xtall { height: 560px; }
   footer { padding: 24px 32px 48px; color: var(--muted); font-size: 12px;
            border-top: 1px solid var(--grid); margin-top: 16px;
            display: flex; justify-content: space-between; align-items: center;
@@ -66,14 +57,28 @@
   .kpi { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 32px; margin-top: 16px; }
   .kpi .tile { flex: 1 1 180px; background: var(--panel); border: 1px solid var(--grid);
                border-radius: 10px; padding: 14px 16px; min-width: 180px; }
-  .kpi .tile .lbl { color: var(--muted); font-size: 11px; text-transform: uppercase;
-                    letter-spacing: .08em; }
+  .kpi .tile .lbl { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
   .kpi .tile .val { color: var(--white); font-size: 22px; font-weight: 700; margin-top: 4px;
                     font-variant-numeric: tabular-nums; }
   .kpi .tile .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
-  .leaflet-control.map-reset a { font-size: 18px; line-height: 26px;
-    text-align: center; width: 30px; height: 30px; color: var(--black);
-    background: #fff; display: block; font-weight: 700; }
+  .controls { display:flex; flex-wrap:wrap; align-items:center; gap:14px 20px;
+              padding: 10px 14px; background: var(--panel); border: 1px solid var(--grid);
+              border-radius: 10px; margin: 8px 32px 0; font-size: 12px; }
+  .controls .lbl { color: var(--muted); font-size: 11px; text-transform: uppercase;
+                   letter-spacing: .08em; margin-right: 6px; }
+  .controls select { background: var(--panel2); color: var(--fg);
+                     border: 1px solid var(--grid); border-radius: 6px; padding: 4px 8px; font: inherit; max-width: 320px; }
+  .chip-group { display:inline-flex; gap: 4px; align-items: center; }
+  .chip { cursor: pointer; padding: 4px 10px; border-radius: 999px;
+          border: 1px solid var(--grid); background: var(--panel2); color: var(--fg); font-size: 12px; user-select: none; }
+  .chip:hover { border-color: var(--pink); color: var(--pink); }
+  .chip.on { background: var(--pink); border-color: var(--pink); color: var(--white); }
+  .controls .status { margin-left:auto; color: var(--muted); font-size: 11px; }
+  .controls button.reset { background: var(--panel2); color: var(--fg);
+                           border: 1px solid var(--grid); border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; }
+  .controls button.reset:hover { border-color: var(--pink); color: var(--pink); }
+  .leaflet-control.map-reset a { font-size: 18px; line-height: 26px; text-align: center;
+    width: 30px; height: 30px; color: var(--black); background: #fff; display: block; font-weight: 700; }
   .leaflet-control.map-reset a:hover { background: var(--pink-light); }
   @media (max-width: 1100px) { .span-4, .span-6, .span-8 { grid-column: span 12; } }
 </style>
@@ -82,9 +87,9 @@
 <header>
   <div class="titles">
     <h1>ACNC CharityLens — AIS Programs</h1>
-    <p>Program-level analyses from the 2024 Annual Information Statement ·
+    <p>Program-level analyses from ACNC AIS releases ·
       <a href="ais.html">← back to AIS</a> ·
-      <a href="https://data.gov.au/data/dataset/acnc-2024-annual-information-statement-ais-data" target="_blank">source</a></p>
+      <a href="https://data.gov.au/data/organization/acnc" target="_blank">source</a></p>
   </div>
   <div class="brand">
     <span class="wordmark"><img src="evinact-logo-light.svg" alt="EVINACT" width="180" height="32"></span>
@@ -92,12 +97,37 @@
   </div>
 </header>
 
-<h2 class="section">Programs (AIS 2024)</h2>
+<h2 class="section">Programs</h2>
+<div class="controls" id="controls">
+  <div><span class="lbl">Year</span><select id="yearSel"></select></div>
+  <div class="chip-group" data-group="mode">
+    <span class="lbl">Delivery</span>
+    <span class="chip on" data-val="">All</span>
+    <span class="chip" data-val="online">Online</span>
+    <span class="chip" data-val="overseas">Overseas</span>
+    <span class="chip" data-val="domestic">Domestic only</span>
+  </div>
+  <div class="chip-group" data-group="locs">
+    <span class="lbl">Locations</span>
+    <span class="chip on" data-val="">All</span>
+    <span class="chip" data-val="0">0</span>
+    <span class="chip" data-val="1">1</span>
+    <span class="chip" data-val="2+">2+</span>
+    <span class="chip" data-val="5+">5+</span>
+  </div>
+  <div><span class="lbl">Classification</span>
+    <select id="clsSel"><option value="">All</option></select></div>
+  <div><span class="lbl">Beneficiary</span>
+    <select id="benSel"><option value="">All</option></select></div>
+  <button class="reset" id="resetFilters">Reset filters</button>
+  <span class="status" id="filterStatus"></span>
+</div>
+
 <div class="kpi" id="pgKpi"></div>
 <section class="grid">
   <div class="card span-12"><h3>Program locations (density)</h3>
     <div class="sub">0.5° grid cells. Bubble radius ∝ √(programs in cell). Each program
-       can declare up to 10 operating locations.</div>
+       can declare up to 10 operating locations. Map updates with year; filters don't re-cluster the map.</div>
     <div id="pgMap" style="height: 560px; border-radius:6px"></div>
   </div>
   <div class="card span-6"><h3>Top program classifications</h3>
@@ -110,7 +140,7 @@
     <div class="chart-wrap xtall"><canvas id="pgBen"></canvas></div>
   </div>
   <div class="card span-4"><h3>Programs per charity</h3>
-    <div class="sub">How many programs each charity reports (cap 10+).</div>
+    <div class="sub">How many programs each charity reports (cap 10+). Unfiltered total.</div>
     <div class="chart-wrap tall"><canvas id="pgPerCharity"></canvas></div>
   </div>
   <div class="card span-4"><h3>Operating-location count per program</h3>
@@ -119,17 +149,17 @@
   </div>
   <div class="card span-4"><h3>Overseas countries (top 40)</h3>
     <div class="sub"><span id="pgCntTot"></span> distinct country tokens parsed from the
-       overseas-countries field; raw strings, not normalised.</div>
+       overseas-countries field; raw strings, not normalised. Unfiltered total.</div>
     <div class="chart-wrap tall"><canvas id="pgCountry"></canvas></div>
   </div>
   <div class="card span-12"><h3>Top 20 charities by program count</h3>
-    <div class="sub">Charities reporting the most distinct programs in the 2024 AIS.</div>
+    <div class="sub">Charities reporting the most distinct programs in the current slice.</div>
     <div id="pgTop"></div>
   </div>
 </section>
 
 <footer>
-  <span>AIS 2024 Programs — precomputed from datadotgov_ais24_programs.csv.</span>
+  <span>ACNC AIS Programs — precomputed from datadotgov_ais{YY}_programs releases.</span>
   <span class="foot-brand"><img src="evinact-logo-light.svg" alt="EVINACT" width="135" height="24"><span class="tag">evidence into action.</span></span>
 </footer>
 
@@ -137,7 +167,15 @@
 Chart.defaults.color = '#8f8f99';
 Chart.defaults.borderColor = '#262630';
 Chart.defaults.font.family = '"Aptos","Aptos Display",-apple-system,"Segoe UI",system-ui,Roboto,Arial,sans-serif';
-const PINK = '#D21089', LIME = '#CBDB2A', SKY = '#33BBED', NAVY = '#14244A', GREY = '#D9D9D9';
+const PINK = '#D21089', LIME = '#CBDB2A', SKY = '#33BBED', NAVY = '#14244A';
+
+const AVAILABLE_YEARS_FALLBACK = [2021,2022,2023,2024];
+const state = {
+  year: null,
+  agg: null,       // ais_programs_YY.json
+  detail: null,    // ais_programs_detail_YY.json (lazy)
+  filters: { mode: '', locs: '', cls: '', ben: '' },
+};
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c =>
@@ -173,7 +211,7 @@ function bar(id, labels, data, color, opts = {}) {
   });
 }
 function topTable(rows, headers, pick) {
-  if (!rows || !rows.length) return '<div class="sub">No data.</div>';
+  if (!rows || !rows.length) return '<div class="sub">No data in current slice.</div>';
   const th = headers.map((h,i) => `<th${i>0?' class="num"':''}>${escapeHtml(h)}</th>`).join('');
   const body = rows.map(r => {
     const cells = pick(r);
@@ -182,25 +220,98 @@ function topTable(rows, headers, pick) {
   return `<table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
-async function main() {
-  const p = await fetch('ais_programs.json').then(r => r.json());
+async function discoverYears() {
+  // Probe for years we actually have on disk by HEADing each candidate file.
+  const found = [];
+  for (const y of AVAILABLE_YEARS_FALLBACK) {
+    const yy = String(y % 100).padStart(2,'0');
+    try {
+      const r = await fetch(`ais_programs_${yy}.json`, { method: 'HEAD' });
+      if (r.ok) found.push(y);
+    } catch {}
+  }
+  return found.length ? found : AVAILABLE_YEARS_FALLBACK;
+}
 
+async function main() {
+  const years = await discoverYears();
+  state.year = years[years.length - 1];
+  const sel = document.getElementById('yearSel');
+  sel.innerHTML = years.slice().reverse()
+    .map(y => `<option value="${y}"${y===state.year?' selected':''}>${y}</option>`).join('');
+  sel.addEventListener('change', async e => {
+    state.year = +e.target.value;
+    await loadYear(state.year);
+  });
+  setupChipGroups();
+  document.getElementById('resetFilters').addEventListener('click', () => {
+    state.filters = { mode: '', locs: '', cls: '', ben: '' };
+    document.querySelectorAll('.chip-group').forEach(group => {
+      group.querySelectorAll('.chip').forEach((c,i) => c.classList.toggle('on', i===0));
+    });
+    document.getElementById('clsSel').value = '';
+    document.getElementById('benSel').value = '';
+    applyFilters();
+  });
+  document.getElementById('clsSel').addEventListener('change', e => {
+    state.filters.cls = e.target.value; applyFilters();
+  });
+  document.getElementById('benSel').addEventListener('change', e => {
+    state.filters.ben = e.target.value; applyFilters();
+  });
+  await loadYear(state.year);
+}
+
+function setupChipGroups() {
+  document.querySelectorAll('.chip-group').forEach(group => {
+    const dim = group.dataset.group;
+    group.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        group.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+        chip.classList.add('on');
+        state.filters[dim] = chip.dataset.val;
+        applyFilters();
+      });
+    });
+  });
+}
+
+async function loadYear(year) {
+  const yy = String(year % 100).padStart(2,'0');
+  state.agg = await fetch(`ais_programs_${yy}.json`).then(r => r.json());
+  state.detail = null;
+  state.filters = { mode: '', locs: '', cls: '', ben: '' };
+  document.querySelectorAll('.chip-group').forEach(group => {
+    group.querySelectorAll('.chip').forEach((c,i) => c.classList.toggle('on', i===0));
+  });
+  // populate class + ben dropdowns
+  const clsSel = document.getElementById('clsSel');
+  clsSel.innerHTML = '<option value="">All</option>' +
+    Object.keys(state.agg.classification_counts).map(c =>
+      `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  const benSel = document.getElementById('benSel');
+  benSel.innerHTML = '<option value="">All</option>' +
+    Object.keys(state.agg.beneficiary_counts).map(b =>
+      `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+  updateFilterStatus(state.agg.total_programs, state.agg.total_programs, false);
+  renderUnfiltered(state.agg);
+  renderMap(state.agg.grid_cells);
+}
+
+function renderUnfiltered(p) {
   const tiles = [
-    {lbl: 'Programs', val: p.total_programs.toLocaleString()},
+    {lbl: 'Programs', val: p.total_programs.toLocaleString(), sub: `${p.year} AIS`},
     {lbl: 'Charities w/ programs', val: p.distinct_charities.toLocaleString()},
-    {lbl: 'Avg programs / charity', val: (p.total_programs/p.distinct_charities).toFixed(1)},
+    {lbl: 'Avg programs / charity', val: p.distinct_charities ? (p.total_programs/p.distinct_charities).toFixed(1) : '—'},
     {lbl: 'Operating online', val: p.operating_online.toLocaleString(),
-     sub: fmtPct(p.operating_online/p.total_programs)+' of programs'},
+     sub: fmtPct(p.operating_online/(p.total_programs||1))+' of programs'},
     {lbl: 'Operating overseas', val: p.operating_overseas.toLocaleString(),
-     sub: fmtPct(p.operating_overseas/p.total_programs)},
+     sub: fmtPct(p.operating_overseas/(p.total_programs||1))},
     {lbl: 'Distinct classifications', val: p.classification_total_distinct.toLocaleString()},
     {lbl: 'Distinct countries', val: p.country_total_distinct.toLocaleString(),
      sub: 'raw tokens, not normalised'},
   ];
-  document.getElementById('pgKpi').innerHTML = tiles.map(t => `
-    <div class="tile"><div class="lbl">${escapeHtml(t.lbl)}</div>
-      <div class="val">${escapeHtml(t.val)}</div>
-      ${t.sub ? `<div class="sub">${escapeHtml(t.sub)}</div>` : ''}</div>`).join('');
+  renderKpi(tiles);
 
   document.getElementById('pgClsTot').textContent = p.classification_total_distinct.toLocaleString();
   document.getElementById('pgCntTot').textContent = p.country_total_distinct.toLocaleString();
@@ -225,29 +336,202 @@ async function main() {
   document.getElementById('pgTop').innerHTML = topTable(p.top_by_programs,
     ['Charity','Programs'],
     r => [charityLink(r.name, r.abn), r.count.toLocaleString()]);
-
-  renderMap(p.grid_cells);
 }
 
+function renderKpi(tiles) {
+  document.getElementById('pgKpi').innerHTML = tiles.map(t => `
+    <div class="tile"><div class="lbl">${escapeHtml(t.lbl)}</div>
+      <div class="val">${escapeHtml(t.val)}</div>
+      ${t.sub ? `<div class="sub">${escapeHtml(t.sub)}</div>` : ''}</div>`).join('');
+}
+
+async function ensureDetail() {
+  if (state.detail) return state.detail;
+  const yy = String(state.year % 100).padStart(2,'0');
+  try {
+    state.detail = await fetch(`ais_programs_detail_${yy}.json`).then(r => r.ok ? r.json() : null);
+  } catch { state.detail = null; }
+  return state.detail;
+}
+
+async function applyFilters() {
+  const active = Object.values(state.filters).some(v => v);
+  if (!active) {
+    updateFilterStatus(state.agg.total_programs, state.agg.total_programs, false);
+    renderUnfiltered(state.agg);
+    return;
+  }
+  const det = await ensureDetail();
+  if (!det) {
+    updateFilterStatus(0, state.agg.total_programs, true, 'detail not available for this year');
+    return;
+  }
+  const result = recompute(det, state.filters);
+  updateFilterStatus(result.total_programs, state.agg.total_programs, true);
+  renderFiltered(result, state.agg);
+}
+
+function recompute(det, filters) {
+  const idx = {};
+  det.fields.forEach((k,i) => idx[k] = i);
+  const classifications = det.classifications || [];
+  const beneficiaries = det.beneficiaries || [];
+  const clsIdx = filters.cls ? classifications.indexOf(filters.cls) : -1;
+  const benIdx = filters.ben ? beneficiaries.indexOf(filters.ben) : -1;
+  const benBit = benIdx >= 0 ? (1 << benIdx) : 0;
+
+  const rows = det.rows.filter(r => {
+    const fl = r[idx.fl];
+    const locN = r[idx.locN];
+    if (filters.mode === 'online' && !(fl & 1)) return false;
+    if (filters.mode === 'overseas' && !(fl & 2)) return false;
+    if (filters.mode === 'domestic' && (fl & 2)) return false;
+    if (filters.locs === '0' && locN !== 0) return false;
+    if (filters.locs === '1' && locN !== 1) return false;
+    if (filters.locs === '2+' && locN < 2) return false;
+    if (filters.locs === '5+' && locN < 5) return false;
+    if (clsIdx >= 0 && r[idx.clsI] !== clsIdx) return false;
+    if (benBit && !(r[idx.benMask] & benBit)) return false;
+    return true;
+  });
+
+  const classification_counts = {};
+  const beneficiary_counts = {};
+  const location_count_hist = {};
+  const programs_per_charity = {};
+  let online = 0, overseas = 0;
+  for (const r of rows) {
+    const fl = r[idx.fl];
+    if (fl & 1) online++;
+    if (fl & 2) overseas++;
+    const ci = r[idx.clsI];
+    const cls = classifications[ci] || '(unspecified)';
+    classification_counts[cls] = (classification_counts[cls]||0) + 1;
+    const bm = r[idx.benMask];
+    for (let i = 0; i < beneficiaries.length; i++) {
+      if (bm & (1 << i)) {
+        const b = beneficiaries[i];
+        beneficiary_counts[b] = (beneficiary_counts[b]||0) + 1;
+      }
+    }
+    const locN = r[idx.locN];
+    const lk = String(locN);
+    location_count_hist[lk] = (location_count_hist[lk]||0) + 1;
+    const abn = r[idx.abn];
+    if (abn) programs_per_charity[abn] = (programs_per_charity[abn]||0) + 1;
+  }
+  // sort classifications desc and cap to 40
+  const sortedCls = Object.entries(classification_counts).sort((a,b) => b[1]-a[1]).slice(0, 40);
+  const sortedBen = Object.entries(beneficiary_counts).sort((a,b) => b[1]-a[1]);
+  const distinctCharities = Object.keys(programs_per_charity).length;
+  const ppcHist = {};
+  for (const n of Object.values(programs_per_charity)) {
+    const k = n < 10 ? String(n) : '10+';
+    ppcHist[k] = (ppcHist[k]||0) + 1;
+  }
+  const ppcKeys = ['1','2','3','4','5','6','7','8','9','10+'].filter(k => ppcHist[k]);
+  const ppcOrdered = Object.fromEntries(ppcKeys.map(k => [k, ppcHist[k]]));
+
+  const locKeys = Object.keys(location_count_hist).map(Number).sort((a,b) => a-b).map(String);
+  const locOrdered = Object.fromEntries(locKeys.map(k => [k, location_count_hist[k]]));
+
+  // top-20 charities by program count
+  const byCount = Object.entries(programs_per_charity)
+    .sort((a,b) => b[1]-a[1]).slice(0, 20);
+  const top_by_programs = byCount.map(([abn, n]) => {
+    // find a program-row name for this abn
+    const nameIdx = idx.charityName;
+    let nm = '';
+    for (const r of rows) { if (r[idx.abn] === abn) { nm = r[nameIdx]; break; } }
+    return { count: n, abn, name: nm };
+  });
+
+  return {
+    year: det.year,
+    total_programs: rows.length,
+    distinct_charities: distinctCharities,
+    operating_online: online,
+    operating_overseas: overseas,
+    classification_counts: Object.fromEntries(sortedCls),
+    beneficiary_counts: Object.fromEntries(sortedBen),
+    classification_total_distinct: Object.keys(classification_counts).length,
+    programs_per_charity_hist: ppcOrdered,
+    location_count_hist: locOrdered,
+    top_by_programs,
+    is_filtered: true,
+  };
+}
+
+function renderFiltered(r, orig) {
+  const tiles = [
+    {lbl: 'Programs', val: r.total_programs.toLocaleString(),
+     sub: `${r.year} AIS · filtered`},
+    {lbl: 'Charities w/ programs', val: r.distinct_charities.toLocaleString()},
+    {lbl: 'Avg programs / charity', val: r.distinct_charities ? (r.total_programs/r.distinct_charities).toFixed(1) : '—'},
+    {lbl: 'Operating online', val: r.operating_online.toLocaleString(),
+     sub: fmtPct(r.operating_online/(r.total_programs||1))+' of filtered'},
+    {lbl: 'Operating overseas', val: r.operating_overseas.toLocaleString(),
+     sub: fmtPct(r.operating_overseas/(r.total_programs||1))},
+    {lbl: 'Classifications in slice', val: r.classification_total_distinct.toLocaleString()},
+    {lbl: 'Overseas countries', val: orig.country_total_distinct.toLocaleString(),
+     sub: 'unfiltered'},
+  ];
+  renderKpi(tiles);
+
+  document.getElementById('pgClsTot').textContent = r.classification_total_distinct.toLocaleString();
+
+  const clsEntries = Object.entries(r.classification_counts);
+  bar('pgCls', clsEntries.map(x => x[0]), clsEntries.map(x => x[1]), PINK, {horizontal: true});
+
+  const benEntries = Object.entries(r.beneficiary_counts);
+  bar('pgBen', benEntries.map(x => x[0]), benEntries.map(x => x[1]), SKY, {horizontal: true});
+
+  bar('pgPerCharity',
+      Object.keys(r.programs_per_charity_hist),
+      Object.values(r.programs_per_charity_hist), LIME);
+
+  bar('pgLocHist',
+      Object.keys(r.location_count_hist),
+      Object.values(r.location_count_hist), NAVY);
+
+  // Country bar keeps unfiltered for context
+  const ctEntries = Object.entries(orig.country_counts);
+  bar('pgCountry', ctEntries.map(x=>x[0]), ctEntries.map(x=>x[1]), PINK, {horizontal: true});
+
+  document.getElementById('pgTop').innerHTML = topTable(r.top_by_programs,
+    ['Charity','Programs'],
+    row => [charityLink(row.name, row.abn), row.count.toLocaleString()]);
+}
+
+function updateFilterStatus(shown, total, filtered, msg) {
+  const s = document.getElementById('filterStatus');
+  if (msg) { s.textContent = msg; return; }
+  s.textContent = filtered
+    ? `Showing ${shown.toLocaleString()} of ${total.toLocaleString()} ${state.year} programs (filtered)`
+    : `Showing all ${total.toLocaleString()} ${state.year} programs`;
+}
+
+let _map;
 function renderMap(cells) {
+  if (_map) { _map.remove(); _map = null; }
   if (!cells || !cells.length) return;
   const INIT = { center: [-27, 134], zoom: 4 };
-  const map = L.map('pgMap', { zoomControl: true, attributionControl: true })
+  _map = L.map('pgMap', { zoomControl: true, attributionControl: true })
     .setView(INIT.center, INIT.zoom);
   L.maplibreGL({
     style: 'https://tiles.openfreemap.org/styles/dark',
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://openfreemap.org">OpenFreeMap</a>',
-  }).addTo(map);
+  }).addTo(_map);
 
   const ctl = L.control({ position: 'topleft' });
   ctl.onAdd = () => {
     const c = L.DomUtil.create('div', 'leaflet-bar leaflet-control map-reset');
     const b = L.DomUtil.create('a', '', c);
     b.href = '#'; b.title = 'Reset map view'; b.innerHTML = '⟲';
-    L.DomEvent.on(b, 'click', e => { L.DomEvent.preventDefault(e); map.setView(INIT.center, INIT.zoom); });
+    L.DomEvent.on(b, 'click', e => { L.DomEvent.preventDefault(e); _map.setView(INIT.center, INIT.zoom); });
     return c;
   };
-  ctl.addTo(map);
+  ctl.addTo(_map);
 
   const maxN = Math.max(...cells.map(c => c[2]));
   const minR = 2, maxR = 22;
@@ -257,7 +541,7 @@ function renderMap(cells) {
       radius: r, color: '#000', weight: 0.3,
       fillColor: PINK, fillOpacity: 0.5,
     }).bindTooltip(`${n.toLocaleString()} program location${n===1?'':'s'}<br>near ${lat.toFixed(1)}, ${lon.toFixed(1)}`,
-      { sticky: true }).addTo(map);
+      { sticky: true }).addTo(_map);
   }
 }
 

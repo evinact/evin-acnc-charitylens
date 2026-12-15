@@ -9,7 +9,7 @@
 <style>
   :root {
     --pink: #D21089; --pink-light: #FBD9E8; --lime: #CBDB2A; --sky: #33BBED;
-    --navy: #14244A; --black: #000; --white: #FFF; --grey-light: #D9D9D9;
+    --navy: #14244A; --black: #000; --white: #FFF;
     --bg: #000; --panel: #0d0d10; --panel2: #16161a;
     --fg: #f4f4f6; --muted: #8f8f99; --grid: #262630;
   }
@@ -22,14 +22,10 @@
   .titles { flex: 1 1 auto; min-width: 280px; }
   h1 { margin: 0 0 4px; font-size: 22px; font-weight: 700; color: var(--white); }
   header p { margin: 0; color: var(--muted); font-size: 13px; }
-  a { color: var(--pink); }
-  a:hover { color: var(--white); }
-  .brand { display: flex; flex-direction: column; align-items: flex-end;
-           gap: 2px; margin-left: auto; }
-  .wordmark { display: inline-block; height: 32px; }
+  a { color: var(--pink); } a:hover { color: var(--white); }
+  .brand { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-left: auto; }
   .wordmark img { display: block; height: 32px; width: auto; }
-  .tagline { color: var(--pink); font-weight: 500; font-size: 14px; }
-  .tagline::after { content: "."; }
+  .tagline { color: var(--pink); font-weight: 500; font-size: 14px; } .tagline::after { content: "."; }
   h2.section { margin: 28px 32px 8px; font-size: 13px; font-weight: 700;
                text-transform: uppercase; letter-spacing: .12em; color: var(--pink);
                border-left: 3px solid var(--pink); padding-left: 10px; scroll-margin-top: 16px; }
@@ -38,8 +34,7 @@
           padding: 16px; min-height: 320px; }
   .card h3 { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--white); }
   .card .sub { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
-  .span-4 { grid-column: span 4; }
-  .span-6 { grid-column: span 6; }
+  .span-4 { grid-column: span 4; } .span-6 { grid-column: span 6; }
   .span-12 { grid-column: span 12; }
   .chart-wrap { position: relative; height: 320px; }
   .chart-wrap.tall { height: 460px; }
@@ -57,11 +52,26 @@
   .kpi { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 32px; margin-top: 16px; }
   .kpi .tile { flex: 1 1 180px; background: var(--panel); border: 1px solid var(--grid);
                border-radius: 10px; padding: 14px 16px; min-width: 180px; }
-  .kpi .tile .lbl { color: var(--muted); font-size: 11px; text-transform: uppercase;
-                    letter-spacing: .08em; }
+  .kpi .tile .lbl { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
   .kpi .tile .val { color: var(--white); font-size: 22px; font-weight: 700; margin-top: 4px;
                     font-variant-numeric: tabular-nums; }
   .kpi .tile .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .controls { display:flex; flex-wrap:wrap; align-items:center; gap:14px 20px;
+              padding: 10px 14px; background: var(--panel); border: 1px solid var(--grid);
+              border-radius: 10px; margin: 8px 32px 0; font-size: 12px; }
+  .controls .lbl { color: var(--muted); font-size: 11px; text-transform: uppercase;
+                   letter-spacing: .08em; margin-right: 6px; }
+  .controls select { background: var(--panel2); color: var(--fg);
+                     border: 1px solid var(--grid); border-radius: 6px; padding: 4px 8px; font: inherit; }
+  .chip-group { display:inline-flex; gap: 4px; align-items: center; }
+  .chip { cursor: pointer; padding: 4px 10px; border-radius: 999px;
+          border: 1px solid var(--grid); background: var(--panel2); color: var(--fg); font-size: 12px; user-select: none; }
+  .chip:hover { border-color: var(--pink); color: var(--pink); }
+  .chip.on { background: var(--pink); border-color: var(--pink); color: var(--white); }
+  .controls .status { margin-left:auto; color: var(--muted); font-size: 11px; }
+  .controls button.reset { background: var(--panel2); color: var(--fg);
+                           border: 1px solid var(--grid); border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; }
+  .controls button.reset:hover { border-color: var(--pink); color: var(--pink); }
   @media (max-width: 1100px) { .span-4, .span-6 { grid-column: span 12; } }
 </style>
 </head>
@@ -69,9 +79,9 @@
 <header>
   <div class="titles">
     <h1>ACNC CharityLens — AIS Reporting Groups</h1>
-    <p>ACNC-approved reporting groups from the 2024 Annual Information Statement ·
+    <p>ACNC-approved reporting groups across AIS releases ·
       <a href="ais.html">← back to AIS</a> ·
-      <a href="https://data.gov.au/data/dataset/acnc-2024-annual-information-statement-ais-data" target="_blank">source</a></p>
+      <a href="https://data.gov.au/data/organization/acnc" target="_blank">source</a></p>
   </div>
   <div class="brand">
     <span class="wordmark"><img src="evinact-logo-light.svg" alt="EVINACT" width="180" height="32"></span>
@@ -79,11 +89,31 @@
   </div>
 </header>
 
-<h2 class="section">Reporting groups (AIS 2024)</h2>
+<h2 class="section">Reporting groups</h2>
+<div class="controls" id="controls">
+  <div><span class="lbl">Year</span><select id="yearSel"></select></div>
+  <div class="chip-group" data-group="status">
+    <span class="lbl">Status</span>
+    <span class="chip on" data-val="">All</span>
+    <span class="chip" data-val="active">Active</span>
+    <span class="chip" data-val="closed">Closed</span>
+  </div>
+  <div class="chip-group" data-group="size">
+    <span class="lbl">Group size</span>
+    <span class="chip on" data-val="">All</span>
+    <span class="chip" data-val="1">1</span>
+    <span class="chip" data-val="2-5">2-5</span>
+    <span class="chip" data-val="6-19">6-19</span>
+    <span class="chip" data-val="20+">20+</span>
+  </div>
+  <button class="reset" id="resetFilters">Reset filters</button>
+  <span class="status" id="filterStatus"></span>
+</div>
+
 <div class="kpi" id="grpKpi"></div>
 <section class="grid">
   <div class="card span-6"><h3>Members per group</h3>
-    <div class="sub">Group size distribution. Most groups are small; long tail of multi-entity groups.</div>
+    <div class="sub">Group size distribution.</div>
     <div class="chart-wrap tall"><canvas id="grpSize"></canvas></div>
   </div>
   <div class="card span-6"><h3>Group memberships by start year</h3>
@@ -97,7 +127,7 @@
 </section>
 
 <footer>
-  <span>AIS 2024 Reporting Groups — precomputed from datadotgov_ais24_group_members.xlsx.</span>
+  <span>ACNC AIS Reporting Groups — precomputed from ACNC AIS group-member releases.</span>
   <span class="foot-brand"><img src="evinact-logo-light.svg" alt="EVINACT" width="135" height="24"><span class="tag">evidence into action.</span></span>
 </footer>
 
@@ -106,6 +136,13 @@ Chart.defaults.color = '#8f8f99';
 Chart.defaults.borderColor = '#262630';
 Chart.defaults.font.family = '"Aptos","Aptos Display",-apple-system,"Segoe UI",system-ui,Roboto,Arial,sans-serif';
 const PINK = '#D21089', LIME = '#CBDB2A';
+
+const AVAILABLE_YEARS_FALLBACK = [2014,2015,2016,2018,2019,2021,2022,2023,2024];
+const state = {
+  year: null,
+  data: null,
+  filters: { status: '', size: '' },
+};
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c =>
@@ -137,31 +174,120 @@ function bar(id, labels, data, color) {
   });
 }
 
+function sizeBucket(n) {
+  if (n <= 1) return '1';
+  if (n <= 5) return '2-5';
+  if (n <= 19) return '6-19';
+  return '20+';
+}
+
+async function discoverYears() {
+  const found = [];
+  for (const y of AVAILABLE_YEARS_FALLBACK) {
+    const yy = String(y % 100).padStart(2,'0');
+    try {
+      const r = await fetch(`ais_groups_${yy}.json`, { method: 'HEAD' });
+      if (r.ok) found.push(y);
+    } catch {}
+  }
+  return found.length ? found : AVAILABLE_YEARS_FALLBACK;
+}
+
 async function main() {
-  const g = await fetch('ais_groups.json').then(r => r.json());
+  const years = await discoverYears();
+  state.year = years[years.length - 1];
+  const sel = document.getElementById('yearSel');
+  sel.innerHTML = years.slice().reverse()
+    .map(y => `<option value="${y}"${y===state.year?' selected':''}>${y}</option>`).join('');
+  sel.addEventListener('change', async e => {
+    state.year = +e.target.value;
+    await loadYear(state.year);
+  });
+  document.querySelectorAll('.chip-group').forEach(group => {
+    const dim = group.dataset.group;
+    group.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        group.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+        chip.classList.add('on');
+        state.filters[dim] = chip.dataset.val;
+        render();
+      });
+    });
+  });
+  document.getElementById('resetFilters').addEventListener('click', () => {
+    state.filters = { status: '', size: '' };
+    document.querySelectorAll('.chip-group').forEach(group => {
+      group.querySelectorAll('.chip').forEach((c,i) => c.classList.toggle('on', i===0));
+    });
+    render();
+  });
+  await loadYear(state.year);
+}
+
+async function loadYear(year) {
+  const yy = String(year % 100).padStart(2,'0');
+  state.data = await fetch(`ais_groups_${yy}.json`).then(r => r.json());
+  state.filters = { status: '', size: '' };
+  document.querySelectorAll('.chip-group').forEach(group => {
+    group.querySelectorAll('.chip').forEach((c,i) => c.classList.toggle('on', i===0));
+  });
+  render();
+}
+
+function render() {
+  const g = state.data;
+  const filters = state.filters;
+
+  // Filter members within top_groups (the only per-member data we have).
+  // Members-per-group histogram + start-year hist are precomputed, so size filter
+  // only re-filters the top-25 table; status filter affects both the table and
+  // the KPI tiles when needed.
+  let topGroups = g.top_groups.map(grp => {
+    let members = grp.members;
+    if (filters.status === 'active') members = members.filter(m => !m.closed);
+    else if (filters.status === 'closed') members = members.filter(m => m.closed);
+    return { ...grp, filtered_count: members.length, members };
+  });
+  if (filters.size) {
+    topGroups = topGroups.filter(grp => sizeBucket(grp.member_count) === filters.size);
+  }
+  if (filters.status) {
+    topGroups = topGroups.filter(grp => grp.filtered_count > 0);
+  }
+
+  // KPI tiles
+  let active = g.active_memberships, closed = g.closed_memberships;
+  let totalRows = g.total_rows, distinct = g.distinct_groups;
+  if (filters.status === 'active') { totalRows = active; closed = 0; }
+  else if (filters.status === 'closed') { totalRows = closed; active = 0; }
+
   const tiles = [
-    {lbl: 'Reporting groups', val: g.distinct_groups.toLocaleString()},
-    {lbl: 'Member memberships', val: g.total_rows.toLocaleString()},
-    {lbl: 'Distinct member ABNs', val: g.distinct_member_abns.toLocaleString()},
-    {lbl: 'Active memberships', val: g.active_memberships.toLocaleString(),
-     sub: fmtPct(g.active_memberships/g.total_rows)},
-    {lbl: 'Closed memberships', val: g.closed_memberships.toLocaleString(),
-     sub: fmtPct(g.closed_memberships/g.total_rows)},
+    {lbl: 'Reporting groups', val: g.distinct_groups.toLocaleString(), sub: `${g.year} release`},
+    {lbl: 'Memberships', val: totalRows.toLocaleString(),
+     sub: filters.status ? `${filters.status} only` : null},
+    {lbl: 'Distinct member ABNs', val: g.distinct_member_abns.toLocaleString(),
+     sub: filters.status ? 'all (unfiltered)' : null},
+    {lbl: 'Active memberships', val: active.toLocaleString(),
+     sub: g.total_rows ? fmtPct(active/g.total_rows) : null},
+    {lbl: 'Closed memberships', val: closed.toLocaleString(),
+     sub: g.total_rows ? fmtPct(closed/g.total_rows) : null},
   ];
   document.getElementById('grpKpi').innerHTML = tiles.map(t => `
     <div class="tile"><div class="lbl">${escapeHtml(t.lbl)}</div>
       <div class="val">${escapeHtml(t.val)}</div>
       ${t.sub ? `<div class="sub">${escapeHtml(t.sub)}</div>` : ''}</div>`).join('');
 
+  // Size histogram — precomputed for whole year; filter note if filter active
   bar('grpSize', Object.keys(g.members_per_group_hist), Object.values(g.members_per_group_hist), PINK);
   bar('grpYears', Object.keys(g.group_start_year_hist), Object.values(g.group_start_year_hist), LIME);
 
-  const html = `<table>
+  // Top-25 table (filtered)
+  const html = topGroups.length ? `<table>
     <thead><tr><th>Group</th><th class="num">Members</th></tr></thead>
-    <tbody>${g.top_groups.map((grp, i) => `
+    <tbody>${topGroups.map((grp, i) => `
       <tr class="grp-row" data-i="${i}" style="cursor:pointer">
         <td>▸ ${escapeHtml(grp.group)}</td>
-        <td class="num">${grp.member_count.toLocaleString()}</td>
+        <td class="num">${(grp.filtered_count ?? grp.member_count).toLocaleString()}${filters.status ? ` / ${grp.member_count.toLocaleString()}` : ''}</td>
       </tr>
       <tr class="grp-detail" id="grp-detail-${i}" style="display:none">
         <td colspan="2" style="padding:6px 16px 12px; background:var(--panel2)">
@@ -175,7 +301,7 @@ async function main() {
               <td class="num">${m.closed ? 'closed' : 'active'}</td>
             </tr>`).join('')}</tbody></table>
         </td>
-      </tr>`).join('')}</tbody></table>`;
+      </tr>`).join('')}</tbody></table>` : '<div class="sub">No groups match current filter.</div>';
   const el = document.getElementById('grpTable');
   el.innerHTML = html;
   el.querySelectorAll('.grp-row').forEach(row => {
@@ -187,7 +313,19 @@ async function main() {
       row.firstElementChild.firstChild.nodeValue = (open ? '▸ ' : '▾ ');
     });
   });
+
+  updateFilterStatus(topGroups.length, g.top_groups.length);
 }
+
+function updateFilterStatus(shownGroups, totalGroups) {
+  const s = document.getElementById('filterStatus');
+  const f = state.filters;
+  const anyActive = !!(f.status || f.size);
+  s.textContent = anyActive
+    ? `Showing ${shownGroups.toLocaleString()} of ${totalGroups.toLocaleString()} top-groups in ${state.year} (filtered)`
+    : `Showing ${state.year} reporting groups`;
+}
+
 main().catch(e => { document.body.insertAdjacentHTML('beforeend',
   `<pre style="color:#f06292;padding:20px">${e.stack || e}</pre>`); });
 </script>
