@@ -128,6 +128,9 @@
     text-align: center; width: 30px; height: 30px; color: var(--black);
     background: #fff; display: block; font-weight: 700; }
   .leaflet-control.map-reset a:hover { background: var(--pink-light); }
+  .acnc-ext { color: var(--muted); text-decoration: none; font-size: 11px;
+              padding: 0 2px; border-radius: 3px; }
+  .acnc-ext:hover { color: var(--accent); background: rgba(210,16,137,0.08); }
   table { width:100%; border-collapse:collapse; font-size:12px; }
   th, td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--grid); }
   th { color: var(--muted); font-weight:500; cursor: default; }
@@ -1374,7 +1377,7 @@ function renderTable() {
       if (pMask & (1 << j)) purposes.push(R.purposes[j]);
     const badges = flagBadges(flags);
     return `<tr data-i="${i}">
-      <td><b>${escapeHtml(name)}</b><br><span style="color:var(--muted);font-size:11px">ABN ${abn}</span></td>
+      <td><b>${escapeHtml(name)}</b> <a class="acnc-ext" href="https://www.acnc.gov.au/charity/charities?search_api_fulltext=${encodeURIComponent(abn)}" target="_blank" rel="noopener" title="View on ACNC" onclick="event.stopPropagation()">↗</a><br><span style="color:var(--muted);font-size:11px">ABN ${abn}</span></td>
       <td>${R.states[stI]}</td>
       <td>${R.sizes[sizeI]}</td>
       <td>${townI>=0?escapeHtml(R.towns[townI]):''}</td>

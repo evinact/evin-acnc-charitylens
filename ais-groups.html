@@ -72,6 +72,9 @@
   .controls button.reset { background: var(--panel2); color: var(--fg);
                            border: 1px solid var(--grid); border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; }
   .controls button.reset:hover { border-color: var(--pink); color: var(--pink); }
+  .acnc-ext { color: var(--muted); text-decoration: none; font-size: 11px;
+              padding: 0 2px; border-radius: 3px; }
+  .acnc-ext:hover { color: var(--pink); background: rgba(210,16,137,0.08); }
   @media (max-width: 1100px) { .span-4, .span-6 { grid-column: span 12; } }
 </style>
 </head>
@@ -152,7 +155,8 @@ function fmtPct(v) { return (v*100).toFixed(1)+'%'; }
 function charityLink(name, abn) {
   const safe = escapeHtml(name || '(unnamed)');
   if (!abn) return safe;
-  return `<a href="https://www.acnc.gov.au/charity/charities?search_api_fulltext=${encodeURIComponent(abn)}" target="_blank" rel="noopener">${safe}</a>`;
+  const url = `https://www.acnc.gov.au/charity/charities?search_api_fulltext=${encodeURIComponent(abn)}`;
+  return `${safe} <a href="${url}" target="_blank" rel="noopener" title="View on ACNC" class="acnc-ext">↗</a>`;
 }
 function destroyChart(id) {
   const c = Chart.getChart(id); if (c) c.destroy();
