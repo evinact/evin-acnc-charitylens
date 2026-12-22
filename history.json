@@ -79,6 +79,46 @@
         "WA": 5992
       },
       "total": 65923
+    },
+    {
+      "built_at": "2026-12-22T00:57:13Z",
+      "has_website": 43720,
+      "hpc": 2700,
+      "overseas": 52961,
+      "pbi": 13160,
+      "purpose": {
+        "Animal welfare": 1202,
+        "Culture": 6290,
+        "Education": 13564,
+        "Environment": 2884,
+        "Health": 6989,
+        "Human rights": 843,
+        "Law/policy change": 642,
+        "Public benefit (other)": 7725,
+        "Reconciliation": 1629,
+        "Religion": 18044,
+        "Security/safety": 1131,
+        "Social welfare": 14411
+      },
+      "size": {
+        "Large": 6532,
+        "Medium": 9290,
+        "Small": 43049,
+        "Unknown": 7109
+      },
+      "source_sha256": "191f809946c6115c5070efa6b8322e80cd8b94b072c7641f40d1a822b63c3b13",
+      "state": {
+        "ACT": 1360,
+        "NSW": 20386,
+        "NT": 889,
+        "Other/Unknown": 6800,
+        "QLD": 9685,
+        "SA": 4261,
+        "TAS": 1435,
+        "VIC": 15166,
+        "WA": 5998
+      },
+      "total": 65980
     }
   ]
 }

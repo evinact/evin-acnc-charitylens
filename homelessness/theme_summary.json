@@ -1,5 +1,5 @@
 {
-  "count": 816,
+  "count": 818,
   "criteria": {
     "beneficiaries": [
       "People_at_risk_of_homelessness"
@@ -18,14 +18,6 @@
       "size": "Medium",
       "town": "Woolloongabba",
       "website": ""
-    },
-    {
-      "abn": "78634755892",
-      "name": "3DSDA Holdings Limited",
-      "postcode": "4566",
-      "size": "Small",
-      "town": "Noosaville",
-      "website": "https://www.sdahomechoices.com.au"
     },
     {
       "abn": "17636077042",
@@ -743,7 +735,7 @@
       "abn": "11968026102",
       "name": "Brisbane Broncos Charities Fund",
       "postcode": "4059",
-      "size": "Small",
+      "size": "Medium",
       "town": "Red Hill",
       "website": "https://www.broncos.com.au/community/charities-fund/"
     },
@@ -911,7 +903,7 @@
       "abn": "19666891541",
       "name": "CAPE YORK INSTITUTE FOR POLICY AND LEADERSHIP LTD",
       "postcode": "4870",
-      "size": "Medium",
+      "size": "Large",
       "town": "Cairns North",
       "website": "https://www.capeyorkpartnership.org.au"
     },
@@ -2031,7 +2023,7 @@
       "abn": "29559147600",
       "name": "Gold Coast Community Legal Centre & Advice Bureau Inc",
       "postcode": "4215",
-      "size": "Medium",
+      "size": "Large",
       "town": "Southport",
       "website": "www.gcclc.org.au"
     },
@@ -2610,6 +2602,14 @@
       "size": "Small",
       "town": "Bundamba",
       "website": "ipswichmensshed.org.au"
+    },
+    {
+      "abn": "14323869035",
+      "name": "Iris Vessey Charitable Foundation Trust",
+      "postcode": "4212",
+      "size": "",
+      "town": "Hope Island",
+      "website": ""
     },
     {
       "abn": "19465789249",
@@ -3476,6 +3476,14 @@
       "website": "www.maroochync.org.au"
     },
     {
+      "abn": "81698618763",
+      "name": "MARSHALL'S ROUND PTY LTD",
+      "postcode": "4521",
+      "size": "",
+      "town": "Laceys Creek",
+      "website": ""
+    },
+    {
       "abn": "13678368468",
       "name": "ME/CFS LEGAL RESOURCES LTD",
       "postcode": "4212",
@@ -3546,6 +3554,14 @@
       "size": "Small",
       "town": "Buderim",
       "website": "http://www.mindfx.com.au"
+    },
+    {
+      "abn": "26687276464",
+      "name": "MIPZ PTY LTD",
+      "postcode": "4122",
+      "size": "",
+      "town": "Upper Mount Gravatt",
+      "website": "ripforcharity.org.au"
     },
     {
       "abn": "77643402546",
@@ -3761,7 +3777,7 @@
       "postcode": "4064",
       "size": "Large",
       "town": "Milton",
-      "website": "https://www.nahc.org.au/"
+      "website": "https://www.nahv.org.au/"
     },
     {
       "abn": "30132604552",
@@ -4158,10 +4174,10 @@
     {
       "abn": "71686546322",
       "name": "PROSERPINE YOUTH CLUB INC",
-      "postcode": "4800",
+      "postcode": "4802",
       "size": "Small",
-      "town": "Proserpine",
-      "website": "https://www.proserpineyouthspace.org.au/"
+      "town": "Cannonvale",
+      "website": ""
     },
     {
       "abn": "17430927698",
@@ -4314,6 +4330,14 @@
       "size": "Large",
       "town": "Innisfail",
       "website": "www.radiantlife.qld.edu.au"
+    },
+    {
+      "abn": "40773948390",
+      "name": "Radschool Association Inc",
+      "postcode": "4032",
+      "size": "Small",
+      "town": "Chermside West",
+      "website": "www.radschool.org.au"
     },
     {
       "abn": "95099662236",
@@ -5098,14 +5122,6 @@
       "size": "Medium",
       "town": "West Gladstone",
       "website": "https://strongcommunities.org.au"
-    },
-    {
-      "abn": "24643555873",
-      "name": "STYLING STATION AUSTRALIA LTD",
-      "postcode": "4064",
-      "size": "Small",
-      "town": "Milton",
-      "website": "http://www.stylingstation.org.au"
     },
     {
       "abn": "12657227982",

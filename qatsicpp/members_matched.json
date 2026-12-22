@@ -65,20 +65,20 @@
       "member_url": "https://atsichsbrisbane.org.au/"
     },
     {
-      "abn": "83757554188",
-      "charity_legal_name": "Kummara Limited",
-      "domain": "kummara.org.au",
-      "match": "domain",
-      "member_name": "Kummara Association Inc",
-      "member_url": "https://www.kummara.org.au"
-    },
-    {
       "abn": "41600790644",
       "charity_legal_name": "Queensland Indigenous Family Violence Legal Service (QIFVLS) Aboriginal Corporation",
       "domain": "qifvls.com.au",
       "match": "domain",
       "member_name": "Queensland Indigenous Family Violence Legal Service (QIFVLS)",
       "member_url": "http://www.qifvls.com.au/"
+    },
+    {
+      "abn": "83757554188",
+      "charity_legal_name": "Kummara Limited",
+      "domain": "kummara.org.au",
+      "match": "domain",
+      "member_name": "Kummara Association Inc",
+      "member_url": "https://www.kummara.org.au"
     },
     {
       "abn": "14164983528",
@@ -129,20 +129,20 @@
       "member_url": "http://murriwatch.org.au/"
     },
     {
-      "abn": "24731933099",
-      "charity_legal_name": "Girudala Community Co-Operative Society Ltd",
-      "domain": "girudala.com.au",
-      "match": "domain",
-      "member_name": "Girudala Community Co-Operative Society Ltd.",
-      "member_url": "http://girudala.com.au"
-    },
-    {
       "abn": "32094705973",
       "charity_legal_name": "Marabisda Inc.",
       "domain": "marabisda.org.au",
       "match": "domain",
       "member_name": "MARABISDA Inc.",
       "member_url": "http://marabisda.org.au/"
+    },
+    {
+      "abn": "24731933099",
+      "charity_legal_name": "Girudala Community Co-Operative Society Ltd",
+      "domain": "girudala.com.au",
+      "match": "domain",
+      "member_name": "Girudala Community Co-Operative Society Ltd.",
+      "member_url": "http://girudala.com.au"
     },
     {
       "abn": "39153770346",
@@ -185,20 +185,20 @@
       "member_url": "http://mununjali.com.au"
     },
     {
-      "abn": "15065676717",
-      "charity_legal_name": "Kalwun Development Corporation Limited",
-      "domain": "kalwun.com.au",
-      "match": "domain",
-      "member_name": "Kalwun Child and Family Support Services",
-      "member_url": "https://www.kalwun.com.au"
-    },
-    {
       "abn": "39130900784",
       "charity_legal_name": "Cape York Girl Academy Limited",
       "domain": "capeyorkpartnership.org.au",
       "match": "domain",
       "member_name": "The Cape York Partnership Group Ltd.",
       "member_url": "https://capeyorkpartnership.org.au"
+    },
+    {
+      "abn": "15065676717",
+      "charity_legal_name": "Kalwun Development Corporation Limited",
+      "domain": "kalwun.com.au",
+      "match": "domain",
+      "member_name": "Kalwun Child and Family Support Services",
+      "member_url": "https://www.kalwun.com.au"
     },
     {
       "abn": "72070475311",
@@ -215,14 +215,6 @@
       "match": "domain",
       "member_name": "Mookai Rosie Bi-Bayan",
       "member_url": "http://mookairosie.org.au"
-    },
-    {
-      "abn": "68011074347",
-      "charity_legal_name": "Mamu Health Service Limited",
-      "domain": "mamuhsl.org.au",
-      "match": "domain",
-      "member_name": "Mamu Health Service Limited",
-      "member_url": "https://mamuhsl.org.au/"
     },
     {
       "abn": "67161760738",
@@ -247,6 +239,14 @@
       "match": "domain",
       "member_name": "Deadly Inspiring Youth Doing Good (DIYDG)",
       "member_url": "https://diydg.org.au/"
+    },
+    {
+      "abn": "68011074347",
+      "charity_legal_name": "Mamu Health Service Limited",
+      "domain": "mamuhsl.org.au",
+      "match": "domain",
+      "member_name": "Mamu Health Service Limited",
+      "member_url": "https://mamuhsl.org.au/"
     },
     {
       "abn": "19666891541",
@@ -345,10 +345,10 @@
       "member_url": "https://www.pka.org.au"
     },
     {
-      "abn": "26422173826",
-      "charity_legal_name": "Co - Care Incorporated",
+      "abn": "67163721699",
+      "charity_legal_name": "Aboriginal Care Australia",
       "domain": "raatsicc.org.au",
-      "match": "name(1.00->Co - Care Incorporated)",
+      "match": "name(1.00->Aboriginal Care Australia)",
       "member_name": "Cape York/Gulf Remote Area Aboriginal and Torres Strait Islander Child Care Advisory Association (RAATSICC)",
       "member_url": "https://www.raatsicc.org.au"
     },
