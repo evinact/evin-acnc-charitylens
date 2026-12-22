@@ -66,6 +66,20 @@
   .span-12 { grid-column: span 12; }
   .chart-wrap { position: relative; height: 320px; }
   .chart-wrap.tall { height: 460px; }
+  .series-picker { display:flex; flex-wrap:wrap; gap: 6px 10px; margin: 6px 0 10px;
+                   font-size: 12px; color: var(--muted); align-items:center; }
+  .series-picker .ctrls { display:inline-flex; gap: 4px; margin-right: 6px; }
+  .series-picker .ctrls button { background: var(--panel2); color: var(--fg);
+                                 border: 1px solid var(--grid); border-radius: 4px;
+                                 padding: 2px 8px; font-size: 11px; cursor: pointer; }
+  .series-picker .ctrls button:hover { border-color: var(--pink); color: var(--pink); }
+  .series-picker label { display:inline-flex; gap: 4px; align-items: center;
+                         padding: 2px 8px; border: 1px solid var(--grid);
+                         border-radius: 999px; background: var(--panel2);
+                         cursor: pointer; user-select: none; }
+  .series-picker label .swatch { width: 10px; height: 10px; border-radius: 2px;
+                                 display:inline-block; }
+  .series-picker label input { margin: 0; accent-color: var(--pink); }
   .chart-wrap.xtall { height: 560px; }
   footer { padding: 24px 32px 48px; color: var(--muted); font-size: 12px;
            border-top: 1px solid var(--grid); margin-top: 16px;
@@ -191,7 +205,8 @@
   <div class="card span-12"><h3>Register total over time</h3>
     <div class="sub">One entry per distinct source snapshot (<code>history.json</code>).
       The daily refresh workflow appends a snapshot whenever the ACNC CSV hash changes.
-      Per-state series hidden by default — toggle via the legend.</div>
+      Use the series picker to toggle Total and per-state lines on or off.</div>
+    <div class="series-picker" id="historySeries"></div>
     <div class="chart-wrap tall"><canvas id="historyChart"></canvas></div>
   </div>
 </section>
@@ -427,34 +442,46 @@ async function renderHistory() {
   const entries = hist.entries;
   const labels = entries.map(e => e.built_at.slice(0, 10));
   const totals = entries.map(e => e.total);
-  const stateDatasets = STATE_ORDER.map(s => ({
-    label: s,
-    data: entries.map(e => (e.state && e.state[s]) || 0),
-    borderColor: STATE_COLORS[s],
-    backgroundColor: STATE_COLORS[s] + '20',
-    borderWidth: 1.5,
-    tension: 0.2,
-    pointRadius: entries.length < 30 ? 3 : 0,
-    hidden: true,
-  }));
-  new Chart(el, {
+  const series = [
+    { key: 'TOTAL', label: 'Total charities', color: PINK,
+      data: totals, fill: true, borderWidth: 2,
+      pointRadius: entries.length < 30 ? 4 : 2 },
+    ...STATE_ORDER.map(s => ({
+      key: s, label: s, color: STATE_COLORS[s],
+      data: entries.map(e => (e.state && e.state[s]) || 0),
+      fill: false, borderWidth: 1.5,
+      pointRadius: entries.length < 30 ? 3 : 0,
+    })),
+  ];
+  const chart = new Chart(el, {
     type: 'line',
     data: {
       labels,
-      datasets: [
-        { label: 'Total charities', data: totals,
-          borderColor: PINK, backgroundColor: 'rgba(210,16,137,0.18)',
-          fill: true, tension: 0.2,
-          pointRadius: entries.length < 30 ? 4 : 2, borderWidth: 2 },
-        ...stateDatasets,
-      ],
+      datasets: series.map(s => ({
+        label: s.label,
+        data: s.data,
+        borderColor: s.color,
+        backgroundColor: s.fill ? 'rgba(210,16,137,0.18)' : s.color + '20',
+        fill: !!s.fill,
+        tension: 0.2,
+        pointRadius: s.pointRadius,
+        borderWidth: s.borderWidth,
+        hidden: false,
+      })),
     },
     options: {
       maintainAspectRatio: false,
       interaction: { mode: 'index', intersect: false },
       plugins: {
-        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
-        tooltip: { callbacks: { title: items => `Snapshot: ${items[0].label}` } },
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: items => `Snapshot: ${items[0].label}`,
+            // Only show tooltip rows for currently-visible datasets
+            label: ctx => `${ctx.dataset.label}: ${(+ctx.parsed.y).toLocaleString()}`,
+          },
+          filter: item => chart.isDatasetVisible(item.datasetIndex),
+        },
       },
       scales: {
         x: { grid: { display: false }, ticks: { font: { size: 11 }, maxTicksLimit: 12 } },
@@ -462,6 +489,45 @@ async function renderHistory() {
       },
     },
   });
+
+  // Build series picker (checkbox chips) above the chart.
+  const picker = document.getElementById('historySeries');
+  if (picker) {
+    const chips = series.map((s, i) => `
+      <label title="${escapeHtml(s.label)}">
+        <input type="checkbox" data-i="${i}" checked>
+        <span class="swatch" style="background:${s.color}"></span>
+        ${escapeHtml(s.label)}
+      </label>`).join('');
+    picker.innerHTML = `
+      <span class="ctrls">
+        <button type="button" data-action="all">All</button>
+        <button type="button" data-action="none">None</button>
+        <button type="button" data-action="total">Total only</button>
+      </span>${chips}`;
+    const setVisible = (i, visible) => {
+      chart.setDatasetVisibility(i, visible);
+      picker.querySelector(`input[data-i="${i}"]`).checked = visible;
+    };
+    picker.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', () =>
+        chart.setDatasetVisibility(+cb.dataset.i, cb.checked) || chart.update());
+    });
+    picker.querySelectorAll('button[data-action]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const act = btn.dataset.action;
+        series.forEach((_, i) => setVisible(i,
+          act === 'all' ? true :
+          act === 'none' ? false :
+          act === 'total' ? i === 0 : true));
+        chart.update();
+      });
+    });
+    // Plain click on a chip (anywhere outside the checkbox) toggles that series too
+    picker.querySelectorAll('label').forEach(lbl => {
+      lbl.addEventListener('click', () => chart.update());
+    });
+  }
 }
 
 function bar(id, labels, data, color, opts = {}) {
